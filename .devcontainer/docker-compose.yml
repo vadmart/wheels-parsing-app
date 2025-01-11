@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  wheels-app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+
+    volumes:
+      - ..:/workspaces:cached
+
+    # Overrides default command so things don't shut down after the process ends.
+    command: sleep infinity
+
+    # Use "forwardPorts" in **devcontainer.json** to forward an app port locally.
+    # (Adding the "ports" property to this file will not forward from a Codespace.)
+#    network_mode: service:wheels-db
+
+  wheels-db:
+    image: postgres:17.2
+    restart: unless-stopped
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    env_file:
+      - pg.dev.env
+    ports:
+      - "8010:5432"
+
+    # Add "forwardPorts": ["5432"] to **devcontainer.json** to forward PostgreSQL locally.
+    # (Adding the "ports" property to this file will not forward from a Codespace.)
+  wheels-db-client:
+    image: dpage/pgadmin4:8.14.0
+    depends_on:
+      - wheels-db
+    env_file:
+      - pgadmin.dev.env
+    ports:
+      - "10100:80"
+
+volumes:
+  postgres-data:

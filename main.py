@@ -1,5 +1,4 @@
 from datetime import datetime
-
 import psycopg
 import logging
 import requests
@@ -16,6 +15,7 @@ WHEEL_SIZE_USER_KEY = "b59a3406bb89fae7b601cfff0c28474b"
 
 
 def get_used_auto_data(auto_id_val: int):
+    logger.info(f"Get data for auto {auto_id_val}")
     auto_info = requests.get(
         f"https://developers.ria.com/auto/info?api_key={AUTO_RIA_API_KEY}&auto_id={auto_id_val}").json()
     make, model, year, race, announcement_created_at = auto_info.get("markNameEng"), auto_info.get("modelNameEng"), \
@@ -79,37 +79,6 @@ def get_new_auto_data():
 
 
 def add_wheel_info_to_db(cursor: Cursor, wheels_data):
-    # wheel_radiuses_range_id = cursor.execute(
-    #     f"""SELECT WHEEL_RADIUSES_RANGE_ID FROM WHEEL_RADIUSES_RANGE WHERE WHEEL_MIN_RADIUS={wheels_data["min_radius"]}
-    #                     AND WHEEL_MAX_RADIUS={wheels_data["max_radius"]}""").fetchone()
-    # if not wheel_radiuses_range_id:
-    #     cursor.execute(
-    #         f"""INSERT INTO WHEEL_RADIUSES_RANGE(WHEEL_MIN_RADIUS, WHEEL_MAX_RADIUS) VALUES ({wheels_data["min_radius"]}, {wheels_data["max_radius"]})""")
-    #     wheel_radiuses_range_id = cursor.execute(
-    #         f"""SELECT WHEEL_RADIUSES_RANGE_ID FROM WHEEL_RADIUSES_RANGE WHERE WHEEL_MIN_RADIUS={wheels_data["min_radius"]}
-    #                         AND WHEEL_MAX_RADIUS={wheels_data["max_radius"]}""").fetchone()
-    # wheel_radiuses_range_id = wheel_radiuses_range_id[0]
-    #
-    # wheel_et_range_id = cursor.execute(
-    #     f"""SELECT WHEEL_ET_RANGE_ID FROM WHEEL_ET_RANGE WHERE WHEEL_MIN_ET={wheels_data["min_et"]}
-    #                     AND WHEEL_MAX_ET={wheels_data["max_et"]}""").fetchone()
-    # if not wheel_et_range_id:
-    #     cursor.execute(f"""INSERT INTO WHEEL_ET_RANGE(WHEEL_MIN_ET, WHEEL_MAX_ET) VALUES ({wheels_data["min_et"]},
-    #                     {wheels_data["max_et"]})""")
-    #     wheel_et_range_id = cursor.execute(
-    #         f"""SELECT WHEEL_ET_RANGE_ID FROM WHEEL_ET_RANGE WHERE WHEEL_MIN_ET={wheels_data["min_et"]}
-    #                         AND WHEEL_MAX_ET={wheels_data["max_et"]}""").fetchone()
-    # wheel_et_range_id = wheel_et_range_id[0]
-    #
-    # wheel_width_range_id = cursor.execute(
-    #     f"""SELECT WHEEL_WIDTH_RANGE_ID FROM WHEEL_WIDTH_RANGE WHERE WHEEL_MIN_WIDTH={wheels_data["min_width"]}
-    #                     AND WHEEL_MAX_WIDTH={wheels_data["max_width"]}""").fetchone()
-    # if not wheel_width_range_id:
-    #     cursor.execute(
-    #         f"""INSERT INTO WHEEL_WIDTH_RANGE(WHEEL_MIN_WIDTH, WHEEL_MAX_WIDTH) VALUES ({wheels_data["min_width"]}, {wheels_data["max_width"]})""")
-    #     wheel_width_range_id = cursor.execute(
-    #         f"""SELECT WHEEL_WIDTH_RANGE_ID FROM WHEEL_WIDTH_RANGE WHERE WHEEL_MIN_WIDTH={wheels_data["min_width"]} AND WHEEL_MAX_WIDTH={wheels_data["max_width"]}""").fetchone()
-    # wheel_width_range_id = wheel_width_range_id[0]
     wwr = WheelWidthRange(wheel_min_width=wheels_data["min_width"], wheel_max_width=wheels_data["max_width"])
     wwr.save(cursor)
     wetr = WheelETRange(wheel_min_et=wheels_data["min_et"], wheel_max_et=wheels_data["max_et"])
@@ -123,14 +92,13 @@ def add_wheel_info_to_db(cursor: Cursor, wheels_data):
     }
 
 
-def get_car_activity(id_: int):
+def get_car_activity(id_: int) -> dict[str, int | None]:
+    logger.info(f"Get car activity for auto {id_}")
     car_activity_info = requests.get(
         f"https://developers.ria.com/auto/used/autos/{id_}/statistic?user_id={AUTO_RIA_USER_ID}&api_key={AUTO_RIA_API_KEY}").json()
-    if not car_activity_info.get("views"):
-        raise Exception(car_activity_info)
     return {
-        "views_amount": car_activity_info["views"],
-        "favorites_amount": car_activity_info["notepad_count"]
+        "views_amount": car_activity_info.get("views"),
+        "favorites_amount": car_activity_info.get("notepad_count")
     }
 
 
@@ -159,12 +127,16 @@ with psycopg.connect("dbname=wheels user=postgres password=F3ckMW0T3spuJjFwh78L 
                         wheel_radiuses_range_id=wheel_data_in_db["wheel_radiuses_range_id"],
                         wheel_et_range_id=wheel_data_in_db["wheel_et_range_id"],
                         wheel_pcd=auto_data["wheels_data"]["pcd"],
-                        wheel_width_range_id=wheel_data_in_db["wheel_width_range_id"], race=auto_data["raceInt"])
+                        wheel_width_range_id=wheel_data_in_db["wheel_width_range_id"], race=auto_data.get("raceInt"))
                 c.save(cur)
                 car_activity = get_car_activity(id_=auto_id)
+                if not car_activity.get("views_amount") or not car_activity.get("favorites_amount"):
+                    continue
                 actual_car_activity = ActualCarActivity(car_id=auto_id, fact_created_at=datetime.now(),
                                                         announcement_created_at=auto_data["announcement_created_at"],
-                                                        views_amount=car_activity["views_amount"],
+                                                        views_amount=car_activity.get("views_amount"),
                                                         favorites_amount=car_activity["favorites_amount"])
                 actual_car_activity.save(cur)
                 conn.commit()
+        else:
+            logger.error(f"Searching an auto: Status: {searched_auto.status_code}. Reason: {searched_auto.json().get('error')}")

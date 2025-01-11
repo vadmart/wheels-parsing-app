@@ -6,14 +6,19 @@ from typing import Any
 
 @dataclass
 class WheelRadiusesRange:
-    wheel_min_radius: int
-    wheel_max_radius: int
+    wheel_min_radius: float
+    wheel_max_radius: float
     id_: int = None
 
     def save(self, crs: Cursor[Any]):
         with crs.copy(f"""COPY WHEEL_RADIUSES_RANGE (WHEEL_MIN_RADIUS, WHEEL_MAX_RADIUS) FROM STDIN""") as copy:
             copy.write_row((self.wheel_min_radius, self.wheel_max_radius))
-            pass
+        crs.execute("""SELECT WHEEL_RADIUSES_RANGE_ID FROM WHEEL_RADIUSES_RANGE
+                            WHERE WHEEL_MIN_RADIUS=%(wheel_min_radius)s AND WHEEL_MAX_RADIUS=%(wheel_max_radius)s""", ({
+            "wheel_min_radius": self.wheel_min_radius,
+            "wheel_max_radius": self.wheel_max_radius
+        }))
+        self.id_ = crs.fetchone()[0]
 
 
 @dataclass
@@ -25,7 +30,12 @@ class WheelETRange:
     def save(self, crs: Cursor[Any]):
         with crs.copy(f"""COPY WHEEL_ET_RANGE (WHEEL_MIN_ET, WHEEL_MAX_ET) FROM STDIN""") as copy:
             copy.write_row((self.wheel_min_et, self.wheel_max_et))
-            pass
+        crs.execute("""SELECT WHEEL_ET_RANGE_ID FROM WHEEL_ET_RANGE
+                               WHERE WHEEL_MIN_ET=%(wheel_min_et)s AND WHEEL_MAX_ET=%(wheel_max_et)s""", ({
+            "wheel_min_et": self.wheel_min_et,
+            "wheel_max_et": self.wheel_max_et
+        }))
+        self.id_ = crs.fetchone()[0]
 
 
 @dataclass
@@ -35,9 +45,19 @@ class WheelWidthRange:
     id_: int = None
 
     def save(self, crs: Cursor[Any]):
-        with crs.copy(f"""COPY WHEEL_WIDTH_RANGE (WHEEL_MIN_WIDTH, WHEEL_MAX_WIDTH) FROM STDIN""") as copy:
-            copy.write_row((self.wheel_min_width, self.wheel_max_width))
-            pass
+        # with crs.copy(f"""COPY WHEEL_WIDTH_RANGE (WHEEL_MIN_WIDTH, WHEEL_MAX_WIDTH) FROM STDIN""") as copy:
+        #     copy.write_row((self.wheel_min_width, self.wheel_max_width))
+        #     pass
+        crs.execute("""INSERT INTO WHEEL_WIDTH_RANGE(WHEEL_MIN_WIDTH, WHEEL_MAX_WIDTH) 
+                            VALUES (%(wheel_min_width)s, %(wheel_max_width)s)""", ({
+                                                        "wheel_min_width": self.wheel_min_width,
+                                                        "wheel_max_width": self.wheel_max_width}))
+        crs.execute("""SELECT WHEEL_WIDTH_RANGE_ID FROM WHEEL_WIDTH_RANGE
+                       WHERE WHEEL_MIN_WIDTH=%(wheel_min_width)s AND WHEEL_MAX_WIDTH=%(wheel_max_width)s""", ({
+            "wheel_min_width": self.wheel_min_width,
+            "wheel_max_width": self.wheel_max_width
+        }))
+        self.id_ = crs.fetchone()[0]
 
 
 

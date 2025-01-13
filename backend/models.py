@@ -1,0 +1,72 @@
+from datetime import datetime
+from sqlalchemy import String, ForeignKey, func, create_engine, select, insert
+from sqlalchemy.orm import Mapped, DeclarativeBase, mapped_column, Session
+
+engine = create_engine("postgresql+psycopg://postgres:F3ckMW0T3spuJjFwh78L@192.168.1.163:8010/wheels")
+
+class Base(DeclarativeBase):
+
+    @classmethod
+    def get_or_create(cls, session: Session, **kwargs):
+        select_stmt = select(cls).filter_by(**kwargs)
+        selected_obj = session.scalar(select_stmt)
+        if selected_obj:
+            return selected_obj
+        else:
+            instance = cls(**kwargs)
+            session.add(instance)
+            session.commit()
+            session.refresh(instance)
+            return instance
+
+
+
+
+class WheelRadiusesRange(Base):
+    __tablename__ = "wheel_radiuses_range"
+
+    wheel_radiuses_range_id: Mapped[int] = mapped_column(primary_key=True)
+    wheel_min_radius: Mapped[float]
+    wheel_max_radius: Mapped[float]
+
+
+class WheelETRange(Base):
+    __tablename__ = "wheel_et_range"
+
+    wheel_et_range_id: Mapped[int] = mapped_column(primary_key=True)
+    wheel_min_et: Mapped[float]
+    wheel_max_et: Mapped[float]
+
+
+class WheelWidthRange(Base):
+    __tablename__ = "wheel_width_range"
+
+    wheel_width_range_id: Mapped[int] = mapped_column(primary_key=True)
+    wheel_min_width: Mapped[float]
+    wheel_max_width: Mapped[float]
+
+
+class Car(Base):
+    __tablename__ = "car"
+
+    car_id: Mapped[int] = mapped_column(primary_key=True)
+    car_brand: Mapped[str] = mapped_column(String(25))
+    car_model: Mapped[str] = mapped_column(String(60))
+    year_of_issue: Mapped[int]
+    is_new: Mapped[bool]
+    wheel_radiuses_range_id: Mapped[int] = mapped_column(ForeignKey("wheel_radiuses_range.wheel_radiuses_range_id"))
+    wheel_et_range_id: Mapped[int] = mapped_column(ForeignKey("wheel_et_range.wheel_et_range_id"))
+    wheel_width_range_id: Mapped[int] = mapped_column(ForeignKey("wheel_width_range.wheel_width_range_id"))
+    wheel_pcd: Mapped[str]
+    race: Mapped[int]
+
+
+class ActualCarActivity(Base):
+    __tablename__ = "actual_car_activity"
+
+    activity_id: Mapped[int] = mapped_column(primary_key=True)
+    car_id: Mapped[int]
+    fact_created_at: Mapped[datetime] = mapped_column(insert_default=func.now())
+    announcement_created_at: Mapped[datetime]
+    favorites_amount: Mapped[int]
+    views_amount: Mapped[int]

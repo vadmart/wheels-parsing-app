@@ -5,16 +5,13 @@ services:
     build:
       context: ../backend
       dockerfile: Dockerfile
-
     volumes:
       - ../backend:/workspaces:cached
-
-    # Overrides default command so things don't shut down after the process ends.
-    command: sleep infinity
-
-    # Use "forwardPorts" in **devcontainer.json** to forward an app port locally.
-    # (Adding the "ports" property to this file will not forward from a Codespace.)
-#    network_mode: service:wheels-db
+    ports:
+      - "8000:8000"
+    env_file:
+      - backend.dev.env
+    command: fastapi dev main_server.py
 
   wheels-db:
     image: postgres:17.2
@@ -26,8 +23,6 @@ services:
     ports:
       - "8010:5432"
 
-    # Add "forwardPorts": ["5432"] to **devcontainer.json** to forward PostgreSQL locally.
-    # (Adding the "ports" property to this file will not forward from a Codespace.)
   wheels-db-client:
     image: dpage/pgadmin4:8.14.0
     depends_on:

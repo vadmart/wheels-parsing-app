@@ -1,10 +1,16 @@
-import Image from "next/image";
-import styles from "./page.module.css";
-import { MaterialReactTable } from 'material-react-table'
+"use client"
 
-//recommended flat structure for data, but not required (nested data is fine, but takes more setup in column definitions)
-//must be memoized or stable (useState, useMemo, defined outside of the component, etc.)
-const data = [
+import {useMemo} from "react"
+import { MaterialReactTable, useMaterialReactTable, type MRT_ColumnDef } from 'material-react-table'
+import styles from "./page.module.css";
+import {Mate} from "next/dist/compiled/@next/font/dist/google";
+
+interface Person {
+  name: string,
+  age: number
+}
+
+const data: Person[] = [
   {
     name: 'John', // key "name" matches `accessorKey` in ColumnDef down below
     age: 30, // key "age" matches `accessorKey` in ColumnDef down below
@@ -17,94 +23,30 @@ const data = [
 
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>src/app/page.tsx</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const columns = useMemo<MRT_ColumnDef<Person>[]>(
+      () => [
+        {
+          header: 'Name',
+          accessorKey: 'name',
+          muiTableHeadCellProps: {style: {color: "green"}},
+          enableHiding: false
+        },
+        {
+          accessorFn: (originalRow) => parseInt(originalRow.age),
+          id: 'age',
+          header: 'Age'
+        }
+        ], []
+  )
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+    const table = useMaterialReactTable({
+        columns,
+        data
+    })
+
+  return (
+      <div className={styles.page}>
+        <MaterialReactTable table={table} />
+      </div>
   );
 }

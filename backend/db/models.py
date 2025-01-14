@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import String, ForeignKey, func, create_engine, select, insert
+from sqlalchemy import String, ForeignKey, func, create_engine, select
 from sqlalchemy.orm import Mapped, DeclarativeBase, mapped_column, Session
 
 engine = create_engine("postgresql+psycopg://postgres:F3ckMW0T3spuJjFwh78L@192.168.1.163:8010/wheels")

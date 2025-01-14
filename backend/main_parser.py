@@ -2,11 +2,11 @@ from datetime import datetime
 
 from sqlalchemy import select
 
-from backend.helpers import fetch_json_response_data
+from helpers.api import fetch_json_response_data
 from sqlalchemy.orm import Session
 
-from models import Car, ActualCarActivity, WheelETRange, WheelRadiusesRange, WheelWidthRange, engine
-from backend.config import logger, AUTO_RIA_API_KEY, AUTO_RIA_USER_ID, WHEEL_SIZE_USER_KEY
+from db.models import Car, ActualCarActivity, WheelETRange, WheelRadiusesRange, WheelWidthRange, engine
+from config import logger, AUTO_RIA_API_KEY, AUTO_RIA_USER_ID, WHEEL_SIZE_USER_KEY
 
 
 def get_used_auto_data(auto_id_val: int):
@@ -129,6 +129,6 @@ def parse_auto_data(start_page: int = 1, end_page: int = 1, count: int = 10):
 
 if __name__ == "__main__":
     try:
-        parse_auto_data(start_page=2, end_page=3)
+        parse_auto_data(start_page=1, end_page=3)
     except Exception as e:
         logger.error(e, exc_info=True)

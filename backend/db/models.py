@@ -4,6 +4,7 @@ from sqlalchemy.orm import Mapped, DeclarativeBase, mapped_column, Session
 
 engine = create_engine("postgresql+psycopg://postgres:F3ckMW0T3spuJjFwh78L@192.168.1.163:8010/wheels")
 
+
 class Base(DeclarativeBase):
 
     @classmethod
@@ -20,14 +21,16 @@ class Base(DeclarativeBase):
             return instance
 
 
-
-
 class WheelRadiusesRange(Base):
     __tablename__ = "wheel_radiuses_range"
 
     wheel_radiuses_range_id: Mapped[int] = mapped_column(primary_key=True)
     wheel_min_radius: Mapped[float]
     wheel_max_radius: Mapped[float]
+
+
+class WheelRadiusesRangePublic(WheelRadiusesRange):
+    wheel_radiuses_range_id = None
 
 
 class WheelETRange(Base):
@@ -38,12 +41,20 @@ class WheelETRange(Base):
     wheel_max_et: Mapped[float]
 
 
+class WheelETRangePublic(WheelETRange):
+    wheel_et_range_id = None
+
+
 class WheelWidthRange(Base):
     __tablename__ = "wheel_width_range"
 
     wheel_width_range_id: Mapped[int] = mapped_column(primary_key=True)
     wheel_min_width: Mapped[float]
     wheel_max_width: Mapped[float]
+
+
+class WheelWidthRangePublic(WheelWidthRange):
+    wheel_width_range_id = None
 
 
 class Car(Base):
@@ -61,6 +72,10 @@ class Car(Base):
     race: Mapped[int]
 
 
+class CarPublic(Car):
+    car_id = None
+
+
 class ActualCarActivity(Base):
     __tablename__ = "actual_car_activity"
 
@@ -70,3 +85,6 @@ class ActualCarActivity(Base):
     announcement_created_at: Mapped[datetime]
     favorites_amount: Mapped[int]
     views_amount: Mapped[int]
+
+class ActualCarActivityPublic(ActualCarActivity):
+    activity_id = None

@@ -1,14 +1,7 @@
 "use client"
 
 import {useMemo, useEffect, useState} from "react"
-import { MaterialReactTable, useMaterialReactTable, type MRT_ColumnDef } from 'material-react-table'
-import styles from "./page.module.css";
-import {Mate} from "next/dist/compiled/@next/font/dist/google";
-
-interface Person {
-  name: string,
-  age: number
-}
+import {MaterialReactTable, useMaterialReactTable, type MRT_ColumnDef} from 'material-react-table'
 
 interface Car {
     car_brand: string,
@@ -21,17 +14,6 @@ interface Car {
     wheel_pcd: string,
     race: number
 }
-
-const data: Person[] = [
-  {
-    name: 'John', // key "name" matches `accessorKey` in ColumnDef down below
-    age: 30, // key "age" matches `accessorKey` in ColumnDef down below
-  },
-  {
-    name: 'Sara',
-    age: 25,
-  },
-];
 
 
 export default function Home() {
@@ -47,33 +29,58 @@ export default function Home() {
                 console.log(e);
             }
         }
+
         fetchCars();
     }, []);
 
-  const columns = useMemo<MRT_ColumnDef<Person>[]>(
-      () => [
-        {
-          header: 'Name',
-          accessorKey: 'name',
-          muiTableHeadCellProps: {style: {color: "green"}},
-          enableHiding: false
-        },
-        {
-          accessorFn: (originalRow) => parseInt(originalRow.age),
-          id: 'age',
-          header: 'Age'
-        }
+    const columns = useMemo<MRT_ColumnDef<Car>[]>(
+        () => [
+            {
+                header: 'Brand',
+                accessorKey: 'car_brand',
+                muiTableHeadCellProps: {style: {color: "green"}},
+                enableHiding: false
+            },
+            {
+                header: 'Model',
+                accessorKey: 'car_model',
+                enableHiding: false
+            },
+            {
+                header: 'Year of issue',
+                accessorKey: 'year_of_issue',
+                enableHiding: false
+            },
+            // {
+            //     header: 'Is new',
+            //     accessorKey: 'is_new',
+            //     enableHiding: false
+            // },
+            {
+                header: 'Wheel PCD',
+                accessorKey: 'wheel_pcd',
+                enableHiding: false
+            },
+            {
+                header: 'Wheel min radius',
+                accessorFn: () => {}
+            },
+            {
+                header: "Race",
+                accessorFn: (car => car.race * 1000),
+                id: "race"
+            }
         ], []
-  )
+    )
 
     const table = useMaterialReactTable({
         columns,
-        data
+        data: cars
     })
 
-  return (
-      <div className={styles.page}>
-        <MaterialReactTable table={table} />
-      </div>
-  );
+    return (
+        <div style={{display: "flex", justifyContent: "center"}}>
+            <MaterialReactTable table={table}/>
+        </div>
+    );
 }

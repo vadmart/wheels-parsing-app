@@ -1,12 +1,13 @@
 import uvicorn
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from requests.utils import set_environ
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from fastapi.encoders import jsonable_encoder
 
 from backend.db.models import WheelETRange, WheelRadiusesRange, WheelWidthRange
-from db.models import Car, engine
+from db.models import Car, engine, ActualCarActivity
 from typing import Annotated
 
 app = FastAPI()
@@ -36,7 +37,6 @@ def get_cars(session: SessionDep):
     response_data = []
     for car in cars:
         json_car = jsonable_encoder(car)
-        del json_car["car_id"]
         wheel_et_range, wheel_radiuses_range, wheel_width_range = session.scalar(select(WheelETRange).filter_by(
             wheel_et_range_id=json_car["wheel_et_range_id"])), session.scalar(select(WheelRadiusesRange).filter_by(
             wheel_radiuses_range_id=json_car["wheel_radiuses_range_id"])), session.scalar(select(WheelWidthRange).filter_by(
@@ -51,6 +51,11 @@ def get_cars(session: SessionDep):
         del json_car["wheel_width_range"]["wheel_width_range_id"]
         response_data.append(json_car)
     return response_data
+
+@app.get("/actual-car-activities")
+def get_actual_car_activity(session: SessionDep):
+    aca = session.scalars(select(ActualCarActivity)).all()
+    return aca
 
 
 if __name__ == "__main__":

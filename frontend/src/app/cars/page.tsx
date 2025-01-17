@@ -24,9 +24,12 @@ export default function Cars() {
     const columns = useMemo<MRT_ColumnDef<Car>[]>(
         () => [
             {
+                header: 'ID',
+                accessorKey: 'car_id'
+            },
+            {
                 header: 'Brand',
                 accessorKey: 'car_brand',
-                muiTableHeadCellProps: {style: {color: "green"}},
                 enableHiding: false
             },
             {
@@ -49,13 +52,17 @@ export default function Cars() {
                 accessorKey: 'wheel_pcd',
                 enableHiding: false
             },
+            // {
+            //     header: 'Wheel min radius',
+            //     accessorFn: ({wheel_radiuses_range}) => wheel_radiuses_range.wheel_min_radius
+            // },
+            // {
+            //     header: 'Wheel max radius',
+            //     accessorFn: ({wheel_radiuses_range}) => wheel_radiuses_range.wheel_max_radius
+            // },
             {
-                header: 'Wheel min radius',
-                accessorFn: ({wheel_radiuses_range}) => wheel_radiuses_range.wheel_min_radius
-            },
-            {
-                header: 'Wheel max radius',
-                accessorFn: ({wheel_radiuses_range}) => wheel_radiuses_range.wheel_max_radius
+                header: 'Radiuses',
+                accessorFn: ({wheel_radiuses_range}) => `${wheel_radiuses_range.wheel_min_radius} - ${wheel_radiuses_range.wheel_max_radius}`
             },
             {
               header: 'Wheel min ET',
@@ -74,7 +81,7 @@ export default function Cars() {
               accessorFn: ({wheel_width_range}) => wheel_width_range.wheel_max_width
             },
             {
-                header: "Race",
+                header: "Пробег",
                 accessorFn: (car => car.race * 1000),
                 id: "race"
             }

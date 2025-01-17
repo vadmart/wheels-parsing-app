@@ -1,6 +1,8 @@
 from datetime import datetime
+from typing import List
+
 from sqlalchemy import String, ForeignKey, func, create_engine, select
-from sqlalchemy.orm import Mapped, DeclarativeBase, mapped_column, Session
+from sqlalchemy.orm import Mapped, DeclarativeBase, mapped_column, Session, relationship
 
 engine = create_engine("postgresql+psycopg://postgres:F3ckMW0T3spuJjFwh78L@192.168.1.163:8010/wheels")
 
@@ -70,6 +72,7 @@ class Car(Base):
     wheel_width_range_id: Mapped[int] = mapped_column(ForeignKey("wheel_width_range.wheel_width_range_id"))
     wheel_pcd: Mapped[str]
     race: Mapped[int]
+    actual_car_activities: Mapped[List["ActualCarActivity"]] = relationship(back_populates="car")
 
 
 class CarPublic(Car):
@@ -80,7 +83,8 @@ class ActualCarActivity(Base):
     __tablename__ = "actual_car_activity"
 
     activity_id: Mapped[int] = mapped_column(primary_key=True)
-    car_id: Mapped[int]
+    car_id: Mapped[int] = mapped_column(ForeignKey("car.car_id"))
+    car: Mapped["Car"] = relationship(back_populates="actual_car_activities")
     fact_created_at: Mapped[datetime] = mapped_column(insert_default=func.now())
     announcement_created_at: Mapped[datetime]
     favorites_amount: Mapped[int]

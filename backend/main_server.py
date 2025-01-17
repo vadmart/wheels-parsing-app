@@ -54,8 +54,18 @@ def get_cars(session: SessionDep):
 
 @app.get("/actual-car-activities")
 def get_actual_car_activity(session: SessionDep):
-    aca = session.scalars(select(ActualCarActivity)).all()
-    return aca
+    activities_list = []
+    activities = session.scalars(select(ActualCarActivity).join(ActualCarActivity.car)).all()
+    for activity in activities:
+        activity_dict = jsonable_encoder(activity)
+        activity_dict["car"] = jsonable_encoder(activity.car)
+        del activity_dict["car_id"]
+        activities_list.append(activity_dict)
+    return activities_list
+
+@app.get("/announcement-summary")
+def announcement_summary(session: SessionDep):
+    aca = session.scalars(select(ActualCarActivity))
 
 
 if __name__ == "__main__":

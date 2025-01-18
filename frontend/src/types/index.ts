@@ -32,7 +32,7 @@ export interface Car {
 export interface ActualCarActivity {
     favorites_amount: number,
     activity_id: number,
-    car_id: number,
+    car: Car,
     announcement_created_at: string,
     fact_created_at: string,
     views_amount: number

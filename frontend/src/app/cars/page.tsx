@@ -90,7 +90,8 @@ export default function Cars() {
 
     const table = useMaterialReactTable({
         columns,
-        data: cars
+        data: cars,
+        enableColumnResizing: true
     })
 
     return (

@@ -1,19 +1,19 @@
-interface WheelRadiusesRange {
+export type WheelRadiusesRange = {
     wheel_min_radius: number,
     wheel_max_radius: number
 }
 
-interface WheelETRange {
+export type WheelETRange = {
     wheel_min_et: number,
     wheel_max_et: number
 }
 
-interface WheelWidthRange {
+export type WheelWidthRange = {
     wheel_min_width: number,
     wheel_max_width: number
 }
 
-export interface Car {
+export type Car = {
     car_id: number,
     car_brand: string,
     car_model: string,
@@ -29,7 +29,7 @@ export interface Car {
     race: number
 }
 
-export interface ActualCarActivity {
+export type ActualCarActivity = {
     favorites_amount: number,
     activity_id: number,
     car: Car,

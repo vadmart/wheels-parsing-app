@@ -11,10 +11,9 @@ import {ActualCarActivity} from "@/types";
 import {MRT_ActualCarActivity} from "@/types/mrt";
 import {Button, Box} from "@mui/material";
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
-import { mkConfig, generateCsv, download } from 'export-to-csv';
-import {transformActivitiesToMRTRow} from "@/helpers/utils";
-import * as XLSX from 'xlsx/xlsx.mjs'
-import DrawerMenu from "@/app/components/DrawerMenu";
+import {mkConfig, generateCsv, download} from 'export-to-csv';
+import {transformActivitiesToMRTRow, formatDate} from "@/helpers/utils";
+import * as XLSX from 'xlsx/xlsx.mjs';
 
 
 const config = mkConfig({
@@ -67,15 +66,18 @@ export default function ActualCarActivity() {
             },
             {
                 header: 'Wheels radiuses range',
-                accessorFn: (aca) => `${aca.wheel_min_radius} - ${aca.wheel_max_radius}`
+                accessorFn: (aca) => `${aca.wheel_min_radius} - ${aca.wheel_max_radius}`,
+                id: 'wheels_radiuses_range'
             },
             {
                 header: 'Wheels ET range',
-                accessorFn: (aca) => `${aca.wheel_min_et} - ${aca.wheel_max_et}`
+                accessorFn: (aca) => `${aca.wheel_min_et} - ${aca.wheel_max_et}`,
+                id: 'wheels_et_range'
             },
             {
                 header: 'Wheels widths range',
-                accessorFn: (aca) => `${aca.wheel_min_width} - ${aca.wheel_max_width}`
+                accessorFn: (aca) => `${aca.wheel_min_width} - ${aca.wheel_max_width}`,
+                id: 'wheels_widths_range'
             },
             {
                 header: 'Wheels PCD',
@@ -83,11 +85,13 @@ export default function ActualCarActivity() {
             },
             {
                 header: 'Race',
-                accessorFn: (aca) => aca.race * 1000
+                accessorFn: (aca) => aca.race * 1000,
+                id: 'race'
             },
             {
                 header: 'Announcement created at',
-                accessorKey: 'announcement_created_at'
+                accessorFn: (aca) => formatDate(new Date(aca.announcement_created_at)),
+                id: 'announcement_created_at'
             },
             {
                 header: 'Views amount',
@@ -99,7 +103,17 @@ export default function ActualCarActivity() {
             },
             {
                 header: 'Favorites / views',
-                accessorFn: (activity) => (activity.views_amount !== 0) ? (activity.favorites_amount / activity.views_amount).toFixed(2) : "-"
+                accessorFn: (activity) => (activity.views_amount !== 0) ? (activity.favorites_amount / activity.views_amount).toFixed(2) : "-",
+                id: 'favorites_/_views'
+            },
+            {
+                header: 'Price',
+                accessorKey: 'price'
+            },
+            {
+                header: 'Fact created at',
+                accessorFn: (aca) => formatDate(new Date(aca.fact_created_at)),
+                id: 'fact_created_at'
             }
         ], []
     )
@@ -115,36 +129,37 @@ export default function ActualCarActivity() {
             grow: true
         },
         enableColumnResizing: true,
-        renderTopToolbarCustomActions: ({ table }) => (
+        renderTopToolbarCustomActions: ({table}) => (
             <Box
                 sx={{
-                  display: 'flex',
-                  gap: '16px',
-                  padding: '8px',
-                  flexWrap: 'wrap',
+                    display: 'flex',
+                    gap: '16px',
+                    padding: '8px',
+                    flexWrap: 'wrap',
                 }}
             >
                 <Button
-                  //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
+                    //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
                     onClick={() => handleExportAllRowsToExcel(table.getRowModel().rows)}
-                  startIcon={<FileDownloadIcon />}
+                    startIcon={<FileDownloadIcon/>}
                 >
-                  Export All Data
+                    Export All Data
                 </Button>
                 <Button
-                  disabled={table.getRowModel().rows.length === 0}
-                  //export all rows as seen on the screen (respects pagination, sorting, filtering, etc.)
-                  startIcon={<FileDownloadIcon />}
+                    disabled={table.getRowModel().rows.length === 0}
+                    //export all rows as seen on the screen (respects pagination, sorting, filtering, etc.)
+                    onClick={() => handleExportPageToExcel(table.getPrePaginationRowModel().rows)}
+                    startIcon={<FileDownloadIcon/>}
                 >
-                  Export Page Rows
+                    Export Page Rows
                 </Button>
                 <Button
-                  //only export selected rows
-                  startIcon={<FileDownloadIcon />}
+                    //only export selected rows
+                    startIcon={<FileDownloadIcon/>}
                 >
-                  Export Selected Rows
+                    Export Selected Rows
                 </Button>
-              </Box>
+            </Box>
         ),
     })
 

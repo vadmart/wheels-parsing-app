@@ -20,3 +20,11 @@ export function transformActivitiesToMRTRow(data: ActualCarActivity[]) {
             return mrtActivity as MRT_ActualCarActivity;
         })
 }
+
+function prepz(val: number): string {
+    return val.toString().padStart(2, '0')
+}
+
+export function formatDate(dt: Date): string {
+    return `${prepz(dt.getDate())}.${prepz((dt.getMonth() + 1))}.${dt.getFullYear()} ${prepz(dt.getHours())}:${prepz(dt.getMinutes())}:${prepz(dt.getSeconds())}`
+}

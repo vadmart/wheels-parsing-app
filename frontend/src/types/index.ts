@@ -22,18 +22,16 @@ export type Car = {
     wheel_radiuses_range: WheelRadiusesRange,
     wheel_et_range: WheelETRange,
     wheel_width_range: WheelWidthRange,
-    // wheel_radiuses_range_id: number,
-    // wheel_et_range_id: number,
-    // wheel_width_range_id: number,
     wheel_pcd: string,
-    race: number
+    race: number,
+    announcement_created_at: string
 }
 
 export type ActualCarActivity = {
     favorites_amount: number,
     activity_id: number,
     car: Car,
-    announcement_created_at: string,
     fact_created_at: string,
-    views_amount: number
+    views_amount: number,
+    price: number
 }

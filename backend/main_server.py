@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 from fastapi.encoders import jsonable_encoder
 
 from backend.db.models import WheelETRange, WheelRadiusesRange, WheelWidthRange
-from db.models import Car, engine, ActualCarActivity
+from backend.db.session import get_session
+from db.models import Car, ActualCarActivity
 from typing import Annotated
 
 app = FastAPI()
@@ -21,11 +22,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
-
-
-def get_session():
-    with Session(engine) as s:
-        yield s
 
 
 SessionDep = Annotated[Session, Depends(get_session)]

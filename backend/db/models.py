@@ -1,10 +1,8 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import List
 
 from sqlalchemy import String, ForeignKey, func, create_engine, select
 from sqlalchemy.orm import Mapped, DeclarativeBase, mapped_column, Session, relationship
-
-engine = create_engine("postgresql+psycopg://postgres:F3ckMW0T3spuJjFwh78L@192.168.1.163:8010/wheels")
 
 
 class Base(DeclarativeBase):
@@ -20,6 +18,19 @@ class Base(DeclarativeBase):
             session.add(instance)
             session.commit()
             session.refresh(instance)
+            return instance
+
+
+    @classmethod
+    def get_or_create_with_merge(cls, session: Session, **kwargs):
+        select_stmt = select(cls).filter_by(**kwargs)
+        selected_obj = session.scalar(select_stmt)
+        if selected_obj:
+            return selected_obj
+        else:
+            instance = cls(**kwargs)
+            session.merge(instance)
+            session.commit()
             return instance
 
 
@@ -72,6 +83,7 @@ class Car(Base):
     wheel_width_range_id: Mapped[int] = mapped_column(ForeignKey("wheel_width_range.wheel_width_range_id"))
     wheel_pcd: Mapped[str]
     race: Mapped[int]
+    announcement_created_at: Mapped[datetime]
     actual_car_activities: Mapped[List["ActualCarActivity"]] = relationship(back_populates="car")
 
 
@@ -86,9 +98,9 @@ class ActualCarActivity(Base):
     car_id: Mapped[int] = mapped_column(ForeignKey("car.car_id"))
     car: Mapped["Car"] = relationship(back_populates="actual_car_activities")
     fact_created_at: Mapped[datetime] = mapped_column(insert_default=func.now())
-    announcement_created_at: Mapped[datetime]
     favorites_amount: Mapped[int]
     views_amount: Mapped[int]
+    price: Mapped[int]
 
 class ActualCarActivityPublic(ActualCarActivity):
     activity_id = None

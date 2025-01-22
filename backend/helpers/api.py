@@ -1,7 +1,9 @@
+from datetime import datetime, date
+
 import requests
 from requests import Response
 
-from backend.config import logger
+from backend.config import logger, AUTO_RIA_USER_ID, AUTO_RIA_API_KEY, WHEEL_SIZE_USER_KEY
 
 
 def fetch_response_data(url: str, params: dict = None) -> Response | None:
@@ -17,3 +19,77 @@ def fetch_response_data(url: str, params: dict = None) -> Response | None:
 def fetch_json_response_data(url: str, params: dict = None) -> dict | None:
     data = fetch_response_data(url, params)
     return data.json() if data else None
+
+
+def fetch_car_activity(id_: int) -> dict[str, int] | None:
+    car_activity_info = fetch_json_response_data(
+        f"https://developers.ria.com/auto/used/autos/{id_}/statistic?user_id={AUTO_RIA_USER_ID}&api_key={AUTO_RIA_API_KEY}")
+    return {
+        "views_amount": car_activity_info.get("views"),
+        "favorites_amount": car_activity_info.get("notepadCount")
+    } if car_activity_info else None
+
+
+def fetch_used_auto_data(auto_id_val: int) -> dict | None:
+    auto_info = fetch_json_response_data(
+        f"https://developers.ria.com/auto/info?api_key={AUTO_RIA_API_KEY}&auto_id={auto_id_val}")
+    if not auto_info:
+        return
+    auto_parameters = auto_info.get("autoData")
+    make, model, year, race, announcement_created_at, price = auto_info.get("markNameEng"), auto_info.get("modelNameEng"), \
+        auto_parameters.get("year"), auto_parameters.get("raceInt"), datetime.fromisoformat(
+        auto_info["addDate"]) if auto_info.get("addDate") else None, auto_info.get("USD")
+    modifications_response = fetch_json_response_data(
+        f"https://api.wheel-size.com/v2/modifications/?make={make}&model={model}&year={year}&user_key={WHEEL_SIZE_USER_KEY}")
+    modifications = modifications_response["data"]
+    if len(modifications) > 0:
+        slug = modifications[0]["slug"]
+        search_by_model_response = fetch_json_response_data(
+            f"https://api.wheel-size.com/v2/search/by_model/?make={make}&model={model}&year={year}&modification={slug}&user_key={WHEEL_SIZE_USER_KEY}")
+        search_by_model = search_by_model_response["data"]
+        if len(search_by_model) > 0:
+            auto_wheels_data = search_by_model[0]
+            wheel_pcd = auto_wheels_data["technical"]["bolt_pattern"]
+            wheels = auto_wheels_data["wheels"]
+            radiuses, ets, widths = [], [], []
+            for wheel in wheels:
+                front = wheel["front"]
+                if rim_diameter := front["rim_diameter"]:
+                    radiuses.append(rim_diameter)
+                if rim_offset := front["rim_offset"]:
+                    ets.append(rim_offset)
+                if rim_width := front["rim_width"]:
+                    widths.append(rim_width)
+                rear = wheel["rear"]
+                if rim_diameter := rear["rim_diameter"]:
+                    radiuses.append(rim_diameter)
+                if rim_offset := rear["rim_offset"]:
+                    ets.append(rim_offset)
+                if rim_width := rear["rim_width"]:
+                    widths.append(rim_width)
+            min_radius, max_radius = min(radiuses), max(radiuses)
+            min_et, max_et = min(ets), max(ets)
+            min_width, max_width = min(widths), max(widths)
+            return {"car_id": auto_id_val,
+                    "price": price,
+                    "is_new": False,
+                    "make": make,
+                    "model": model,
+                    "year": year,
+                    "wheels_data": {
+                        "min_radius": min_radius,
+                        "max_radius": max_radius,
+                        "min_et": min_et,
+                        "max_et": max_et,
+                        "min_width": min_width,
+                        "max_width": max_width,
+                        "pcd": wheel_pcd
+                    },
+                    "race_int": race,
+                    "announcement_created_at": announcement_created_at}
+        else:
+            logger.warning(
+                f"Wheel-Size: There are no disks for: id: {auto_id_val} vendor: {make}, model: {model}, year: {year}")
+    else:
+        logger.warning(
+            f"Wheel-Size: There are no modifications for: id: {auto_id_val} vendor: {make}, model: {model}, year: {year}")

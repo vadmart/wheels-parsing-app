@@ -1,4 +1,5 @@
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi import Request
 
 import backend.main_parser as parser
 import uvicorn
@@ -11,6 +12,7 @@ from db.models import Car, ActualCarActivity
 from typing import Annotated
 import backend.config as config
 from backend.helpers.utils import serialize_car, serialize_actual_car_activity
+import asyncio
 
 app = FastAPI()
 
@@ -28,7 +30,7 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 
 @app.get("/cars")
-def get_cars(session: SessionDep):
+async def get_cars(session: SessionDep):
     cars = session.scalars(select(Car)).all()
     response_data = []
     for car in cars:
@@ -38,7 +40,7 @@ def get_cars(session: SessionDep):
 
 
 @app.get("/actual-car-activities")
-def get_actual_car_activity(session: SessionDep):
+async def get_actual_car_activity(session: SessionDep):
     activities_list = []
     activities = session.scalars(select(ActualCarActivity).join(ActualCarActivity.car)).all()
     for activity in activities:
@@ -48,13 +50,23 @@ def get_actual_car_activity(session: SessionDep):
 
 
 @app.get("/start-parsing")
-def start_parsing(session: SessionDep, background_task: BackgroundTasks, brand: str):
+async def start_parsing(session: SessionDep, background_task: BackgroundTasks, brand: str):
     car_brand_id = config.MARKS_AND_IDS.get(brand)
     if car_brand_id:
         background_task.add_task(parser.start_parser, ses=session, car_brand_id=car_brand_id)
         return JSONResponse(content={"detail": "The parsing was started!"}, status_code=202)
     else:
         return JSONResponse(content={"detail": "This car does not exist!"}, status_code=400)
+
+
+async def remaining_requests_generator():
+    for i in range(30, 0, -1):
+        yield f"data: {i}\n\n"
+        await asyncio.sleep(1)
+
+@app.get("/check-remaining-requests")
+async def check_remaining_requests(request: Request):
+    return StreamingResponse(remaining_requests_generator(), media_type="text/event-stream")
 
 
 if __name__ == "__main__":

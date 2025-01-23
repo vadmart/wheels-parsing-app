@@ -4,7 +4,7 @@ from helpers.api import fetch_json_response_data, fetch_used_auto_data, fetch_ca
 from sqlalchemy.orm import Session
 
 from db.models import Car, ActualCarActivity
-from db import engine
+import config
 from config import logger, AUTO_RIA_API_KEY
 
 
@@ -12,10 +12,10 @@ def get_new_auto_data():
     pass
 
 
-def start_parser(ses: Session, start_page: int = 1, end_page: int = 1, count: int = 10):
+def start_parser(ses: Session, start_page: int = 1, end_page: int = 1, count: int = 10, car_brand_id: int = None):
     for page in range(start_page, end_page + 1):
         searched_autos = fetch_json_response_data(
-            f"https://developers.ria.com/auto/search/?api_key={AUTO_RIA_API_KEY}&page={page}&count={count}")
+            f"https://developers.ria.com/auto/search/?api_key={AUTO_RIA_API_KEY}&page={page}&count={count}&marka_id[0]={car_brand_id}")
         if searched_autos:
             for searched_auto_data in searched_autos["result"]["search_result_common"]["data"]:
                 auto_id, is_new = int(searched_auto_data["id"]), searched_auto_data["type"]

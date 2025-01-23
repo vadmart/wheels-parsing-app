@@ -5,35 +5,17 @@ import {
     MaterialReactTable,
     useMaterialReactTable,
     type MRT_ColumnDef,
-    type MRT_Row
 } from 'material-react-table'
 import {ActualCarActivity} from "@/types";
 import {MRT_ActualCarActivity} from "@/types/mrt";
-import {Button, Box} from "@mui/material";
-import FileDownloadIcon from '@mui/icons-material/FileDownload'
-import {mkConfig, generateCsv, download} from 'export-to-csv';
 import {transformActivitiesToMRTRow, formatDate} from "@/helpers/utils";
-import * as XLSX from 'xlsx/xlsx.mjs';
+import TableTopBar from "@/app/cars/actual-car-activities/TableTopBar";
 
-
-const config = mkConfig({
-    useKeysAsHeaders: true,
-
-})
 
 
 export default function ActualCarActivity() {
     const [activities, setActivities] = useState([] as MRT_ActualCarActivity[]);
 
-    const handleExportAllRowsToExcel = (rows: MRT_Row<MRT_ActualCarActivity>[]) => {
-        const rowData = rows.map((row) => row.original);
-        // const csv = generateCsv(config)(rowData);
-        // download(config)(csv);
-        const workbook = XLSX.utils.book_new();
-        const worksheet = XLSX.utils.json_to_sheet(rowData);
-        XLSX.utils.book_append_sheet(workbook, worksheet)
-        XLSX.writeFile(workbook, 'ActualCarActivity.xlsx')
-    }
 
     useEffect(() => {
         async function fetchActualCarActivities() {
@@ -52,6 +34,10 @@ export default function ActualCarActivity() {
 
     const columns = useMemo<MRT_ColumnDef<MRT_ActualCarActivity>[]>(
         () => [
+            {
+                header: 'Car ID',
+                accessorKey: 'car_id'
+            },
             {
                 header: 'Brand',
                 accessorKey: 'car_brand'
@@ -129,38 +115,7 @@ export default function ActualCarActivity() {
             grow: true
         },
         enableColumnResizing: true,
-        renderTopToolbarCustomActions: ({table}) => (
-            <Box
-                sx={{
-                    display: 'flex',
-                    gap: '16px',
-                    padding: '8px',
-                    flexWrap: 'wrap',
-                }}
-            >
-                <Button
-                    //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
-                    onClick={() => handleExportAllRowsToExcel(table.getRowModel().rows)}
-                    startIcon={<FileDownloadIcon/>}
-                >
-                    Export All Data
-                </Button>
-                <Button
-                    disabled={table.getRowModel().rows.length === 0}
-                    //export all rows as seen on the screen (respects pagination, sorting, filtering, etc.)
-                    onClick={() => handleExportPageToExcel(table.getPrePaginationRowModel().rows)}
-                    startIcon={<FileDownloadIcon/>}
-                >
-                    Export Page Rows
-                </Button>
-                <Button
-                    //only export selected rows
-                    startIcon={<FileDownloadIcon/>}
-                >
-                    Export Selected Rows
-                </Button>
-            </Box>
-        ),
+        renderTopToolbarCustomActions: ({table}) => <TableTopBar table={table}/>,
     })
 
     return (

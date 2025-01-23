@@ -1,15 +1,16 @@
+from fastapi.responses import JSONResponse
+
+import backend.main_parser as parser
 import uvicorn
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
-from requests.utils import set_environ
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from fastapi.encoders import jsonable_encoder
-
-from backend.db.models import WheelETRange, WheelRadiusesRange, WheelWidthRange
 from backend.db.session import get_session
 from db.models import Car, ActualCarActivity
 from typing import Annotated
+import backend.config as config
+from backend.helpers.utils import serialize_car, serialize_actual_car_activity
 
 app = FastAPI()
 
@@ -23,32 +24,7 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
-
 SessionDep = Annotated[Session, Depends(get_session)]
-
-
-def serialize_car(ses: Session, c: Car) -> list:
-    json_car = jsonable_encoder(c)
-    wheel_et_range, wheel_radiuses_range, wheel_width_range = ses.scalar(select(WheelETRange).filter_by(
-        wheel_et_range_id=json_car["wheel_et_range_id"])), ses.scalar(select(WheelRadiusesRange).filter_by(
-        wheel_radiuses_range_id=json_car["wheel_radiuses_range_id"])), ses.scalar(select(WheelWidthRange).filter_by(
-        wheel_width_range_id=json_car["wheel_width_range_id"]
-    ))
-    del json_car["wheel_et_range_id"], json_car["wheel_radiuses_range_id"], json_car["wheel_width_range_id"]
-    json_car["wheel_et_range"] = jsonable_encoder(wheel_et_range)
-    del json_car["wheel_et_range"]["wheel_et_range_id"]
-    json_car["wheel_radiuses_range"] = jsonable_encoder(wheel_radiuses_range)
-    del json_car["wheel_radiuses_range"]["wheel_radiuses_range_id"]
-    json_car["wheel_width_range"] = jsonable_encoder(wheel_width_range)
-    del json_car["wheel_width_range"]["wheel_width_range_id"]
-    return json_car
-
-
-def serialize_actual_car_activity(ses: Session, aca: ActualCarActivity) -> list:
-    json_activity = jsonable_encoder(aca)
-    json_activity["car"] = serialize_car(ses, aca.car)
-    del json_activity["car_id"]
-    return json_activity
 
 
 @app.get("/cars")
@@ -60,6 +36,7 @@ def get_cars(session: SessionDep):
         response_data.append(car_dict)
     return response_data
 
+
 @app.get("/actual-car-activities")
 def get_actual_car_activity(session: SessionDep):
     activities_list = []
@@ -68,6 +45,16 @@ def get_actual_car_activity(session: SessionDep):
         activity_dict = serialize_actual_car_activity(session, activity)
         activities_list.append(activity_dict)
     return activities_list
+
+
+@app.get("/start-parsing")
+def start_parsing(session: SessionDep, background_task: BackgroundTasks, brand: str):
+    car_brand_id = config.MARKS_AND_IDS.get(brand)
+    if car_brand_id:
+        background_task.add_task(parser.start_parser, ses=session, car_brand_id=car_brand_id)
+        return JSONResponse(content={"detail": "The parsing was started!"}, status_code=202)
+    else:
+        return JSONResponse(content={"detail": "This car does not exist!"}, status_code=400)
 
 
 if __name__ == "__main__":

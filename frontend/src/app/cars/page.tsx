@@ -95,7 +95,7 @@ export default function Cars() {
     })
 
     return (
-        <div style={{display: "flex", justifyContent: "center"}}>
+        <div style={{display: "flex", justifyContent: "center"}} className={'dark'}>
             <MaterialReactTable table={table}/>
         </div>
     );

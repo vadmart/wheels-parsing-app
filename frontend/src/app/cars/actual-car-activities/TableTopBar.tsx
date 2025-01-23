@@ -1,0 +1,55 @@
+'use client'
+
+import * as XLSX from 'xlsx/xlsx.mjs';
+import {Box, Button} from "@mui/material";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
+import type {MRT_Row, MRT_TableInstance} from "material-react-table";
+import {MRT_ActualCarActivity} from "@/types/mrt";
+import AssignmentIcon from '@mui/icons-material/Assignment';
+import ParserModal from "@/app/cars/actual-car-activities/ParserModal";
+
+export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_ActualCarActivity>}) {
+
+    const handleExportRowsToExcel = (rows: MRT_Row<MRT_ActualCarActivity>[]) => {
+        const rowData = rows.map((row) => row.original);
+        const workbook = XLSX.utils.book_new();
+        const worksheet = XLSX.utils.json_to_sheet(rowData);
+        XLSX.utils.book_append_sheet(workbook, worksheet)
+        XLSX.writeFile(workbook, 'ActualCarActivity.xlsx');
+    }
+
+    return (
+        <Box
+            sx={{
+                display: 'flex',
+                gap: '16px',
+                padding: '8px',
+                flexWrap: 'wrap',
+            }}
+        >
+            <Button
+                //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
+                onClick={() => handleExportRowsToExcel(table.getRowModel().rows)}
+                startIcon={<FileDownloadIcon/>}
+            >
+                Export All Data
+            </Button>
+            <Button
+                disabled={table.getRowModel().rows.length === 0}
+                //export all rows as seen on the screen (respects pagination, sorting, filtering, etc.)
+                onClick={() => handleExportRowsToExcel(table.getPrePaginationRowModel().rows)}
+                startIcon={<FileDownloadIcon/>}
+            >
+                Export Page Rows
+            </Button>
+            <Button
+                //only export selected rows
+                startIcon={<FileDownloadIcon/>}
+            >
+                Export Selected Rows
+            </Button>
+            <ParserModal />
+
+        </Box>
+    )
+}

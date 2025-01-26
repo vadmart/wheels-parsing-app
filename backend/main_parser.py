@@ -9,7 +9,12 @@ from db.models import ActualCarActivity
 from config import AUTO_RIA_API_KEY
 
 
-def start_parser(ses: Session, start_page: int = 1, end_page: int = 1, count: int = 100, car_brand_id: int = None):
+def start_parser(ses: Session,
+                 start_page: int = 1,
+                 end_page: int = 1,
+                 count: int = 100,
+                 car_brand_id: int = None,
+                 car_model_id: int = None):
     for page in range(start_page, end_page + 1):
         searched_autos = auto_ria_fetch_json_response_data(
             f"https://developers.ria.com/auto/search/?api_key={AUTO_RIA_API_KEY}&page={page}&count={count}&marka_id[0]={car_brand_id}")

@@ -5,11 +5,10 @@ import {
     Button,
     Box,
     Typography,
-    Input,
+    Select,
     TextField,
     FormLabel,
-    OutlinedInput,
-    FormHelperText
+    MenuItem, InputLabel, SelectChangeEvent, FormControl
 } from "@mui/material";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import {Grid} from "@mui/system";
@@ -19,7 +18,8 @@ import Form from "next/form";
 const FormGrid = styled(Grid)(() => ({
     display: 'flex',
     flexDirection: 'column',
-    rowGap: 10
+    rowGap: 20,
+    margin: 20
 }))
 
 const FormRow = styled(Grid)(() => ({
@@ -47,6 +47,14 @@ export default function ParserModal() {
     const [isError, setIsError] = useState<boolean>(false);
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
+
+    const handleChangeBrandName = (event: SelectChangeEvent) => {
+        setBrandName(event.target.value);
+    }
+
+    const handleChangeModelName = (event: SelectChangeEvent) => {
+        setModelName(event.target.value);
+    }
 
     const handleParserStart = (carBrand: string, carModel?: string) => async () => {
         let address = `http://localhost:8000/start-parsing?brand=${carBrand}`;
@@ -77,32 +85,30 @@ export default function ParserModal() {
                     <Typography id={'modal-modal-title'} variant='h6' component={'h2'}>Data Parsing Options</Typography>
                     <Grid spacing={3}>
                         <FormGrid>
-                            <FormRow>
-                                <FormLabel htmlFor={'car-brand'} required>Бренд авто</FormLabel>
-                                <TextField id={'car-brand'}
-                                               type={'name'}
-                                               name={'car-brand'}
-                                               required
-                                               size='small'
-                                               value={modelName}
-                                               onChange={(event) => setModelName(event.target.value)}
-                                               error={isError}
-                                               helperText={info}
-                                />
-                            </FormRow>
-                            <FormRow>
-                                <FormLabel htmlFor={'car-model'} required>Модель авто</FormLabel>
-                                <TextField id={'car-model'}
-                                               type={'name'}
-                                               name={'car-model'}
-                                               required
-                                               size='small'
-                                               value={brandName}
-                                               onChange={(event) => setBrandName(event.target.value)}
-                                               error={isError}
-                                               helperText={info}
-                                />
-                            </FormRow>
+                            <FormControl>
+                                <InputLabel id={'car-brand-select-label'} required>Бренд авто</InputLabel>
+                                <Select label={'Бренд'}
+                                        labelId={'car-brand-select-label'}
+                                        id={'car-brand-select'}
+                                        value={brandName}
+                                        onChange={handleChangeBrandName}
+                                >
+                                    <MenuItem value={'BMW'}>BMW</MenuItem>
+                                    <MenuItem value={'Audi'}>Audi</MenuItem>
+                                </Select>
+                            </FormControl>
+                            <FormControl>
+                                <InputLabel id={'car-model-select-label'}>Модель авто</InputLabel>
+                                <Select label={'Модель авто'}
+                                        labelId={'car-model-select-label'}
+                                        id={'car-model-select'}
+                                        value={modelName}
+                                        onChange={handleChangeModelName}
+                                >
+                                    <MenuItem value={'i3'}>i3</MenuItem>
+                                    <MenuItem value={'A6'}>A6</MenuItem>
+                                </Select>
+                            </FormControl>
                             <FormRow sx={{justifyContent: 'center'}}>
                                 <Button onClick={handleParserStart(modelName, brandName)}>Запустити парсер</Button>
                             </FormRow>

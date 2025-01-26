@@ -3,7 +3,7 @@
 {
 	"name": "Python 3, PostgreSQL & Next.js",
 	"dockerComposeFile": "docker-compose.yml",
-	"service": "wheels-app",
+	"service": "wheels-backend",
 	"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
 
 	// Features to add to the dev container. More info: https://containers.dev/features.

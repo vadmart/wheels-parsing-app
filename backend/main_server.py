@@ -2,7 +2,7 @@ import asyncio
 import json
 
 from fastapi.responses import JSONResponse, StreamingResponse
-from fastapi import Request
+from fastapi import Request, Response
 
 import backend.main_parser as parser
 import uvicorn
@@ -53,7 +53,7 @@ async def get_actual_car_activity(session: SessionDep):
 
 
 @app.get("/start-parsing")
-async def start_parsing(session: SessionDep, background_task: BackgroundTasks, brand: str):
+async def start_parsing(session: SessionDep, background_task: BackgroundTasks, brand: str, model: str = None):
     car_brand_id = config.MARKS_AND_IDS.get(brand)
     if car_brand_id:
         background_task.add_task(parser.start_parser, ses=session, car_brand_id=car_brand_id)

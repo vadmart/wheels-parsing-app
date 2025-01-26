@@ -5,8 +5,8 @@ import {Box, Button} from "@mui/material";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import type {MRT_Row, MRT_TableInstance} from "material-react-table";
 import {MRT_ActualCarActivity} from "@/types/mrt";
-import ParserModal from "@/app/cars/actual-car-activities/ParserModal";
-import RemainingRequestsCounter from "@/app/components/RemainingRequestsCounter";
+import ParserModal from "@/app/ui/cars/actual-car-activities/ParserModal";
+import RemainingRequestsCounter from "@/app/ui/cars/actual-car-activities/RemainingRequestsCounter";
 
 export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_ActualCarActivity>}) {
 

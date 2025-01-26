@@ -9,7 +9,7 @@ import {
 import {ActualCarActivity} from "@/types";
 import {MRT_ActualCarActivity} from "@/types/mrt";
 import {transformActivitiesToMRTRow, formatDate} from "@/helpers/utils";
-import TableTopBar from "@/app/cars/actual-car-activities/TableTopBar";
+import TableTopBar from "@/app/ui/cars/actual-car-activities/TableTopBar";
 
 
 

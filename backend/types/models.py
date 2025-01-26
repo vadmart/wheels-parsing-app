@@ -28,4 +28,3 @@ class CarType(BaseModel):
 
 class ActualCarActivityType(BaseModel):
     activity_id: int
-

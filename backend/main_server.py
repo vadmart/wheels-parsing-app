@@ -1,3 +1,6 @@
+import asyncio
+import json
+
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi import Request
 
@@ -12,7 +15,7 @@ from db.models import Car, ActualCarActivity
 from typing import Annotated
 import backend.config as config
 from backend.helpers.utils import serialize_car, serialize_actual_car_activity
-import asyncio
+from backend.auto_ria.services.remaining_requests_counter import RemainingRequestsCounterSingleton as CounterSingleton
 
 app = FastAPI()
 
@@ -60,9 +63,15 @@ async def start_parsing(session: SessionDep, background_task: BackgroundTasks, b
 
 
 async def remaining_requests_generator():
-    for i in range(30, 0, -1):
-        yield f"data: {i}\n\n"
-        await asyncio.sleep(1)
+    counter = CounterSingleton.get_instance()
+    buf_data = {"remaining_reqs_amount": counter.remaining_reqs_amount, "timestamp": str(counter.timestamp)}
+    yield f"data: {json.dumps(buf_data)}\n\n"
+    while True:
+        if counter.remaining_reqs_amount != buf_data["remaining_reqs_amount"]:
+            buf_data["remaining_reqs_amount"], buf_data["timestamp"] = counter.remaining_reqs_amount, str(counter.timestamp)
+            yield f"data: {json.dumps(buf_data)}\n\n"
+        await asyncio.sleep(0.1)
+
 
 @app.get("/check-remaining-requests")
 async def check_remaining_requests(request: Request):

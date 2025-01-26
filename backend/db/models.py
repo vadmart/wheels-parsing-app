@@ -31,6 +31,7 @@ class Base(DeclarativeBase):
             instance = cls(**kwargs)
             session.merge(instance)
             session.commit()
+            session.refresh(instance)
             return instance
 
 

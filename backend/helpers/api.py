@@ -1,9 +1,11 @@
-from datetime import datetime, date
+from datetime import datetime
 
 import requests
 from requests import Response
 
+from backend.auto_ria.helpers.api import auto_ria_fetch_json_response_data
 from backend.config import logger, AUTO_RIA_USER_ID, AUTO_RIA_API_KEY, WHEEL_SIZE_USER_KEY
+from backend.types.api_data import SearchedAutoData
 
 
 def fetch_response_data(url: str, params: dict = None) -> Response | None:
@@ -22,7 +24,7 @@ def fetch_json_response_data(url: str, params: dict = None) -> dict | None:
 
 
 def fetch_car_activity(id_: int) -> dict[str, int] | None:
-    car_activity_info = fetch_json_response_data(
+    car_activity_info = auto_ria_fetch_json_response_data(
         f"https://developers.ria.com/auto/used/autos/{id_}/statistic?user_id={AUTO_RIA_USER_ID}&api_key={AUTO_RIA_API_KEY}")
     return {
         "views_amount": car_activity_info.get("views"),
@@ -31,7 +33,7 @@ def fetch_car_activity(id_: int) -> dict[str, int] | None:
 
 
 def fetch_used_auto_data(auto_id_val: int) -> dict | None:
-    auto_info = fetch_json_response_data(
+    auto_info = auto_ria_fetch_json_response_data(
         f"https://developers.ria.com/auto/info?api_key={AUTO_RIA_API_KEY}&auto_id={auto_id_val}")
     if not auto_info:
         return
@@ -93,3 +95,14 @@ def fetch_used_auto_data(auto_id_val: int) -> dict | None:
     else:
         logger.warning(
             f"Wheel-Size: There are no modifications for: id: {auto_id_val} vendor: {make}, model: {model}, year: {year}")
+
+def fetch_new_auto_data():
+    # TODO: implement parsing new auto data
+    pass
+
+
+def fetch_auto_data(searched_auto_data: SearchedAutoData):
+    auto_id, is_new = int(searched_auto_data["id"]), searched_auto_data["type"]
+    is_new = False if searched_auto_data["type"] == "UsedAuto" else True
+    if not is_new:
+        return fetch_used_auto_data(auto_id)

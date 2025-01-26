@@ -44,5 +44,14 @@ services:
       - ../frontend/src:/app/src
       - ../frontend/public:/app/public
 
+  wheels-resident-db:
+    image: redis:7.4.2-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/var/lib/postgresql/data
+
+
 volumes:
   postgres-data:
+  redis-data:

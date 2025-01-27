@@ -1,12 +1,15 @@
 import logging
 import os
 
+import redis
+
 logging.basicConfig(filename="wheels.log", encoding="UTF-8", level=logging.WARNING)
 logger = logging.getLogger(__name__)
 
 AUTO_RIA_API_KEY = os.environ["AUTO_RIA_API_KEY"]
 AUTO_RIA_USER_ID = os.environ["AUTO_RIA_USER_ID"]
 WHEEL_SIZE_USER_KEY = os.environ["WHEEL_SIZE_USER_KEY"]
+REDIS_CLIENT = redis.from_url("redis://redis:6379")
 MARKS_AND_IDS = {'Abarth': 5166, 'Acura': 98, 'Adler': 2396, 'Aero': 5165, 'AION': 55172, 'Aiways': 55399, 'Aixam': 2,
                  'Alfa Romeo': 3, 'Alpine': 100, 'Altamarea': 3988, 'AMC': 5821, 'Anaig': 5769,
                  'Armstrong Siddeley': 5276, 'Aro': 101, 'Artega': 3105, 'Asia': 4, 'AsiaStar': 5793, 'Aston Martin': 5,
@@ -69,3 +72,5 @@ MARKS_AND_IDS = {'Abarth': 5166, 'Acura': 98, 'Adler': 2396, 'Aero': 5165, 'AION
                  'ЗИЛ': 168, 'ЗИМ': 1544, 'ЗИС': 186, 'ИЖ': 92, 'ЛуАЗ': 189, 'Москвич/АЗЛК': 94, 'РАФ': 327,
                  'Ретро автомобілі': 199, 'Саморобний': 2863, 'СеАЗ': 96, 'СМЗ': 2491, 'СПЭВ / SPEV': 1351,
                  'ТагАЗ': 4537, 'ТогАЗ': 2638, 'Тренер': 4038, 'УАЗ': 93, 'Циклон': 4021, 'Эстония': 2307}
+
+red = REDIS_CLIENT

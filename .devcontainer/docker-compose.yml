@@ -45,7 +45,7 @@ services:
       - ../frontend/public:/app/public
 
   redis:
-    image: redis:7.4.2-alpine
+    image: redis/redis-stack:7.4.0-v2
     volumes:
       - redis-data:/var/lib/postgresql/data
 

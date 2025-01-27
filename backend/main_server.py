@@ -2,7 +2,7 @@ import asyncio
 import json
 
 from fastapi.responses import JSONResponse, StreamingResponse
-from fastapi import Request, Response
+import backend.helpers.redis.api as redis_api
 
 import backend.main_parser as parser
 import uvicorn
@@ -74,8 +74,12 @@ async def remaining_requests_generator():
 
 
 @app.get("/check-remaining-requests")
-async def check_remaining_requests(request: Request):
+async def check_remaining_requests():
     return StreamingResponse(remaining_requests_generator(), media_type="text/event-stream")
+
+@app.get("/cars/brands-and-models")
+async def cars_brands_and_models():
+    return redis_api.get_cars()
 
 
 if __name__ == "__main__":

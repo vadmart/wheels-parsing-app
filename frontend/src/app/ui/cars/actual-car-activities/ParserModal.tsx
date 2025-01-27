@@ -1,5 +1,5 @@
 'use client'
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {
     Modal,
     Button,
@@ -41,19 +41,21 @@ const style = {
 
 export default function ParserModal() {
     const [open, setOpen] = useState<boolean>(false);
-    const [modelName, setModelName] = useState<string>('');
-    const [brandName, setBrandName] = useState<string>('');
-    const [info, setInfo] = useState<string>('');
-    const [isError, setIsError] = useState<boolean>(false);
+    const [carsModels, setCarsModels] = useState<object>({});
+    const [selectedBrand, setSelectedBrand] = useState<string>('');
+    const [selectedModel, setSelectedModel] = useState<string>('');
+    const [info, setInfo] = useState('');
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
+    const brands = Object.keys(carsModels);
+    const models = selectedBrand && Object.keys(carsModels[selectedBrand].models);
 
-    const handleChangeBrandName = (event: SelectChangeEvent) => {
-        setBrandName(event.target.value);
+    const handleSelectBrand = (event: SelectChangeEvent) => {
+        setSelectedBrand(event.target.value);
     }
 
-    const handleChangeModelName = (event: SelectChangeEvent) => {
-        setModelName(event.target.value);
+    const handleSelectModel = (event: SelectChangeEvent) => {
+        setSelectedModel(event.target.value);
     }
 
     const handleParserStart = (carBrand: string, carModel?: string) => async () => {
@@ -63,17 +65,21 @@ export default function ParserModal() {
         }
         const response = await fetch(address);
         const data = await response.json();
-        if (!response.ok) {
-            setIsError(true)
-        } else {
-            setIsError(false);
-        }
         setInfo(data.detail);
     }
 
+    useEffect(() => {
+        async function fetchCarsModels () {
+            const response = await fetch(`http://localhost:8000/cars/brands-and-models`);
+            const data = await response.json();
+            setCarsModels(data);
+        }
+        fetchCarsModels();
+    }, [setCarsModels])
+
     return (
         <div>
-            <Button startIcon={<AssignmentIcon />}
+            <Button startIcon={<AssignmentIcon/>}
                     onClick={handleOpen}>
                 Parse data
             </Button>
@@ -84,35 +90,39 @@ export default function ParserModal() {
                 <Box sx={style}>
                     <Typography id={'modal-modal-title'} variant='h6' component={'h2'}>Data Parsing Options</Typography>
                     <Grid spacing={3}>
-                        <FormGrid>
-                            <FormControl>
-                                <InputLabel id={'car-brand-select-label'} required>Бренд авто</InputLabel>
-                                <Select label={'Бренд'}
-                                        labelId={'car-brand-select-label'}
-                                        id={'car-brand-select'}
-                                        value={brandName}
-                                        onChange={handleChangeBrandName}
-                                >
-                                    <MenuItem value={'BMW'}>BMW</MenuItem>
-                                    <MenuItem value={'Audi'}>Audi</MenuItem>
-                                </Select>
-                            </FormControl>
-                            <FormControl>
-                                <InputLabel id={'car-model-select-label'}>Модель авто</InputLabel>
-                                <Select label={'Модель авто'}
-                                        labelId={'car-model-select-label'}
-                                        id={'car-model-select'}
-                                        value={modelName}
-                                        onChange={handleChangeModelName}
-                                >
-                                    <MenuItem value={'i3'}>i3</MenuItem>
-                                    <MenuItem value={'A6'}>A6</MenuItem>
-                                </Select>
-                            </FormControl>
-                            <FormRow sx={{justifyContent: 'center'}}>
-                                <Button onClick={handleParserStart(modelName, brandName)}>Запустити парсер</Button>
-                            </FormRow>
-                        </FormGrid>
+                            <FormGrid>
+                                <FormControl>
+                                    <InputLabel id={'car-brand-select-label'} required>Бренд авто</InputLabel>
+                                    <Select label={'Бренд'}
+                                            labelId={'car-brand-select-label'}
+                                            id={'car-brand-select'}
+                                            value={selectedBrand}
+                                            onChange={handleSelectBrand}
+                                    >
+                                        {brands.map(brand => (
+                                            <MenuItem value={brand} key={carsModels[brand].id}>{brand}</MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                                <FormControl>
+                                    <InputLabel id={'car-model-select-label'}>Модель авто</InputLabel>
+                                    <Select label={'Модель авто'}
+                                            labelId={'car-model-select-label'}
+                                            id={'car-model-select'}
+                                            value={selectedModel}
+                                            onChange={handleSelectModel}
+                                    >
+                                        {models && models.map(model => (
+                                            <MenuItem value={model} key={carsModels[selectedBrand].models[model]}>{model}</MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                                <FormRow sx={{justifyContent: 'center'}}>
+                                    <Button onClick={handleParserStart(carsModels[selectedBrand]?.id,
+                                        carsModels[selectedBrand]?.models[selectedModel])}>Запустити парсер</Button>
+                                </FormRow>
+                            </FormGrid>
+                        }
                     </Grid>
                 </Box>
             </Modal>

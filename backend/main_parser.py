@@ -16,8 +16,11 @@ def start_parser(ses: Session,
                  car_brand_id: int = None,
                  car_model_id: int = None):
     for page in range(start_page, end_page + 1):
+        url = f"https://developers.ria.com/auto/search/?api_key={AUTO_RIA_API_KEY}&page={page}&count={count}&marka_id[0]={car_brand_id}"
+        if car_model_id:
+            url += f"&model_id[0]={car_model_id}"
         searched_autos = auto_ria_fetch_json_response_data(
-            f"https://developers.ria.com/auto/search/?api_key={AUTO_RIA_API_KEY}&page={page}&count={count}&marka_id[0]={car_brand_id}")
+            url)
         if searched_autos:
             for searched_auto_data in searched_autos["result"]["search_result_common"]["data"]:
                 auto_data = fetch_auto_data(searched_auto_data)

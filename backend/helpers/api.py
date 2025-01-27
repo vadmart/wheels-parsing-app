@@ -5,7 +5,7 @@ from requests import Response
 
 from backend.auto_ria.helpers.api import auto_ria_fetch_json_response_data
 from backend.config import logger, AUTO_RIA_USER_ID, AUTO_RIA_API_KEY, WHEEL_SIZE_USER_KEY
-from backend.types.api_data import SearchedAutoData
+from backend.type.api_data import SearchedAutoData
 
 
 def fetch_response_data(url: str, params: dict = None) -> Response | None:

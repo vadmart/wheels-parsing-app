@@ -53,14 +53,9 @@ async def get_actual_car_activity(session: SessionDep):
 
 
 @app.get("/start-parsing")
-async def start_parsing(session: SessionDep, background_task: BackgroundTasks, brand: str, model: str = None):
-    car_brand_id = config.MARKS_AND_IDS.get(brand)
-    if car_brand_id:
-        background_task.add_task(parser.start_parser, ses=session, car_brand_id=car_brand_id)
-        return JSONResponse(content={"detail": "The parsing was started!"}, status_code=202)
-    else:
-        return JSONResponse(content={"detail": "This car does not exist!"}, status_code=400)
-
+async def start_parsing(session: SessionDep, background_task: BackgroundTasks, brand: int, model: int = None):
+    background_task.add_task(parser.start_parser, ses=session, car_brand_id=brand, car_model_id=model)
+    return JSONResponse(content={"detail": "The parsing was started!"}, status_code=202)
 
 async def remaining_requests_generator():
     counter = CounterSingleton.get_instance()

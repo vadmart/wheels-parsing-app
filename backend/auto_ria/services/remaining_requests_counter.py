@@ -3,7 +3,7 @@ from datetime import datetime
 
 class RemainingRequestsCounter:
     def __init__(self):
-        self.__remaining_reqs_amount = 30
+        self.__remaining_reqs_amount = 2000
         self.__timestamp = None
 
     def decrease(self):

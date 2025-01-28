@@ -3,10 +3,10 @@ from backend.type.redis_data import CarBrandRedis
 
 CARS_MODELS_PATH = "cars:models"
 
-def get_cars() -> dict | None:
-    return red.json().get(CARS_MODELS_PATH)
+def get_cars() -> list[CarBrandRedis] | list:
+    return red.json().get(CARS_MODELS_PATH) or []
 
-def set_cars(cars: dict) -> str | None:
+def set_cars(cars: list[CarBrandRedis]) -> str | None:
     return red.json().set(CARS_MODELS_PATH, "$", cars)
 
 

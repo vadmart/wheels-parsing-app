@@ -4,7 +4,7 @@ import json
 from fastapi.responses import JSONResponse, StreamingResponse
 import backend.helpers.redis.api as redis_api
 
-import backend.main_parser as parser
+import backend.parser as parser
 import uvicorn
 from fastapi import FastAPI, Depends, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware

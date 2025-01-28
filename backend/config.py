@@ -8,8 +8,11 @@ logger = logging.getLogger(__name__)
 
 AUTO_RIA_API_KEY = os.environ["AUTO_RIA_API_KEY"]
 AUTO_RIA_USER_ID = os.environ["AUTO_RIA_USER_ID"]
+AUTO_RIA_BASE_API_URL = os.environ["AUTO_RIA_BASE_API_URL"]
 WHEEL_SIZE_USER_KEY = os.environ["WHEEL_SIZE_USER_KEY"]
-REDIS_CLIENT = redis.from_url("redis://redis:6379")
+WHEEL_SIZE_BASE_API_URL = os.environ["WHEEL_SIZE_BASE_API_URL"]
+REDIS_URL = os.environ["REDIS_URL"]
+REDIS_CLIENT = redis.from_url(REDIS_URL)
 MARKS_AND_IDS = {'Abarth': 5166, 'Acura': 98, 'Adler': 2396, 'Aero': 5165, 'AION': 55172, 'Aiways': 55399, 'Aixam': 2,
                  'Alfa Romeo': 3, 'Alpine': 100, 'Altamarea': 3988, 'AMC': 5821, 'Anaig': 5769,
                  'Armstrong Siddeley': 5276, 'Aro': 101, 'Artega': 3105, 'Asia': 4, 'AsiaStar': 5793, 'Aston Martin': 5,

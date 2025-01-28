@@ -1,10 +1,10 @@
+import backend.config as c
 from datetime import datetime
 
 import requests
 from requests import Response
 
 from backend.auto_ria.helpers.api import auto_ria_fetch_json_response_data
-from backend.config import logger, AUTO_RIA_USER_ID, AUTO_RIA_API_KEY, WHEEL_SIZE_USER_KEY
 from backend.type.api_data import SearchedAutoData
 
 
@@ -14,7 +14,7 @@ def fetch_response_data(url: str, params: dict = None) -> Response | None:
         response.raise_for_status()
         return response
     except requests.exceptions.RequestException as e:
-        logger.error(f"Network error: {e}")
+        c.logger.error(f"Network error: {e}")
         return None
 
 
@@ -24,8 +24,8 @@ def fetch_json_response_data(url: str, params: dict = None) -> dict | None:
 
 
 def fetch_car_activity(id_: int) -> dict[str, int] | None:
-    car_activity_info = auto_ria_fetch_json_response_data(
-        f"https://developers.ria.com/auto/used/autos/{id_}/statistic?user_id={AUTO_RIA_USER_ID}&api_key={AUTO_RIA_API_KEY}")
+    car_activity_info = fetch_json_response_data(
+        f"{c.AUTO_RIA_BASE_API_URL}/auto/used/autos/{id_}/statistic?user_id={c.AUTO_RIA_USER_ID}&api_key={c.AUTO_RIA_API_KEY}")
     return {
         "views_amount": car_activity_info.get("views"),
         "favorites_amount": car_activity_info.get("notepadCount")
@@ -34,7 +34,7 @@ def fetch_car_activity(id_: int) -> dict[str, int] | None:
 
 def fetch_used_auto_data(auto_id_val: int) -> dict | None:
     auto_info = auto_ria_fetch_json_response_data(
-        f"https://developers.ria.com/auto/info?api_key={AUTO_RIA_API_KEY}&auto_id={auto_id_val}")
+        f"{c.AUTO_RIA_BASE_API_URL}/auto/info?api_key={c.AUTO_RIA_API_KEY}&auto_id={auto_id_val}")
     if not auto_info:
         return
     auto_parameters = auto_info.get("autoData")
@@ -42,12 +42,12 @@ def fetch_used_auto_data(auto_id_val: int) -> dict | None:
         auto_parameters.get("year"), auto_parameters.get("raceInt"), datetime.fromisoformat(
         auto_info["addDate"]) if auto_info.get("addDate") else None, auto_info.get("USD")
     modifications_response = fetch_json_response_data(
-        f"https://api.wheel-size.com/v2/modifications/?make={make}&model={model}&year={year}&user_key={WHEEL_SIZE_USER_KEY}")
+        f"{c.WHEEL_SIZE_BASE_API_URL}/modifications/?make={make}&model={model}&year={year}&user_key={c.WHEEL_SIZE_USER_KEY}")
     modifications = modifications_response["data"]
     if len(modifications) > 0:
         slug = modifications[0]["slug"]
         search_by_model_response = fetch_json_response_data(
-            f"https://api.wheel-size.com/v2/search/by_model/?make={make}&model={model}&year={year}&modification={slug}&user_key={WHEEL_SIZE_USER_KEY}")
+            f"{c.WHEEL_SIZE_BASE_API_URL}/search/by_model/?make={make}&model={model}&year={year}&modification={slug}&user_key={c.WHEEL_SIZE_USER_KEY}")
         search_by_model = search_by_model_response["data"]
         if len(search_by_model) > 0:
             auto_wheels_data = search_by_model[0]
@@ -90,11 +90,22 @@ def fetch_used_auto_data(auto_id_val: int) -> dict | None:
                     "race_int": race,
                     "announcement_created_at": announcement_created_at}
         else:
-            logger.warning(
+            c.logger.warning(
                 f"Wheel-Size: There are no disks for: id: {auto_id_val} vendor: {make}, model: {model}, year: {year}")
     else:
-        logger.warning(
+        c.logger.warning(
             f"Wheel-Size: There are no modifications for: id: {auto_id_val} vendor: {make}, model: {model}, year: {year}")
+        return {
+            "car_id": auto_id_val,
+            "price": price,
+            "is_new": False,
+            "make": make,
+            "model": model,
+            "year": year,
+            "wheels_data": {},
+            "race_int": race,
+            "announcement_created_at": announcement_created_at
+        }
 
 def fetch_new_auto_data():
     # TODO: implement parsing new auto data

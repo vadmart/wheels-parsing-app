@@ -1,12 +1,14 @@
+import backend.config as c
 from backend.auto_ria.helpers.api import auto_ria_fetch_json_response_data
 from backend.db.session import get_session
 from backend.db.utils import create_auto_with_wheels
 from backend.helpers.api import fetch_auto_data
+from backend.helpers.redis.api import get_cars, set_cars
+from backend.type.redis_data import CarBrandRedis
 from helpers.api import fetch_car_activity
 from sqlalchemy.orm import Session
 
 from db.models import ActualCarActivity
-from config import AUTO_RIA_API_KEY
 
 
 def start_parser(ses: Session,
@@ -16,7 +18,7 @@ def start_parser(ses: Session,
                  car_brand_id: int = None,
                  car_model_id: int = None):
     for page in range(start_page, end_page + 1):
-        url = f"https://developers.ria.com/auto/search/?api_key={AUTO_RIA_API_KEY}&page={page}&count={count}&marka_id[0]={car_brand_id}"
+        url = f"{c.AUTO_RIA_BASE_API_URL}/auto/search/?api_key={c.AUTO_RIA_API_KEY}&page={page}&marka_id[0]={car_brand_id}"
         if car_model_id:
             url += f"&model_id[0]={car_model_id}"
         searched_autos = auto_ria_fetch_json_response_data(
@@ -35,14 +37,35 @@ def start_parser(ses: Session,
                                                 favorites_amount=car_activity.get("favorites_amount"),
                                                 price=auto_data.get("price"))
 
+def extract_brands_from_cars_list(cars: list[CarBrandRedis]) -> set[str]:
+    return {car["name"] for car in cars} if cars else {}
+
+
+def parse_brands_and_models() -> None:
+    cars = get_cars()
+    brands = extract_brands_from_cars_list(cars)
+    for brand in c.MARKS_AND_IDS:
+        if brand not in brands:
+            brand_id = c.MARKS_AND_IDS[brand]
+            brand_data: CarBrandRedis = {"name": brand, "value": brand_id, "models": []}
+            models = auto_ria_fetch_json_response_data(
+                f"{c.AUTO_RIA_BASE_API_URL}/auto/categories/1/marks/{brand_id}/models?api_key={c.AUTO_RIA_API_KEY}")
+            if type(models) == list:
+                for model in models:
+                    brand_data["models"].append(model)
+                cars.append(brand_data)
+                set_cars(cars)
+            else:
+                break
+
 
 def main(**kwargs):
     session = next(get_session())
-    start_parser(session, start_page=2, end_page=3)
+    start_parser(session, start_page=1, end_page=3)
 
 
 if __name__ == "__main__":
     # try:
-    main()
+    parse_brands_and_models()
     # except Exception as e:
     #     logger.error(e, exc_info=True)

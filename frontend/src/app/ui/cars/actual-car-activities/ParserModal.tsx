@@ -6,15 +6,12 @@ import {
     Box,
     Typography,
     Select,
-    TextField,
-    FormLabel,
     MenuItem, InputLabel, SelectChangeEvent, FormControl
 } from "@mui/material";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import {Grid} from "@mui/system";
 import {styled} from '@mui/material/styles';
-import Form from "next/form";
-import {Brand, Model} from "@/types/api";
+import {Brand} from "@/types/api";
 
 const FormGrid = styled(Grid)(() => ({
     display: 'flex',

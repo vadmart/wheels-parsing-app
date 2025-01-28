@@ -47,8 +47,7 @@ services:
   redis:
     image: redis/redis-stack:7.4.0-v2
     volumes:
-      - redis-data:/var/lib/postgresql/data
-
+      - redis-data:/data
 
 volumes:
   postgres-data:

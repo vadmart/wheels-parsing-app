@@ -85,6 +85,7 @@ class Car(Base):
     wheel_pcd: Mapped[str]
     race: Mapped[int]
     announcement_created_at: Mapped[datetime]
+    car_page_url: Mapped[str] = mapped_column(String(100))
     actual_car_activities: Mapped[List["ActualCarActivity"]] = relationship(back_populates="car")
 
 

@@ -1,3 +1,6 @@
+from requests import session
+from sqlalchemy import select
+
 import backend.config as c
 from backend.auto_ria.helpers.api import auto_ria_fetch_json_response_data
 from backend.db.session import get_session
@@ -8,7 +11,7 @@ from backend.type.redis_data import CarBrandRedis
 from helpers.api import fetch_car_activity
 from sqlalchemy.orm import Session
 
-from db.models import ActualCarActivity
+from db.models import ActualCarActivity, Car
 
 
 def start_parser(ses: Session,
@@ -58,6 +61,19 @@ def parse_brands_and_models() -> None:
             else:
                 break
 
+def add_urls_to_cars_records():
+    ses = next(get_session())
+    cars = ses.scalars(select(Car)).all()
+    for car in cars:
+        car_info = auto_ria_fetch_json_response_data(
+            f"{c.AUTO_RIA_BASE_API_URL}/auto/info?api_key={c.AUTO_RIA_API_KEY}&auto_id={car.car_id}")
+        car_url = "https://auto.ria.com" + car_info["linkToView"]
+        car.car_page_url = car_url
+        ses.commit()
+
+
+
+
 
 def main(**kwargs):
     session = next(get_session())
@@ -65,7 +81,8 @@ def main(**kwargs):
 
 
 if __name__ == "__main__":
+    add_urls_to_cars_records()
     # try:
-    parse_brands_and_models()
+    # parse_brands_and_models()
     # except Exception as e:
     #     logger.error(e, exc_info=True)

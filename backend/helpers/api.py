@@ -38,9 +38,11 @@ def fetch_used_auto_data(auto_id_val: int) -> dict | None:
     if not auto_info:
         return
     auto_parameters = auto_info.get("autoData")
-    make, model, year, race, announcement_created_at, price = auto_info.get("markNameEng"), auto_info.get("modelNameEng"), \
+    make, model, year, race, announcement_created_at, price, link_to_view = auto_info.get("markNameEng"), auto_info.get(
+        "modelNameEng"), \
         auto_parameters.get("year"), auto_parameters.get("raceInt"), datetime.fromisoformat(
-        auto_info["addDate"]) if auto_info.get("addDate") else None, auto_info.get("USD")
+        auto_info["addDate"]) if auto_info.get("addDate") else None, auto_info.get(
+        "USD"), "https://auto.ria.com" + auto_info.get("linkToView")
     modifications_response = fetch_json_response_data(
         f"{c.WHEEL_SIZE_BASE_API_URL}/modifications/?make={make}&model={model}&year={year}&user_key={c.WHEEL_SIZE_USER_KEY}")
     modifications = modifications_response["data"]
@@ -88,24 +90,27 @@ def fetch_used_auto_data(auto_id_val: int) -> dict | None:
                         "pcd": wheel_pcd
                     },
                     "race_int": race,
-                    "announcement_created_at": announcement_created_at}
+                    "announcement_created_at": announcement_created_at,
+                    "car_page_url": link_to_view}
         else:
             c.logger.warning(
                 f"Wheel-Size: There are no disks for: id: {auto_id_val} vendor: {make}, model: {model}, year: {year}")
     else:
         c.logger.warning(
             f"Wheel-Size: There are no modifications for: id: {auto_id_val} vendor: {make}, model: {model}, year: {year}")
-        return {
-            "car_id": auto_id_val,
-            "price": price,
-            "is_new": False,
-            "make": make,
-            "model": model,
-            "year": year,
-            "wheels_data": {},
-            "race_int": race,
-            "announcement_created_at": announcement_created_at
-        }
+    return {
+        "car_id": auto_id_val,
+        "price": price,
+        "is_new": False,
+        "make": make,
+        "model": model,
+        "year": year,
+        "wheels_data": {},
+        "race_int": race,
+        "announcement_created_at": announcement_created_at,
+        "car_page_url": link_to_view
+    }
+
 
 def fetch_new_auto_data():
     # TODO: implement parsing new auto data

@@ -24,7 +24,8 @@ export type Car = {
     wheel_width_range: WheelWidthRange,
     wheel_pcd: string,
     race: number,
-    announcement_created_at: string
+    announcement_created_at: string,
+    car_page_url: string
 }
 
 export type ActualCarActivity = {

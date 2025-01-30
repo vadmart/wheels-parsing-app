@@ -14,7 +14,8 @@ def auto_ria_fetch_response_data(url: str, params: dict = None) -> Response | No
         return response
     except requests.exceptions.RequestException as e:
         logger.error(e)
-        counter.reset()
+        if e.response.status_code == 429:
+            counter.reset()
         return None
 
 

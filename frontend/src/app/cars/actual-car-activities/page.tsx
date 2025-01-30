@@ -10,6 +10,7 @@ import {ActualCarActivity} from "@/types";
 import {MRT_ActualCarActivity} from "@/types/mrt";
 import {transformActivitiesToMRTRow, formatDate} from "@/helpers/utils";
 import TableTopBar from "@/app/ui/cars/actual-car-activities/TableTopBar";
+import {Link} from "@mui/material"
 
 
 
@@ -36,7 +37,10 @@ export default function ActualCarActivity() {
         () => [
             {
                 header: 'Car ID',
-                accessorKey: 'car_id'
+                accessorKey: 'car_id',
+                Cell: ({ renderedCellValue, row }) => (
+                    <Link href={row.original.car_page_url} target={"_blank"}>{renderedCellValue}</Link>
+                )
             },
             {
                 header: 'Brand',
@@ -49,6 +53,10 @@ export default function ActualCarActivity() {
             {
                 header: 'Year of issue',
                 accessorKey: 'year_of_issue'
+            },
+            {
+                header: 'Статус',
+                accessorFn: car => (car.is_new) ? 'Новий' : 'Вживаний'
             },
             {
                 header: 'Wheels radiuses range',

@@ -5,7 +5,7 @@ import requests
 from requests import Response
 
 from backend.auto_ria.helpers.api import auto_ria_fetch_json_response_data
-from backend.type.api_data import SearchedAutoData
+from backend.type.api_data import SearchedAutoData, CarData, WheelsData
 
 
 def fetch_response_data(url: str, params: dict = None) -> Response | None:
@@ -32,17 +32,7 @@ def fetch_car_activity(id_: int) -> dict[str, int] | None:
     } if car_activity_info else None
 
 
-def fetch_used_auto_data(auto_id_val: int) -> dict | None:
-    auto_info = auto_ria_fetch_json_response_data(
-        f"{c.AUTO_RIA_BASE_API_URL}/auto/info?api_key={c.AUTO_RIA_API_KEY}&auto_id={auto_id_val}")
-    if not auto_info:
-        return
-    auto_parameters = auto_info.get("autoData")
-    make, model, year, race, announcement_created_at, price, link_to_view = auto_info.get("markNameEng"), auto_info.get(
-        "modelNameEng"), \
-        auto_parameters.get("year"), auto_parameters.get("raceInt"), datetime.fromisoformat(
-        auto_info["addDate"]) if auto_info.get("addDate") else None, auto_info.get(
-        "USD"), "https://auto.ria.com" + auto_info.get("linkToView")
+def fetch_auto_disks(auto_id: int, make: str, model: str, year: int) -> WheelsData | None:
     modifications_response = fetch_json_response_data(
         f"{c.WHEEL_SIZE_BASE_API_URL}/modifications/?make={make}&model={model}&year={year}&user_key={c.WHEEL_SIZE_USER_KEY}")
     modifications = modifications_response["data"]
@@ -55,7 +45,9 @@ def fetch_used_auto_data(auto_id_val: int) -> dict | None:
             auto_wheels_data = search_by_model[0]
             wheel_pcd = auto_wheels_data["technical"]["bolt_pattern"]
             wheels = auto_wheels_data["wheels"]
-            radiuses, ets, widths = [], [], []
+            radiuses: list[float] = []
+            ets: list[float] = []
+            widths: list[float] = []
             for wheel in wheels:
                 front = wheel["front"]
                 if rim_diameter := front["rim_diameter"]:
@@ -74,51 +66,74 @@ def fetch_used_auto_data(auto_id_val: int) -> dict | None:
             min_radius, max_radius = min(radiuses), max(radiuses)
             min_et, max_et = min(ets), max(ets)
             min_width, max_width = min(widths), max(widths)
-            return {"car_id": auto_id_val,
-                    "price": price,
-                    "is_new": False,
-                    "make": make,
-                    "model": model,
-                    "year": year,
-                    "wheels_data": {
-                        "min_radius": min_radius,
-                        "max_radius": max_radius,
-                        "min_et": min_et,
-                        "max_et": max_et,
-                        "min_width": min_width,
-                        "max_width": max_width,
-                        "pcd": wheel_pcd
-                    },
-                    "race_int": race,
-                    "announcement_created_at": announcement_created_at,
-                    "car_page_url": link_to_view}
+            return {"min_radius": min_radius,
+                    "max_radius": max_radius,
+                    "min_et": min_et,
+                    "max_et": max_et,
+                    "min_width": min_width,
+                    "max_width": max_width,
+                    "pcd": wheel_pcd
+                    }
         else:
             c.logger.warning(
-                f"Wheel-Size: There are no disks for: id: {auto_id_val} vendor: {make}, model: {model}, year: {year}")
+                f"Wheel-Size: There are no disks for: id: {auto_id} vendor: {make}, model: {model}, year: {year}")
     else:
         c.logger.warning(
-            f"Wheel-Size: There are no modifications for: id: {auto_id_val} vendor: {make}, model: {model}, year: {year}")
-    return {
-        "car_id": auto_id_val,
-        "price": price,
-        "is_new": False,
-        "make": make,
-        "model": model,
-        "year": year,
-        "wheels_data": {},
-        "race_int": race,
-        "announcement_created_at": announcement_created_at,
-        "car_page_url": link_to_view
-    }
+            f"Wheel-Size: There are no modifications for: id: {auto_id} vendor: {make}, model: {model}, year: {year}")
 
 
-def fetch_new_auto_data():
-    # TODO: implement parsing new auto data
-    pass
+def fetch_used_auto_data(auto_id_val: int) -> CarData | None:
+    auto_info = auto_ria_fetch_json_response_data(
+        f"{c.AUTO_RIA_BASE_API_URL}/auto/info?api_key={c.AUTO_RIA_API_KEY}&auto_id={auto_id_val}")
+    if not auto_info:
+        return
+    auto_parameters = auto_info.get("autoData")
+    make: str = auto_info["markNameEng"]
+    model: str = auto_info["modelNameEng"]
+    year: int = auto_parameters["year"]
+    race: int = auto_parameters["raceInt"]
+    announcement_created_at: datetime = datetime.fromisoformat(auto_info["addDate"])
+    price: int = auto_info["USD"]
+    link_to_view: str = "https://auto.ria.com" + auto_info["linkToView"]
+    wheels_data = fetch_auto_disks(auto_id_val, make, model, year)
+    return {"car_id": auto_id_val,
+            "price": price,
+            "is_new": False,
+            "make": make,
+            "model": model,
+            "year": year,
+            "race_int": race,
+            "announcement_created_at": announcement_created_at,
+            "car_page_url": link_to_view,
+            "wheels_data": wheels_data}
 
 
-def fetch_auto_data(searched_auto_data: SearchedAutoData):
-    auto_id, is_new = int(searched_auto_data["id"]), searched_auto_data["type"]
-    is_new = False if searched_auto_data["type"] == "UsedAuto" else True
-    if not is_new:
-        return fetch_used_auto_data(auto_id)
+def fetch_new_auto_data(auto_id_val: int) -> CarData | None:
+    auto_info = auto_ria_fetch_json_response_data(
+        f"{c.AUTO_RIA_BASE_API_URL}/auto/new/auto/{auto_id_val}?api_key={c.AUTO_RIA_API_KEY}")
+    if not auto_info:
+        return
+    make, model, year, announcement_created_at, price, link_to_view = auto_info["marka"].lower(), auto_info[
+        "model"].lower(), \
+        auto_info["year"], datetime.fromisoformat(
+        auto_info["updatedDate"]), auto_info[
+        "priceUsd"], auto_info["linkAuto"]
+    wheels_data = fetch_auto_disks(auto_id_val, make, model, year)
+    return {"car_id": auto_id_val,
+            "price": price,
+            "is_new": True,
+            "make": make,
+            "model": model,
+            "year": year,
+            "announcement_created_at": announcement_created_at,
+            "car_page_url": link_to_view,
+            "wheels_data": wheels_data}
+
+
+def fetch_auto_data(searched_auto_data: SearchedAutoData) -> CarData | None:
+    auto_id, auto_type = int(searched_auto_data["id"]), searched_auto_data["type"]
+    match auto_type:
+        case "UsedAuto":
+            return fetch_used_auto_data(auto_id)
+        case "NewAuto" | "OfferOfTheDay":
+            return fetch_new_auto_data(auto_id)

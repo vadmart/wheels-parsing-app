@@ -1,9 +1,10 @@
 from sqlalchemy.orm import Session
 
 from backend.db.models import WheelWidthRange, WheelETRange, WheelRadiusesRange, Car
+from backend.type.api_data import CarData
 
 
-def create_auto_with_wheels(ses: Session, data: dict):
+def create_auto_with_wheels(ses: Session, data: CarData):
     wheels_data = data.get("wheels_data")
     wheels_data_ids = {"wheel_radiuses_range_id": None,
                        "wheel_et_range_id": None,

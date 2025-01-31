@@ -60,17 +60,17 @@ export default function ActualCarActivity() {
             },
             {
                 header: 'Wheels radiuses range',
-                accessorFn: (aca) => `${aca.wheel_min_radius} - ${aca.wheel_max_radius}`,
+                accessorFn: (aca) => (aca.wheel_min_radius && aca.wheel_max_radius) ? `${aca.wheel_min_radius} - ${aca.wheel_max_radius}` : '-',
                 id: 'wheels_radiuses_range'
             },
             {
                 header: 'Wheels ET range',
-                accessorFn: (aca) => `${aca.wheel_min_et} - ${aca.wheel_max_et}`,
+                accessorFn: (aca) => (aca.wheel_min_et && aca.wheel_max_et) ? `${aca.wheel_min_et} - ${aca.wheel_max_et}` : '-',
                 id: 'wheels_et_range'
             },
             {
                 header: 'Wheels widths range',
-                accessorFn: (aca) => `${aca.wheel_min_width} - ${aca.wheel_max_width}`,
+                accessorFn: (aca) => (aca.wheel_min_width && aca.wheel_max_width) ? `${aca.wheel_min_width} - ${aca.wheel_max_width}` : '-',
                 id: 'wheels_widths_range'
             },
             {
@@ -79,7 +79,7 @@ export default function ActualCarActivity() {
             },
             {
                 header: 'Race',
-                accessorFn: (aca) => aca.race * 1000,
+                accessorFn: (aca) => (!!aca.race) ? aca.race * 1000 : "-",
                 id: 'race'
             },
             {

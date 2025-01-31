@@ -12,13 +12,10 @@ def serialize_car(ses: Session, c: Car) -> list:
         wheel_radiuses_range_id=json_car["wheel_radiuses_range_id"])), ses.scalar(select(WheelWidthRange).filter_by(
         wheel_width_range_id=json_car["wheel_width_range_id"]
     ))
-    del json_car["wheel_et_range_id"], json_car["wheel_radiuses_range_id"], json_car["wheel_width_range_id"]
     json_car["wheel_et_range"] = jsonable_encoder(wheel_et_range)
-    del json_car["wheel_et_range"]["wheel_et_range_id"]
     json_car["wheel_radiuses_range"] = jsonable_encoder(wheel_radiuses_range)
-    del json_car["wheel_radiuses_range"]["wheel_radiuses_range_id"]
     json_car["wheel_width_range"] = jsonable_encoder(wheel_width_range)
-    del json_car["wheel_width_range"]["wheel_width_range_id"]
+    del json_car["wheel_et_range_id"], json_car["wheel_radiuses_range_id"], json_car["wheel_width_range_id"]
     return json_car
 
 

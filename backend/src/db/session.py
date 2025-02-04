@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from backend.db import engine
+from backend.src.db import engine
 
 
 def get_session():

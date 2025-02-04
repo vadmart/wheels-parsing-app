@@ -1,11 +1,11 @@
-import backend.config as c
+import backend.app.config as c
 from datetime import datetime
 
 import requests
 from requests import Response
 
-from backend.auto_ria.helpers.api import auto_ria_fetch_json_response_data
-from backend.type.api_data import SearchedAutoData, CarData, WheelsData
+from backend.src.auto_ria.helpers.api import auto_ria_fetch_json_response_data
+from backend.src.type.api_data import SearchedAutoData, CarData, WheelsData
 
 
 def fetch_response_data(url: str, params: dict = None) -> Response | None:
@@ -113,11 +113,11 @@ def fetch_new_auto_data(auto_id_val: int) -> CarData | None:
         f"{c.AUTO_RIA_BASE_API_URL}/auto/new/auto/{auto_id_val}?api_key={c.AUTO_RIA_API_KEY}")
     if not auto_info:
         return
-    make, model, year, announcement_created_at, price, link_to_view = auto_info["marka"].lower(), auto_info[
+    make, model, year, announcement_created_at, price, link_to_view, views_amount = auto_info["marka"].lower(), auto_info[
         "model"].lower(), \
         auto_info["year"], datetime.fromisoformat(
         auto_info["updatedDate"]), auto_info[
-        "priceUsd"], auto_info["linkAuto"]
+        "priceUsd"], auto_info["linkAuto"], auto_info["viewCount"]
     wheels_data = fetch_auto_disks(auto_id_val, make, model, year)
     return {"car_id": auto_id_val,
             "price": price,
@@ -127,7 +127,8 @@ def fetch_new_auto_data(auto_id_val: int) -> CarData | None:
             "year": year,
             "announcement_created_at": announcement_created_at,
             "car_page_url": link_to_view,
-            "wheels_data": wheels_data}
+            "wheels_data": wheels_data,
+            "views_amount": views_amount}
 
 
 def fetch_auto_data(searched_auto_data: SearchedAutoData) -> CarData | None:

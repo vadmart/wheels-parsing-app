@@ -1,22 +1,21 @@
-from requests import session
 from sqlalchemy import select
 
-import backend.config as c
-from backend.auto_ria.helpers.api import auto_ria_fetch_json_response_data
-from backend.db.session import get_session
-from backend.db.utils import create_auto_with_wheels
-from backend.helpers.api import fetch_auto_data
-from backend.helpers.redis.api import get_cars, set_cars
-from backend.type.redis_data import CarBrandRedis
-from helpers.api import fetch_car_activity
+import backend.app.config as c
+from backend.src.auto_ria.helpers.api import auto_ria_fetch_json_response_data
+from backend.src.db.session import get_session
+from backend.src.db.utils import create_auto_with_wheels
+from backend.src.helpers.api import fetch_auto_data
+from backend.src.helpers.redis.api import get_cars, set_cars
+from backend.src.type.redis_data import CarBrandRedis
+from backend.src.helpers.api import fetch_car_activity
 from sqlalchemy.orm import Session
 
-from db.models import ActualCarActivity, Car
+from backend.src.db.models import ActualCarActivity, Car
 
 
 def start_parser(ses: Session,
                  start_page: int = 1,
-                 end_page: int = 1,
+                 end_page: int = 4,
                  count: int = 100,
                  car_brand_id: int = None,
                  car_model_id: int = None):
@@ -36,7 +35,7 @@ def start_parser(ses: Session,
                 if not car_activity:
                     continue
                 ActualCarActivity.get_or_create(ses, car_id=auto_data["car_id"],
-                                                views_amount=car_activity["views_amount"],
+                                                views_amount=auto_data["views_amount"] if "views_amount" in auto_data else car_activity["views_amount"],
                                                 favorites_amount=car_activity.get("favorites_amount"),
                                                 price=auto_data.get("price"))
 
@@ -70,8 +69,6 @@ def add_urls_to_cars_records():
         car_url = "https://auto.ria.com" + car_info["linkToView"]
         car.car_page_url = car_url
         ses.commit()
-
-
 
 
 

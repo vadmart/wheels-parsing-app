@@ -1,9 +1,9 @@
 import copy
-import backend.config as config
-import backend.auto_ria.helpers.api
-import backend.auto_brands_and_models_parser
+import backend.app.config as config
+import backend.src.auto_ria.helpers.api
+import backend.app.auto_brands_and_models_parser
 
-from backend.auto_brands_and_models_parser import parse_brands_and_models
+from backend.app.auto_brands_and_models_parser import parse_brands_and_models
 
 
 def test_parse_brands_and_models(monkeypatch):
@@ -25,11 +25,11 @@ def test_parse_brands_and_models(monkeypatch):
             return copy.copy(mock_models_brand_b)
         return None
 
-    monkeypatch.setattr(backend.auto_brands_and_models_parser, "auto_ria_fetch_json_response_data", mock_get)
+    monkeypatch.setattr(backend.app.auto_brands_and_models_parser, "auto_ria_fetch_json_response_data", mock_get)
     monkeypatch.setattr(config, "AUTO_RIA_API_KEY", "test_key")
 
     assert config.AUTO_RIA_API_KEY == "test_key"
-    assert backend.auto_brands_and_models_parser.auto_ria_fetch_json_response_data == mock_get
+    assert backend.app.parser.auto_ria_fetch_json_response_data == mock_get
     parse_brands_and_models()
 
     assert config.red.json().get("test:car:models") == [

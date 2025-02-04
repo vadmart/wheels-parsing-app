@@ -2,7 +2,7 @@ from fastapi.encoders import jsonable_encoder
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.db.models import Car, WheelETRange, WheelRadiusesRange, WheelWidthRange, ActualCarActivity
+from backend.src.db.models import Car, WheelETRange, WheelRadiusesRange, WheelWidthRange, ActualCarActivity
 
 
 def serialize_car(ses: Session, c: Car) -> list:

@@ -2,20 +2,20 @@ import asyncio
 import json
 
 from fastapi.responses import JSONResponse, StreamingResponse
-import backend.helpers.redis.api as redis_api
+import backend.src.helpers.redis.api as redis_api
 
-import backend.parser as parser
+import backend.app.parser as parser
 import uvicorn
 from fastapi import FastAPI, Depends, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from backend.db.session import get_session
-from db.models import Car, ActualCarActivity
+from backend.src.db.session import get_session
+from backend.src.db.models import Car, ActualCarActivity
 from typing import Annotated
-import backend.config as config
-from backend.helpers.utils import serialize_car, serialize_actual_car_activity
-from backend.auto_ria.services.remaining_requests_counter import RemainingRequestsCounterSingleton as CounterSingleton
+from backend.src.helpers.utils import serialize_car, serialize_actual_car_activity
+from backend.src.auto_ria.services.remaining_requests_counter import \
+    RemainingRequestsCounterSingleton as CounterSingleton
 
 app = FastAPI()
 
@@ -57,13 +57,15 @@ async def start_parsing(session: SessionDep, background_task: BackgroundTasks, b
     background_task.add_task(parser.start_parser, ses=session, car_brand_id=brand, car_model_id=model)
     return JSONResponse(content={"detail": "The parsing was started!"}, status_code=202)
 
+
 async def remaining_requests_generator():
     counter = CounterSingleton.get_instance()
     buf_data = {"remaining_reqs_amount": counter.remaining_reqs_amount, "timestamp": str(counter.timestamp)}
     yield f"data: {json.dumps(buf_data)}\n\n"
     while True:
         if counter.remaining_reqs_amount != buf_data["remaining_reqs_amount"]:
-            buf_data["remaining_reqs_amount"], buf_data["timestamp"] = counter.remaining_reqs_amount, str(counter.timestamp)
+            buf_data["remaining_reqs_amount"], buf_data["timestamp"] = counter.remaining_reqs_amount, str(
+                counter.timestamp)
             yield f"data: {json.dumps(buf_data)}\n\n"
         await asyncio.sleep(0.1)
 
@@ -71,6 +73,7 @@ async def remaining_requests_generator():
 @app.get("/check-remaining-requests")
 async def check_remaining_requests():
     return StreamingResponse(remaining_requests_generator(), media_type="text/event-stream")
+
 
 @app.get("/cars/brands-and-models")
 async def cars_brands_and_models():

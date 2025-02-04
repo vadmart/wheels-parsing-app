@@ -1,14 +1,3 @@
-from backend import config
-from backend.auto_ria.helpers.api import auto_ria_fetch_json_response_data
-from backend.config import MARKS_AND_IDS
-from backend.helpers.redis.api import get_cars, set_cars
-from backend.type.redis_data import CarBrandRedis
-
-
-
-
-
-
 # def convert_car_data(cars: dict):
 #     res = []
 #     for brand_name in cars.keys():

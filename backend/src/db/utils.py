@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
-from backend.db.models import WheelWidthRange, WheelETRange, WheelRadiusesRange, Car
-from backend.type.api_data import CarData
+from backend.src.db.models import WheelWidthRange, WheelETRange, WheelRadiusesRange, Car
+from backend.src.type.api_data import CarData
 
 
 def create_auto_with_wheels(ses: Session, data: CarData):
@@ -19,7 +19,7 @@ def create_auto_with_wheels(ses: Session, data: CarData):
         wheels_data_ids["wheel_radiuses_range_id"] = wrr.wheel_radiuses_range_id
         wheels_data_ids["wheel_et_range_id"] = wetr.wheel_et_range_id
         wheels_data_ids["wheel_width_range_id"] = wwr.wheel_width_range_id
-        wheels_data_ids["wheel_pcd"] = wheels_data
+        wheels_data_ids["wheel_pcd"] = wheels_data["pcd"]
     c = Car.get_or_create(session=ses, car_id=data["car_id"], car_brand=data["make"], car_model=data["model"],
             year_of_issue=data["year"], is_new=data["is_new"],
             wheel_pcd=wheels_data_ids["wheel_pcd"],

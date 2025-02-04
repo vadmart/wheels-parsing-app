@@ -27,3 +27,4 @@ class CarData(TypedDict):
     announcement_created_at: datetime
     car_page_url: str
     wheels_data: WheelsData | None
+    views_amount: NotRequired[int]

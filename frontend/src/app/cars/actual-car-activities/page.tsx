@@ -84,8 +84,9 @@ export default function ActualCarActivity() {
             },
             {
                 header: 'Announcement created at',
-                accessorFn: (aca) => formatDate(new Date(aca.announcement_created_at)),
-                id: 'announcement_created_at'
+                accessorFn: (aca) => new Date(aca.announcement_created_at),
+                id: 'announcement_created_at',
+                Cell: ({cell}) => formatDate(cell.getValue<Date>())
             },
             {
                 header: 'Views amount',
@@ -106,10 +107,12 @@ export default function ActualCarActivity() {
             },
             {
                 header: 'Fact created at',
-                accessorFn: (aca) => formatDate(new Date(aca.fact_created_at)),
-                id: 'fact_created_at'
+                accessorFn: (aca) => new Date(aca.fact_created_at),
+                id: 'fact_created_at',
+                filterVariant: "date",
+                Cell: ({ cell }) => formatDate(cell.getValue<Date>())
             }
-        ], []
+            ], []
     )
 
     const table = useMaterialReactTable({

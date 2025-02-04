@@ -1,8 +1,8 @@
 import requests
 from requests import Response
 
-from backend.config import logger
-from backend.auto_ria.services.remaining_requests_counter import RemainingRequestsCounterSingleton as CounterSingleton
+from backend.app.config import logger
+from backend.src.auto_ria.services.remaining_requests_counter import RemainingRequestsCounterSingleton as CounterSingleton
 
 
 def auto_ria_fetch_response_data(url: str, params: dict = None) -> Response | None:
@@ -16,7 +16,7 @@ def auto_ria_fetch_response_data(url: str, params: dict = None) -> Response | No
         logger.error(e)
         if e.response.status_code == 429:
             counter.reset()
-        return None
+        return
 
 
 def auto_ria_fetch_json_response_data(url: str, params: dict = None) -> dict | None:

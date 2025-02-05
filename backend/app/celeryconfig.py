@@ -1,5 +1,5 @@
-import config as c
+import backend.app.config as c
 
-imports = ("tasks",)
+imports = ("backend.app.tasks",)
 broker_url = c.REDIS_URL + "/0"
 result_backend = c.REDIS_URL + "/0"

@@ -1,6 +1,6 @@
-from celery_app import app
+from backend.app.celery_app import app
 from celery import shared_task
-from config import red
+from backend.app.config import red
 
 
 @shared_task

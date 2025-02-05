@@ -35,7 +35,8 @@ def start_parser(ses: Session,
                 if not car_activity:
                     continue
                 ActualCarActivity.get_or_create(ses, car_id=auto_data["car_id"],
-                                                views_amount=auto_data["views_amount"] if "views_amount" in auto_data else car_activity["views_amount"],
+                                                views_amount=auto_data["views_amount"] if "views_amount" in auto_data
+                                                else car_activity["views_amount"],
                                                 favorites_amount=car_activity.get("favorites_amount"),
                                                 price=auto_data.get("price"))
 

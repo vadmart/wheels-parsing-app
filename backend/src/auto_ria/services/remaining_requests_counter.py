@@ -1,6 +1,6 @@
 from datetime import datetime
 # import backend.app.tasks
-# from backend.app.tasks import restore_counter
+from backend.app.tasks import restore_counter
 from backend.app.config import red
 
 
@@ -14,15 +14,14 @@ class RemainingRequestsCounter:
     def update_remaining_reqs_amount(self) -> str:
         return red.json().set(self.REDIS_COUNTER_PATH, "['remaining_reqs_amount']", self.__remaining_reqs_amount)
 
-
     def decrease(self):
         if self.__remaining_reqs_amount != 0:
             self.__remaining_reqs_amount -= 1
             self.update_remaining_reqs_amount()
-            # if not self.is_queued_to_restore:
-            #     result = restore_counter.delay()
-            #     print(result)
-            #     self.is_queued_to_restore = True
+            if not self.is_queued_to_restore:
+                result = restore_counter.delay()
+                print(result)
+                self.is_queued_to_restore = True
             if self.__remaining_reqs_amount == 0:
                 self.__timestamp = datetime.now()
 
@@ -33,7 +32,6 @@ class RemainingRequestsCounter:
                                                           "timestamp": None})
             value = red.json().get(self.REDIS_COUNTER_PATH)
         return value["remaining_reqs_amount"], value["timestamp"]
-
 
     def restore(self):
         """Sets remaining requests amount to 2000, removes timestamps"""

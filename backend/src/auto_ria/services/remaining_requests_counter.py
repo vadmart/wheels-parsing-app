@@ -1,13 +1,19 @@
 from datetime import datetime
-# import backend.app.tasks
-from backend.app.tasks import restore_counter
+
+from backend.app import tasks
 from backend.app.config import red
+from fastapi import BackgroundTasks
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 
 class RemainingRequestsCounter:
     REDIS_COUNTER_PATH = "auto_ria:counter"
 
     def __init__(self):
+        logger.info(f"The counter is: {id(self)}")
         self.__remaining_reqs_amount, self.__timestamp = self.get_init_value()
         self.is_queued_to_restore = False
 
@@ -19,8 +25,9 @@ class RemainingRequestsCounter:
             self.__remaining_reqs_amount -= 1
             self.update_remaining_reqs_amount()
             if not self.is_queued_to_restore:
-                result = restore_counter.delay()
-                print(result)
+                # tasks.restore_counter.apply_async(countdown=10)
+                bt = BackgroundTasks()
+                bt.add_task(self.restore)
                 self.is_queued_to_restore = True
             if self.__remaining_reqs_amount == 0:
                 self.__timestamp = datetime.now()
@@ -38,6 +45,7 @@ class RemainingRequestsCounter:
 
         self.__remaining_reqs_amount = 2000
         self.__timestamp = None
+        self.is_queued_to_restore = False
 
     def reset(self):
         """Sets remaining requests amount to zero and timestamp to current datetime"""

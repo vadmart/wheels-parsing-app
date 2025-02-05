@@ -63,9 +63,13 @@ def fetch_auto_disks(auto_id: int, make: str, model: str, year: int) -> WheelsDa
                     ets.append(rim_offset)
                 if rim_width := rear["rim_width"]:
                     widths.append(rim_width)
-            min_radius, max_radius = min(radiuses), max(radiuses)
-            min_et, max_et = min(ets), max(ets)
-            min_width, max_width = min(widths), max(widths)
+            min_radius, max_radius, min_et, max_et, min_width, max_width = (0.0,) * 6
+            if radiuses:
+                min_radius, max_radius = min(radiuses), max(radiuses)
+            if ets:
+                min_et, max_et = min(ets), max(ets)
+            if widths:
+                min_width, max_width = min(widths), max(widths)
             return {"min_radius": min_radius,
                     "max_radius": max_radius,
                     "min_et": min_et,

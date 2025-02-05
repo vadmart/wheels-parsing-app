@@ -15,7 +15,7 @@ from backend.src.db.models import ActualCarActivity, Car
 
 def start_parser(ses: Session,
                  start_page: int = 1,
-                 end_page: int = 4,
+                 end_page: int = 1,
                  count: int = 100,
                  car_brand_id: int = None,
                  car_model_id: int = None):

@@ -62,6 +62,7 @@ export default function ParserModal() {
         }
         const response = await fetch(address);
         const data = await response.json();
+        console.log(data);
         setInfo(data.detail);
     }
 

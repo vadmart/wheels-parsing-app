@@ -53,9 +53,9 @@ async def get_actual_car_activity(session: SessionDep):
 
 
 @app.get("/start-parsing")
-async def start_parsing(session: SessionDep, background_task: BackgroundTasks, brand: int, model: int = None):
-    background_task.add_task(parser.start_parser, ses=session, car_brand_id=brand, car_model_id=model)
-    return JSONResponse(content={"detail": "The parsing was started!"}, status_code=202)
+async def start_parsing(session: SessionDep, background_tasks: BackgroundTasks, brand: int, model: int = None):
+    background_tasks.add_task(parser.start_parser, ses=session, car_brand_id=brand, car_model_id=model)
+    return JSONResponse(content={"detail": "The parsing was started!"}, background=background_tasks)
 
 
 async def remaining_requests_generator():
@@ -67,7 +67,7 @@ async def remaining_requests_generator():
             buf_data["remaining_reqs_amount"], buf_data["timestamp"] = counter.remaining_reqs_amount, str(
                 counter.timestamp)
             yield f"data: {json.dumps(buf_data)}\n\n"
-        await asyncio.sleep(0.1)
+        await asyncio.sleep(0)
 
 
 @app.get("/check-remaining-requests")

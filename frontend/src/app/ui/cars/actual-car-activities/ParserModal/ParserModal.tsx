@@ -138,10 +138,8 @@ export default function ParserModal() {
                                     </Select>
                                 </FormControl>
                                 <FormRow>
-                                    <FormRow sx={{columnGap: 10}}>
-                                        <ParserNumberField label={'Від'} onChange={handleSetStartPage} value={startPage} />
-                                        <ParserNumberField label={'До'} onChange={handleSetEndPage} value={endPage} />
-                                    </FormRow>
+                                    <ParserNumberField label={'Від'} onChange={handleSetStartPage} value={startPage} />
+                                    <ParserNumberField label={'До'} onChange={handleSetEndPage} value={endPage} />
                                 </FormRow>
                                 <FormRow sx={{justifyContent: 'center'}}>
                                     <Button onClick={handleParserStart(selectedBrandId,

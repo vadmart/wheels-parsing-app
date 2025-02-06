@@ -13,7 +13,7 @@ import {Grid} from "@mui/system";
 import {styled} from '@mui/material/styles';
 import {Brand} from "@/types/api";
 import ParserNumberField from "@/app/ui/cars/actual-car-activities/ParserNumberField";
-import {end} from "@popperjs/core";
+import styles from './style.module.css';
 
 const FormGrid = styled(Grid)(() => ({
     display: 'flex',
@@ -27,17 +27,6 @@ const FormRow = styled(Grid)(() => ({
     justifyContent: 'space-between',
     alignItems: 'center'
 }))
-
-const style = {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    width: 400,
-    transform: 'translate(-50%, -50%)',
-    border: '2px solid #000',
-    bgcolor: 'background.paper',
-    p: 4,
-}
 
 export default function ParserModal() {
     const [open, setOpen] = useState<boolean>(false);
@@ -107,7 +96,7 @@ export default function ParserModal() {
                    onClose={handleClose}
                    aria-labelledby={'modal-modal-title'}
             >
-                <Box sx={style}>
+                <Box className={styles.ParserBox}>
                     <Typography id={'modal-modal-title'} variant='h6' component={'h2'}>Data Parsing Options</Typography>
                     <Grid spacing={3}>
                             <FormGrid>

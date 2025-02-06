@@ -1,0 +1,11 @@
+.Field {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 0.25rem;
+    width: 100%;
+}
+
+.Group {
+    display: flex;
+}

@@ -6,12 +6,14 @@ import {
     Box,
     Typography,
     Select,
-    MenuItem, InputLabel, SelectChangeEvent, FormControl
+    MenuItem, InputLabel, SelectChangeEvent, FormControl, TextField
 } from "@mui/material";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import {Grid} from "@mui/system";
 import {styled} from '@mui/material/styles';
 import {Brand} from "@/types/api";
+import ParserNumberField from "@/app/ui/cars/actual-car-activities/ParserNumberField";
+import {end} from "@popperjs/core";
 
 const FormGrid = styled(Grid)(() => ({
     display: 'flex',
@@ -42,6 +44,8 @@ export default function ParserModal() {
     const [carsModels, setCarsModels] = useState<Brand[]>([]);
     const [selectedBrandId, setSelectedBrandId] = useState<number>(0);
     const [selectedModelId, setSelectedModelId] = useState<number>(0);
+    const [startPage, setStartPage] = useState<number>(0);
+    const [endPage, setEndPage] = useState<number>(0);
     const models = carsModels.find(brand => brand.value === selectedBrandId)?.models;
     const [info, setInfo] = useState('');
     const handleOpen = () => setOpen(true);
@@ -55,10 +59,28 @@ export default function ParserModal() {
         setSelectedModelId(Number(event.target.value));
     }
 
+    const handleSetStartPage = (value: number) => {
+        if (value <= endPage) {
+            setStartPage(value);
+        }
+    }
+
+    const handleSetEndPage = (value: number) => {
+        if (value >= startPage) {
+            setEndPage(value);
+        }
+    }
+
     const handleParserStart = (carBrand: number, carModel?: number) => async () => {
         let address = `http://localhost:8000/start-parsing?brand=${carBrand}`;
         if (carModel) {
             address += `&model=${carModel}`;
+        }
+        if (startPage) {
+            address += `&start=${startPage}`
+        }
+        if (endPage) {
+            address += `&end=${endPage}`
         }
         const response = await fetch(address);
         const data = await response.json();
@@ -115,9 +137,15 @@ export default function ParserModal() {
                                         ))}
                                     </Select>
                                 </FormControl>
+                                <FormRow>
+                                    <FormRow sx={{columnGap: 10}}>
+                                        <ParserNumberField label={'Від'} onChange={handleSetStartPage} value={startPage} />
+                                        <ParserNumberField label={'До'} onChange={handleSetEndPage} value={endPage} />
+                                    </FormRow>
+                                </FormRow>
                                 <FormRow sx={{justifyContent: 'center'}}>
                                     <Button onClick={handleParserStart(selectedBrandId,
-                                        selectedModelId)}>Запустити парсер</Button>
+                                        selectedModelId)} >Запустити парсер</Button>
                                 </FormRow>
                             </FormGrid>
                     </Grid>

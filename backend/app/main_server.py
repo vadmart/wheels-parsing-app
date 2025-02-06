@@ -53,8 +53,18 @@ async def get_actual_car_activity(session: SessionDep):
 
 
 @app.get("/start-parsing")
-async def start_parsing(session: SessionDep, background_tasks: BackgroundTasks, brand: int, model: int = None):
-    background_tasks.add_task(parser.start_parser, ses=session, car_brand_id=brand, car_model_id=model)
+async def start_parsing(session: SessionDep,
+                        background_tasks: BackgroundTasks,
+                        brand: int,
+                        model: int = None,
+                        start: int = 1,
+                        end: int = 1):
+    background_tasks.add_task(parser.start_parser,
+                              ses=session,
+                              car_brand_id=brand,
+                              car_model_id=model,
+                              start_page=start,
+                              end_page=end)
     return JSONResponse(content={"detail": "The parsing was started!"}, background=background_tasks)
 
 

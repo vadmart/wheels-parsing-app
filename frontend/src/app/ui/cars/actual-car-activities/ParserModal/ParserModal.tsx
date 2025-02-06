@@ -44,8 +44,8 @@ export default function ParserModal() {
     const [carsModels, setCarsModels] = useState<Brand[]>([]);
     const [selectedBrandId, setSelectedBrandId] = useState<number>(0);
     const [selectedModelId, setSelectedModelId] = useState<number>(0);
-    const [startPage, setStartPage] = useState<number>(0);
-    const [endPage, setEndPage] = useState<number>(0);
+    const [startPage, setStartPage] = useState<number>(1);
+    const [endPage, setEndPage] = useState<number>(1);
     const models = carsModels.find(brand => brand.value === selectedBrandId)?.models;
     const [info, setInfo] = useState('');
     const handleOpen = () => setOpen(true);
@@ -138,10 +138,8 @@ export default function ParserModal() {
                                     </Select>
                                 </FormControl>
                                 <FormRow>
-                                    <FormRow sx={{columnGap: 10}}>
-                                        <ParserNumberField label={'Від'} onChange={handleSetStartPage} value={startPage} />
-                                        <ParserNumberField label={'До'} onChange={handleSetEndPage} value={endPage} />
-                                    </FormRow>
+                                    <ParserNumberField label={'Від'} onChange={handleSetStartPage} value={startPage} />
+                                    <ParserNumberField label={'До'} onChange={handleSetEndPage} value={endPage} />
                                 </FormRow>
                                 <FormRow sx={{justifyContent: 'center'}}>
                                     <Button onClick={handleParserStart(selectedBrandId,

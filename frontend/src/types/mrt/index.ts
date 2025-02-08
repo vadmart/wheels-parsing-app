@@ -5,5 +5,3 @@ export type MRT_ActualCarActivity = Omit<ActualCarActivity, 'car'>
                                 & WheelETRange
                                 & WheelWidthRange
                                 & WheelRadiusesRange
-
-export type Shortened_MRT_ActualCarActivity = MRT_ActualCarActivity

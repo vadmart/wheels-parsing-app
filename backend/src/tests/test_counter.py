@@ -1,7 +1,6 @@
 import time
 
 from backend.src.auto_ria.services.remaining_requests_counter import RemainingRequestsCounterSingleton as CounterSingleton
-import pytest
 
 def test_counter_is_created_once():
     counter_1 = CounterSingleton.get_instance()
@@ -13,5 +12,5 @@ def test_counter_restore_after_decreasing():
     for _ in range(2000):
         counter.decrease()
     assert counter.remaining_reqs_amount == 0
-    time.sleep(10.6)
+    time.sleep(5.5)
     assert counter.remaining_reqs_amount == 2000

@@ -1,5 +1,7 @@
 from datetime import datetime
 
+from starlette.background import BackgroundTask
+
 from backend.app import tasks
 from backend.app.config import red
 from fastapi import BackgroundTasks
@@ -11,62 +13,33 @@ logger = logging.getLogger(__name__)
 
 class RemainingRequestsCounter:
     REDIS_COUNTER_PATH = "auto_ria:counter"
+    REMAINING_REQUESTS_AMOUNT = 2000
 
     def __init__(self):
         logger.info(f"The counter is: {id(self)}")
-        self.__remaining_reqs_amount, self.__timestamp = self.get_init_value()
+        self.set_initial_value()
         self.is_queued_to_restore = False
-
-    def update_remaining_reqs_amount(self) -> str:
-        return red.json().set(self.REDIS_COUNTER_PATH, "['remaining_reqs_amount']", self.__remaining_reqs_amount)
 
     def decrease(self):
-        if self.__remaining_reqs_amount != 0:
-            self.__remaining_reqs_amount -= 1
-            self.update_remaining_reqs_amount()
-            if not self.is_queued_to_restore:
-                # tasks.restore_counter.apply_async(countdown=10)
-                bt = BackgroundTasks()
-                bt.add_task(self.restore)
-                self.is_queued_to_restore = True
-            if self.__remaining_reqs_amount == 0:
-                self.__timestamp = datetime.now()
+        counter = red.json().get(self.REDIS_COUNTER_PATH)
+        if counter["remaining_requests_amount"] != 0:
+            counter["remaining_requests_amount"] -= 1
+            if not counter["is_queued_to_restore"]:
+                counter["is_queued_to_restore"] = True
+                tasks.restore_counter.apply_async(countdown=60)
+            red.json().set("auto_ria:counter", "$", counter)
 
-    def get_init_value(self):
-        value = red.json().get(self.REDIS_COUNTER_PATH)
-        if not value:
-            red.json().set(self.REDIS_COUNTER_PATH, "$", {"remaining_reqs_amount": 2000,
-                                                          "timestamp": None})
-            value = red.json().get(self.REDIS_COUNTER_PATH)
-        return value["remaining_reqs_amount"], value["timestamp"]
-
-    def restore(self):
-        """Sets remaining requests amount to 2000, removes timestamps"""
-
-        self.__remaining_reqs_amount = 2000
-        self.__timestamp = None
-        self.is_queued_to_restore = False
-
-    def reset(self):
-        """Sets remaining requests amount to zero and timestamp to current datetime"""
-
-        self.__remaining_reqs_amount = 0
-        self.__timestamp = datetime.now()
+    def set_initial_value(self):
+        if not red.json().get(self.REDIS_COUNTER_PATH):
+            red.json().set(self.REDIS_COUNTER_PATH, "$", {"remaining_requests_amount": self.REMAINING_REQUESTS_AMOUNT,
+                                                          "is_queued_to_restore": False})
 
     @property
     def remaining_reqs_amount(self):
-        return self.__remaining_reqs_amount
-
-    @property
-    def timestamp(self):
-        return self.__timestamp
+        return red.json().get(self.REDIS_COUNTER_PATH, "remaining_requests_amount")
 
     def __repr__(self):
-        return f"<Counter: {self.__remaining_reqs_amount}, timestamp: {self.__timestamp}>"
-
-    def to_dict(self):
-        return {"remaining_reqs_amount": self.__remaining_reqs_amount,
-                "timestamp": self.__timestamp}
+        return f"<Counter: {self.remaining_reqs_amount}"
 
 
 class RemainingRequestsCounterSingleton:

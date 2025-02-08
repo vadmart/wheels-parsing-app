@@ -70,12 +70,11 @@ async def start_parsing(session: SessionDep,
 
 async def remaining_requests_generator():
     counter = CounterSingleton.get_instance()
-    buf_data = {"remaining_reqs_amount": counter.remaining_reqs_amount, "timestamp": str(counter.timestamp)}
+    buf_data = {"remaining_reqs_amount": counter.remaining_reqs_amount}
     yield f"data: {json.dumps(buf_data)}\n\n"
     while True:
         if counter.remaining_reqs_amount != buf_data["remaining_reqs_amount"]:
-            buf_data["remaining_reqs_amount"], buf_data["timestamp"] = counter.remaining_reqs_amount, str(
-                counter.timestamp)
+            buf_data["remaining_reqs_amount"] = counter.remaining_reqs_amount
             yield f"data: {json.dumps(buf_data)}\n\n"
         await asyncio.sleep(0)
 

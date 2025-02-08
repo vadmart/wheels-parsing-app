@@ -6,6 +6,7 @@ import {Car} from "@/types";
 
 export default function Cars() {
     const [cars, setCars] = useState([] as Car[]);
+    const [carsForTable, setCarsForTable] = useState([]);
 
     useEffect(() => {
         async function fetchCars() {

@@ -12,8 +12,6 @@ import {transformActivitiesToMRTRow, formatDate} from "@/helpers/utils";
 import TableTopBar from "@/app/ui/cars/actual-car-activities/TableTopBar";
 import {Link} from "@mui/material"
 
-
-
 export default function ActualCarActivity() {
     const [activities, setActivities] = useState([] as MRT_ActualCarActivity[]);
 

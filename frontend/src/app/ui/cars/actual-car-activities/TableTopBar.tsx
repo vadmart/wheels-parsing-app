@@ -11,10 +11,17 @@ import RemainingRequestsCounter from "@/app/ui/cars/actual-car-activities/Remain
 export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_ActualCarActivity>}) {
 
     const handleExportRowsToExcel = (rows: MRT_Row<MRT_ActualCarActivity>[]) => {
-        const rowData = rows.map((row) => row.original);
+        const formattedData = rows.map((row) => {
+            let rowData: Record<string, any> = {};
+            table.getAllColumns().forEach(column => {
+                if (!column.id) return;
+                rowData[column.columnDef.header as string] = row.getValue(column.id);
+            })
+            return rowData
+        });
         const workbook = XLSX.utils.book_new();
-        const worksheet = XLSX.utils.json_to_sheet(rowData);
-        XLSX.utils.book_append_sheet(workbook, worksheet)
+        const worksheet = XLSX.utils.json_to_sheet(formattedData);
+        XLSX.utils.book_append_sheet(workbook, worksheet);
         XLSX.writeFile(workbook, 'ActualCarActivity.xlsx');
     }
 

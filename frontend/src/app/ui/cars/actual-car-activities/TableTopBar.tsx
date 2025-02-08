@@ -9,13 +9,15 @@ import ParserModal from "@/app/ui/cars/actual-car-activities/ParserModal/ParserM
 import RemainingRequestsCounter from "@/app/ui/cars/actual-car-activities/RemainingRequestsCounter";
 
 export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_ActualCarActivity>}) {
+    console.log(table.getRowModel())
+
 
     const handleExportRowsToExcel = (rows: MRT_Row<MRT_ActualCarActivity>[]) => {
         const formattedData = rows.map((row) => {
             let rowData: Record<string, any> = {};
-            table.getAllColumns().forEach(column => {
-                if (!column.id) return;
-                rowData[column.columnDef.header as string] = row.getValue(column.id);
+            row.getAllCells().forEach(cell => {
+                if (!cell.id || cell.id.includes('select')) return;
+                rowData[cell.column.columnDef.header] = row.getValue(cell.column.id);
             })
             return rowData
         });
@@ -39,7 +41,7 @@ export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_Actua
                 onClick={() => handleExportRowsToExcel(table.getRowModel().rows)}
                 startIcon={<FileDownloadIcon/>}
             >
-                Export All Data
+                Export Page Rows
             </Button>
             <Button
                 disabled={table.getRowModel().rows.length === 0}
@@ -47,11 +49,13 @@ export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_Actua
                 onClick={() => handleExportRowsToExcel(table.getPrePaginationRowModel().rows)}
                 startIcon={<FileDownloadIcon/>}
             >
-                Export Page Rows
+                Export All Rows
             </Button>
             <Button
                 //only export selected rows
                 startIcon={<FileDownloadIcon/>}
+                onClick={() => handleExportRowsToExcel(table.getSelectedRowModel().rows)}
+                disabled={!table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()}
             >
                 Export Selected Rows
             </Button>

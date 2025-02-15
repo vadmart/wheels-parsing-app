@@ -3,15 +3,18 @@
 import * as XLSX from 'xlsx/xlsx.mjs';
 import {Box, Button} from "@mui/material";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
+import RefreshIcon from '@mui/icons-material/Refresh';
 import type {MRT_Row, MRT_TableInstance} from "material-react-table";
 import {MRT_ActualCarActivity} from "@/types/mrt";
 import ParserModal from "@/app/ui/cars/actual-car-activities/ParserModal/ParserModal";
 import RemainingRequestsCounter from "@/app/ui/cars/actual-car-activities/RemainingRequestsCounter";
+import {fetchActualCarActivities} from "@/helpers/api";
+import {useContext} from "react";
+import ACADispatchContext from "@/contexts/ACADispatchContext";
 
 export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_ActualCarActivity>}) {
-    console.log(table.getRowModel())
-
-
+    console.log(table.getRowModel());
+    const setActivities = useContext(ACADispatchContext);
     const handleExportRowsToExcel = (rows: MRT_Row<MRT_ActualCarActivity>[]) => {
         const formattedData = rows.map((row) => {
             let rowData: Record<string, any> = {};
@@ -58,6 +61,13 @@ export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_Actua
                 disabled={!table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()}
             >
                 Export Selected Rows
+            </Button>
+            <Button
+                //only export selected rows
+                onClick={() => fetchActualCarActivities(setActivities)}
+                startIcon={<RefreshIcon/>}
+            >
+                Refresh Data
             </Button>
             <ParserModal />
             <RemainingRequestsCounter />

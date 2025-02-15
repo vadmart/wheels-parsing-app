@@ -6,29 +6,19 @@ import {
     useMaterialReactTable,
     type MRT_ColumnDef,
 } from 'material-react-table'
-import {ActualCarActivity} from "@/types";
+import {fetchActualCarActivities} from "@/helpers/api";
 import {MRT_ActualCarActivity} from "@/types/mrt";
 import {transformActivitiesToMRTRow, formatDate} from "@/helpers/utils";
 import TableTopBar from "@/app/ui/cars/actual-car-activities/TableTopBar";
 import {Link} from "@mui/material"
+import ACADispatchContext from "@/contexts/ACADispatchContext";
 
 export default function ActualCarActivity() {
     const [activities, setActivities] = useState([] as MRT_ActualCarActivity[]);
 
 
     useEffect(() => {
-        async function fetchActualCarActivities() {
-            try {
-                const response = await fetch("http://localhost:8000/actual-car-activities");
-                const data = await response.json() as ActualCarActivity[];
-                const mrtData = transformActivitiesToMRTRow(data);
-                setActivities(mrtData);
-            } catch (e) {
-                console.log(e);
-            }
-        }
-
-        fetchActualCarActivities();
+        fetchActualCarActivities(setActivities);
     }, []);
 
     const columns = useMemo<MRT_ColumnDef<MRT_ActualCarActivity>[]>(
@@ -130,7 +120,9 @@ export default function ActualCarActivity() {
     return (
         <div style={{display: "flex", justifyContent: "center"}}>
             {/*<DrawerMenu />*/}
-            <MaterialReactTable table={table}/>
+            <ACADispatchContext.Provider value={setActivities}>
+                <MaterialReactTable table={table}/>
+            </ACADispatchContext.Provider>
         </div>
     );
 }

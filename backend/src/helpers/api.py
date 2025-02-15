@@ -22,14 +22,22 @@ def fetch_json_response_data(url: str, params: dict = None) -> dict | None:
     data = fetch_response_data(url, params)
     return data.json() if data else None
 
+def fetch_plain_text_response_data(url: str, params: dict = None) -> str | None:
+    data = fetch_response_data(url, params)
+    return data.text
+
 
 def fetch_car_activity(id_: int) -> dict[str, int] | None:
-    car_activity_info = fetch_json_response_data(
-        f"{c.AUTO_RIA_BASE_API_URL}/auto/used/autos/{id_}/statistic?user_id={c.AUTO_RIA_USER_ID}&api_key={c.AUTO_RIA_API_KEY}")
+    # car_activity_info = fetch_json_response_data(
+    #     f"{c.AUTO_RIA_BASE_API_URL}/auto/used/autos/{id_}/statistic?user_id={c.AUTO_RIA_USER_ID}&api_key={c.AUTO_RIA_API_KEY}")
+    views = fetch_plain_text_response_data(
+        f"{c.AUTO_RIA_BASE_URL}/bu/final_page/views/{id_}/"
+    )
+    favorites_amount = fetch_json_response_data(f"{c.AUTO_RIA_BASE_URL}/notepad/api/auto/statistic/{id_}/")
     return {
-        "views_amount": car_activity_info.get("views"),
-        "favorites_amount": car_activity_info.get("notepadCount")
-    } if car_activity_info else None
+        "views_amount": int(views),
+        "favorites_amount": favorites_amount.get("addCount")
+    } if views else None
 
 
 def fetch_auto_disks(auto_id: int, make: str, model: str, year: int) -> WheelsData | None:

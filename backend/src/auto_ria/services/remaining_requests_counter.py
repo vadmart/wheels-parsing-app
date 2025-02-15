@@ -26,7 +26,7 @@ class RemainingRequestsCounter:
             counter["remaining_requests_amount"] -= 1
             if not counter["is_queued_to_restore"]:
                 counter["is_queued_to_restore"] = True
-                tasks.restore_counter.apply_async(countdown=60)
+                tasks.restore_counter.apply_async(countdown=3600)
             red.json().set("auto_ria:counter", "$", counter)
 
     def set_initial_value(self):

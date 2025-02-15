@@ -8,6 +8,14 @@ from sqlalchemy.orm import Mapped, DeclarativeBase, mapped_column, Session, rela
 class Base(DeclarativeBase):
 
     @classmethod
+    def create(cls, session: Session, **kwargs):
+        instance = ActualCarActivity(**kwargs)
+        session.add(instance)
+        session.commit()
+        session.refresh(instance)
+        return instance
+
+    @classmethod
     def get_or_create(cls, session: Session, **kwargs):
         select_stmt = select(cls).filter_by(**kwargs)
         selected_obj = session.scalar(select_stmt)
@@ -19,7 +27,6 @@ class Base(DeclarativeBase):
             session.commit()
             session.refresh(instance)
             return instance
-
 
     @classmethod
     def get_or_create_with_merge(cls, session: Session, **kwargs):
@@ -103,6 +110,7 @@ class ActualCarActivity(Base):
     favorites_amount: Mapped[int]
     views_amount: Mapped[int]
     price: Mapped[int]
+
 
 class ActualCarActivityPublic(ActualCarActivity):
     activity_id = None

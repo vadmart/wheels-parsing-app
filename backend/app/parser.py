@@ -1,3 +1,4 @@
+from requests import session
 from sqlalchemy import select
 
 import backend.app.config as c
@@ -20,7 +21,9 @@ def start_parser(ses: Session,
                  car_brand_id: int = None,
                  car_model_id: int = None):
     for page in range(start_page, end_page + 1):
-        url = f"{c.AUTO_RIA_BASE_API_URL}/auto/search/?api_key={c.AUTO_RIA_API_KEY}&page={page}&marka_id[0]={car_brand_id}"
+        url = f"{c.AUTO_RIA_BASE_API_URL}/auto/search/?api_key={c.AUTO_RIA_API_KEY}&page={page}"
+        if car_brand_id:
+            url += f"&marka_id[0]={car_brand_id}"
         if car_model_id:
             url += f"&model_id[0]={car_model_id}"
         searched_autos = auto_ria_fetch_json_response_data(
@@ -34,7 +37,7 @@ def start_parser(ses: Session,
                 car_activity = fetch_car_activity(id_=auto_data["car_id"])
                 if not car_activity:
                     continue
-                ActualCarActivity.get_or_create(ses, car_id=auto_data["car_id"],
+                ActualCarActivity.create(ses, car_id=auto_data["car_id"],
                                                 views_amount=auto_data["views_amount"] if "views_amount" in auto_data
                                                 else car_activity["views_amount"],
                                                 favorites_amount=car_activity.get("favorites_amount"),

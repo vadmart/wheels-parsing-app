@@ -61,15 +61,12 @@ export default function ParserModal() {
     }
 
     const handleParserStart = (carBrand: number, carModel?: number) => async () => {
-        let address = `http://localhost:8000/start-parsing?brand=${carBrand}`;
-        if (carModel) {
+        let address = `http://localhost:8000/start-parsing?start=${startPage}&end=${endPage}`;
+        if (!!carBrand) {
+            address += `&brand=${carBrand}`;
+        }
+        if (!!carModel) {
             address += `&model=${carModel}`;
-        }
-        if (startPage) {
-            address += `&start=${startPage}`
-        }
-        if (endPage) {
-            address += `&end=${endPage}`
         }
         const response = await fetch(address);
         const data = await response.json();
@@ -101,13 +98,14 @@ export default function ParserModal() {
                     <Grid spacing={3}>
                             <FormGrid>
                                 <FormControl>
-                                    <InputLabel id={'car-brand-select-label'} required>Бренд авто</InputLabel>
+                                    <InputLabel id={'car-brand-select-label'}>Бренд авто</InputLabel>
                                     <Select label={'Бренд'}
                                             labelId={'car-brand-select-label'}
                                             id={'car-brand-select'}
                                             value={selectedBrandId}
                                             onChange={handleSelectBrand}
                                     >
+                                        <MenuItem value={""} selected>Всі бренди</MenuItem>
                                         {carsModels.map(brand => (
                                             <MenuItem value={brand.value} key={brand.value}>{brand.name}</MenuItem>
                                         ))}

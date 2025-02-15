@@ -55,7 +55,7 @@ async def get_actual_car_activity(session: SessionDep):
 @app.get("/start-parsing")
 async def start_parsing(session: SessionDep,
                         background_tasks: BackgroundTasks,
-                        brand: int,
+                        brand: int = None,
                         model: int = None,
                         start: int = 1,
                         end: int = 1):

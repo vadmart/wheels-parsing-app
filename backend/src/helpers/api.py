@@ -1,4 +1,5 @@
 import backend.app.config as c
+import logging
 from datetime import datetime
 
 import requests
@@ -7,6 +8,8 @@ from requests import Response
 from backend.src.auto_ria.helpers.api import auto_ria_fetch_json_response_data
 from backend.src.type.api_data import SearchedAutoData, CarData, WheelsData
 
+logger = logging.getLogger(__name__)
+
 
 def fetch_response_data(url: str, params: dict = None) -> Response | None:
     try:
@@ -14,7 +17,7 @@ def fetch_response_data(url: str, params: dict = None) -> Response | None:
         response.raise_for_status()
         return response
     except requests.exceptions.RequestException as e:
-        c.logger.error(f"Network error: {e}")
+        logger.error(f"Network error: {e}")
         return None
 
 
@@ -87,10 +90,10 @@ def fetch_auto_disks(auto_id: int, make: str, model: str, year: int) -> WheelsDa
                     "pcd": wheel_pcd
                     }
         else:
-            c.logger.warning(
+            logger.warning(
                 f"Wheel-Size: There are no disks for: id: {auto_id} vendor: {make}, model: {model}, year: {year}")
     else:
-        c.logger.warning(
+        logger.warning(
             f"Wheel-Size: There are no modifications for: id: {auto_id} vendor: {make}, model: {model}, year: {year}")
 
 

@@ -1,4 +1,4 @@
-from backend import config
+from backend.app import config
 
 def test_redis_connection():
     config.red.set("data:test", "value")

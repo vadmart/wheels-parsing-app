@@ -1,9 +1,9 @@
 import requests
+import logging
 from requests import Response
-
-from backend.app.config import logger
 from backend.src.auto_ria.services.remaining_requests_counter import RemainingRequestsCounterSingleton as CounterSingleton
 
+logger = logging.getLogger(__name__)
 
 def auto_ria_fetch_response_data(url: str, params: dict = None) -> Response | None:
     counter = CounterSingleton.get_instance()

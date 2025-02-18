@@ -1,4 +1,3 @@
-from requests import session
 from sqlalchemy import select
 
 import backend.app.config as c

@@ -2,7 +2,7 @@
 // README at: https://github.com/devcontainers/templates/tree/main/src/postgres
 {
 	"name": "Python 3, PostgreSQL & Next.js",
-	"dockerComposeFile": "docker-compose.yml",
+	"dockerComposeFile": "docker-compose.dev.yml",
 	"service": "wheels-backend",
 	"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
 

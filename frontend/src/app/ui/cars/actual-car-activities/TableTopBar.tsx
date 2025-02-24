@@ -1,5 +1,7 @@
 'use client'
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
 import * as XLSX from 'xlsx/xlsx.mjs';
 import {Box, Button} from "@mui/material";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
@@ -17,7 +19,7 @@ export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_Actua
     const setActivities = useContext(ACADispatchContext);
     const handleExportRowsToExcel = (rows: MRT_Row<MRT_ActualCarActivity>[]) => {
         const formattedData = rows.map((row) => {
-            let rowData: Record<string, any> = {};
+            const rowData: Record<string, never> = {};
             row.getAllCells().forEach(cell => {
                 if (!cell.id || cell.id.includes('select')) return;
                 rowData[cell.column.columnDef.header] = row.getValue(cell.column.id);
@@ -64,7 +66,12 @@ export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_Actua
             </Button>
             <Button
                 //only export selected rows
-                onClick={() => fetchActualCarActivities(setActivities)}
+                onClick={async () => {
+                    const data = await fetchActualCarActivities();
+                    if (!!setActivities) {
+                        setActivities(data);
+                    }
+                }}
                 startIcon={<RefreshIcon/>}
             >
                 Refresh Data

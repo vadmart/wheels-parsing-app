@@ -8,7 +8,7 @@ import {
 } from 'material-react-table'
 import {fetchActualCarActivities} from "@/helpers/api";
 import {MRT_ActualCarActivity} from "@/types/mrt";
-import {transformActivitiesToMRTRow, formatDate} from "@/helpers/utils";
+import {formatDate} from "@/helpers/utils";
 import TableTopBar from "@/app/ui/cars/actual-car-activities/TableTopBar";
 import {Link} from "@mui/material"
 import ACADispatchContext from "@/contexts/ACADispatchContext";
@@ -18,7 +18,8 @@ export default function ActualCarActivity() {
 
 
     useEffect(() => {
-        fetchActualCarActivities(setActivities);
+        fetchActualCarActivities()
+            .then((data) => setActivities(data))
     }, []);
 
     const columns = useMemo<MRT_ColumnDef<MRT_ActualCarActivity>[]>(

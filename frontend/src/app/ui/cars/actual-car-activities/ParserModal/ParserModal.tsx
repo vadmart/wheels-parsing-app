@@ -6,13 +6,14 @@ import {
     Box,
     Typography,
     Select,
-    MenuItem, InputLabel, SelectChangeEvent, FormControl, TextField
+    MenuItem, InputLabel, SelectChangeEvent, FormControl
 } from "@mui/material";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import {Grid} from "@mui/system";
 import {styled} from '@mui/material/styles';
 import {Brand} from "@/types/api";
 import ParserNumberField from "@/app/ui/cars/actual-car-activities/ParserNumberField";
+import {fetchCarsModels, startParser} from "@/helpers/api";
 import styles from './style.module.css';
 
 const FormGrid = styled(Grid)(() => ({
@@ -48,40 +49,28 @@ export default function ParserModal() {
         setSelectedModelId(Number(event.target.value));
     }
 
-    const handleSetStartPage = (value: number) => {
-        if (value <= endPage) {
+    const handleSetStartPage = (value: number | null) => {
+        if (value && value <= endPage) {
             setStartPage(value);
         }
     }
 
-    const handleSetEndPage = (value: number) => {
-        if (value >= startPage) {
+    const handleSetEndPage = (value: number | null) => {
+        if (value && value >= startPage) {
             setEndPage(value);
         }
     }
 
     const handleParserStart = (carBrand: number, carModel?: number) => async () => {
-        let address = `http://localhost:8000/start-parsing?start=${startPage}&end=${endPage}`;
-        if (!!carBrand) {
-            address += `&brand=${carBrand}`;
-        }
-        if (!!carModel) {
-            address += `&model=${carModel}`;
-        }
-        const response = await fetch(address);
-        const data = await response.json();
-        console.log(data);
+        const data = await startParser(carBrand, startPage, endPage, carModel);
         setInfo(data.detail);
     }
 
     useEffect(() => {
-        async function fetchCarsModels () {
-            const response = await fetch(`http://localhost:8000/cars/brands-and-models`);
-            const data = await response.json();
+        fetchCarsModels().then((data) => {
             setCarsModels(data);
-        }
-        fetchCarsModels();
-    }, [setCarsModels])
+        })
+    }, [])
 
     return (
         <div>
@@ -102,7 +91,7 @@ export default function ParserModal() {
                                     <Select label={'Бренд'}
                                             labelId={'car-brand-select-label'}
                                             id={'car-brand-select'}
-                                            value={selectedBrandId}
+                                            value={selectedBrandId.toString()}
                                             onChange={handleSelectBrand}
                                     >
                                         <MenuItem value={""} selected>Всі бренди</MenuItem>
@@ -116,7 +105,7 @@ export default function ParserModal() {
                                     <Select label={'Модель авто'}
                                             labelId={'car-model-select-label'}
                                             id={'car-model-select'}
-                                            value={selectedModelId}
+                                            value={selectedModelId.toString()}
                                             onChange={handleSelectModel}
                                     >
                                         {models && models.map(model => (
@@ -131,6 +120,7 @@ export default function ParserModal() {
                                 <FormRow sx={{justifyContent: 'center'}}>
                                     <Button onClick={handleParserStart(selectedBrandId,
                                         selectedModelId)} >Запустити парсер</Button>
+                                    <Typography>{info}</Typography>
                                 </FormRow>
                             </FormGrid>
                     </Grid>

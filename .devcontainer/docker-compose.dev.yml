@@ -4,14 +4,13 @@ services:
   wheels-backend:
     build:
       context: ../backend
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.dev
     volumes:
       - ../backend:/workspaces:cached
     ports:
       - "8000:8000"
     env_file:
-      - backend.dev.env
-    command: fastapi dev main.py
+      - ../backend/backend.dev.env
     depends_on:
       - postgres
 
@@ -35,7 +34,7 @@ services:
   wheels-frontend:
     build:
       context: ../frontend
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.dev
     
     ports:
       - "3000:3000"

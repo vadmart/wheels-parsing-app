@@ -2,7 +2,7 @@ import * as React from 'react';
 import {NumberField} from '@base-ui-components/react/number-field'
 import styles from "./ParserModal/style.module.css"
 
-export default function ParserNumberField(props: {label: string, value?: number, onChange?: (value: number) => void}) {
+export default function ParserNumberField(props: {label: string, value?: number, onChange?: (value: number | null) => void}) {
 
     const id = React.useId();
     return (

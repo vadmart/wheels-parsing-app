@@ -12,7 +12,7 @@ export default function RemainingRequestsCounter() {
     const [remainingRequests, setRemainingRequests] = useState(0);
 
     useEffect(() => {
-        const eventSource = new EventSource('http://localhost:8000/check-remaining-requests');
+        const eventSource = new EventSource(process.env.NEXT_PUBLIC_API_ORIGIN + '/check-remaining-requests');
         eventSource.onmessage = function (event) {
             const data = JSON.parse(event.data);
             setRemainingRequests(data.remaining_reqs_amount);

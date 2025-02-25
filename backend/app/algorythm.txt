@@ -10,7 +10,7 @@
 3. Получаем данные с сайт wheelsize по параметрам дисков для выбранного авто: диапазоны радиусов, вылета и ширины. Добавляем их в таблицы WheelRadiusesRange, WheelETRange,
 WheelWidthRange соот-но, если таковых данных в таблице нет. Если есть - просто добавляем айдишки в запись с авто
  - сначала узнаем модификацию авто, т.к. в авто риа не будет slug:
- Пример: https://api.wheel-size.com/v2/modifications/?make=porsche&model=911&year=2021&fuel=petrol&horsepower=450&user_key=b59a3406bb89fae7b601cfff0c28474b
+ Пример: https://api.wheel-size.com/v2/modifications/?make=porsche&model=911&year=2021&fuel=petrol&horsepower=450&user_key=API_KEY
 
 
  1. Логика обработки информации должна отличаться для нового и БУ авто

@@ -3,11 +3,13 @@ services:
     build:
       context: backend
       dockerfile: Dockerfile.prod
+    restart: always
     env_file:
       - backend/backend.prod.env
-    command: uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+#    command: sleep infinity
+    command: uvicorn backend.app.main:app --host 0.0.0.0 --port 8010
     ports:
-      - "8000:8000"
+      - "8010:8010"
     depends_on:
       - postgres
     secrets:
@@ -39,7 +41,7 @@ services:
       context: frontend
       dockerfile: Dockerfile.prod
       args:
-        NEXT_PUBLIC_API_ORIGIN: http://localhost:8000
+        NEXT_PUBLIC_API_ORIGIN: http://localhost:8010
     ports:
       - "80:3000"
 

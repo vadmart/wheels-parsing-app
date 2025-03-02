@@ -1,12 +1,58 @@
-FROM python:3.13-alpine
+###########
+# BUILDER #
+###########
 
-ENV PYTHONUNBUFFERED=1
+# pull official base image
+FROM python:3.12 as builder
 
-# [Optional] If your requirements rarely change, uncomment this section to add them to the image.
-COPY requirements.txt /tmp/pip-tmp/
-RUN pip3 --disable-pip-version-check --no-cache-dir install -r /tmp/pip-tmp/requirements.txt \
-    && rm -rf /tmp/pip-tmp
+WORKDIR /backend
+# set environment variables
+ENV PYTHONDONTWRITEBYTECODE 1
+ENV PYTHONUNBUFFERED 1
 
-# [Optional] Uncomment this section to install additional OS packages.
-#RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
-#     && apt-get -y install --no-install-recommends <your-package-list-here>
+# install system dependencies
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends gcc
+
+# upgrade pip
+RUN pip install --upgrade pip
+
+# lint
+# RUN pip install flake8
+# COPY backend/app .
+# COPY backend/src .
+# RUN flake8 --ignore=E501,F401,W504 .
+
+# install python dependencies
+COPY requirements.txt .
+RUN pip wheel --no-cache-dir --no-deps --wheel-dir wheels -r requirements.txt
+
+#########
+# FINAL #
+#########
+
+# pull official base image
+FROM python:3.12
+
+# create the app user
+RUN addgroup --system app && adduser --system --group app
+
+# create the appropriate directories
+ENV APP_HOME=/app
+RUN mkdir $APP_HOME
+WORKDIR $APP_HOME
+
+# install dependencies
+COPY --from=builder /backend/wheels backend/wheels
+COPY --from=builder /backend/requirements.txt backend/requirements.txt
+RUN pip install --upgrade pip
+RUN pip install --no-cache backend/wheels/*
+
+# copy project
+COPY __init__.py backend/__init__.py
+COPY app backend/app
+COPY src backend/src
+
+RUN chown -R app:app $APP_HOME
+
+USER app

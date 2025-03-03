@@ -1,6 +1,6 @@
 import asyncio
 import json
-
+from backend.app import config as c
 from fastapi.responses import JSONResponse, StreamingResponse
 import backend.src.helpers.redis.api as redis_api
 
@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from backend.src.db.session import get_session
-from backend.src.db.models import Car, ActualCarActivity
+from backend.src.db.models import Car, ActualCarActivity, CarsModels
 from typing import Annotated
 from backend.src.helpers.utils import serialize_car, serialize_actual_car_activity
 from backend.src.auto_ria.services.remaining_requests_counter import \
@@ -19,7 +19,7 @@ from backend.src.auto_ria.services.remaining_requests_counter import \
 
 app = FastAPI()
 
-origins = ["http://localhost"]
+origins = [c.ORIGIN]
 
 app.add_middleware(
     CORSMiddleware,
@@ -85,8 +85,8 @@ async def check_remaining_requests():
 
 
 @app.get("/cars/brands-and-models")
-async def cars_brands_and_models():
-    return redis_api.get_cars()
+async def cars_brands_and_models(session: SessionDep):
+    return session.scalars(select(CarsModels)).first().data
 
 
 if __name__ == "__main__":

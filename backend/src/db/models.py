@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from typing import List
-
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy import String, ForeignKey, func, create_engine, select
 from sqlalchemy.orm import Mapped, DeclarativeBase, mapped_column, Session, relationship
 
@@ -114,3 +114,9 @@ class ActualCarActivity(Base):
 
 class ActualCarActivityPublic(ActualCarActivity):
     activity_id = None
+
+
+class CarsModels(Base):
+    __tablename__ = "cars_models"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    data: Mapped[list] = mapped_column(JSONB())

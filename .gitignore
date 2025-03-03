@@ -3,3 +3,4 @@
 __pycache__
 *.log
 db-passwd.txt
+db_password.txt

@@ -20,6 +20,13 @@ class RemainingRequestsCounter:
         self.set_initial_value()
         self.is_queued_to_restore = False
 
+    def reset(self):
+        counter = red.json().get(self.REDIS_COUNTER_PATH)
+        counter["remaining_requests_amount"] = 0
+        counter["is_queued_to_restore"] = True
+        tasks.restore_counter.apply_async(countdown=3600)
+        red.json().set("auto_ria:counter", "$", counter)
+
     def decrease(self):
         counter = red.json().get(self.REDIS_COUNTER_PATH)
         if counter["remaining_requests_amount"] != 0:

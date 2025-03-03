@@ -19,7 +19,7 @@ from backend.src.auto_ria.services.remaining_requests_counter import \
 
 app = FastAPI()
 
-origins = ["http://frontend:3000"]
+origins = ["http://localhost"]
 
 app.add_middleware(
     CORSMiddleware,

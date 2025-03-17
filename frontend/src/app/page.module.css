@@ -166,3 +166,20 @@ a.secondary {
     filter: invert();
   }
 }
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main {
+  flex: 1;
+  padding: 20px;
+  margin-left: 250px;
+}
+
+@media (max-width: 768px) {
+  .main {
+    margin-left: 60px;
+  }
+}

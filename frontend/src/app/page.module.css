@@ -162,13 +162,12 @@
 
 .layout {
   display: grid;
-  min-height: 100vh;
-  grid-template-columns: 1fr 5fr;
+  height: 100vh;
+  grid-template-columns: 1fr 7fr;
 }
 
 .main {
-  /*flex: 1;*/
-  /*padding: 20px;*/
-  /*margin-left: 250px;*/
+  overflow-x: auto;
+  /*padding: 1rem;*/
 }
 

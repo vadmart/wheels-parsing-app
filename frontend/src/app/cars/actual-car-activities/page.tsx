@@ -1,6 +1,6 @@
 "use client"
 
-import {useMemo, useEffect, useState} from "react"
+import {useMemo, useEffect, useState, useContext} from "react"
 import {
     MaterialReactTable,
     useMaterialReactTable,
@@ -12,9 +12,11 @@ import {formatDate} from "@/helpers/utils";
 import TableTopBar from "@/app/ui/cars/actual-car-activities/TableTopBar";
 import {Link} from "@mui/material"
 import ACADispatchContext from "@/contexts/ACADispatchContext";
+import {SearchContext} from "@/contexts/searchContext";
 
 export default function ActualCarActivity() {
     const [activities, setActivities] = useState([] as MRT_ActualCarActivity[]);
+    const {searchTerm} = useContext(SearchContext);
 
 
     useEffect(() => {
@@ -114,9 +116,36 @@ export default function ActualCarActivity() {
             size: 180,
             grow: true
         },
-        enableColumnResizing: true,
+        muiTablePaperProps: ({table}) => ({
+            style: {
+                position: 'static',
+                width: '100%',
+                overflow: 'hidden'
+            }
+        }),
+        muiTableHeadRowProps: ({table}) => ({
+            style: {
+                position: 'sticky'
+            }
+        }),
+        muiBottomToolbarProps: ({table}) => ({
+            style: {
+                width: '100%',
+                boxSizing: 'border-box'
+            }
+        }),
+        muiTableContainerProps: {
+            style: {width: '100%'}
+        },
         renderTopToolbarCustomActions: ({table}) => <TableTopBar table={table}/>,
+        enableColumnResizing: true
     })
+
+    useEffect(() => {
+        if (table) {
+            table.setGlobalFilter(searchTerm);
+        }
+    }, [searchTerm, table])
 
     return (
         <div style={{display: "flex", justifyContent: "center"}}>

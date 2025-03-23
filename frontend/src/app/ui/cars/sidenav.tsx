@@ -1,14 +1,16 @@
 "use client"
 
-import React from 'react';
+import React, {useContext} from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styles from './sidenav.module.css';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import PollIcon from '@mui/icons-material/Poll';
+import {SearchContext} from "@/contexts/searchContext";
 
 const SideNav = () => {
   const pathname = usePathname();
+  const { searchTerm, setSearchTerm } = useContext(SearchContext);
 
   const menuItems = [
     {
@@ -37,7 +39,9 @@ const SideNav = () => {
         <input 
           type="text"
           placeholder="Пошук" 
-          className={styles.searchInput} 
+          className={styles.searchInput}
+          value={searchTerm}
+          onChange={e => setSearchTerm(e.target.value)}
         />
         <span className={styles.searchIcon}>
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

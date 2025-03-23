@@ -4,7 +4,7 @@ import {useMemo, useEffect, useState, useContext} from "react"
 import {
     MaterialReactTable,
     useMaterialReactTable,
-    type MRT_ColumnDef,
+    type MRT_ColumnDef, MRT_ToggleDensePaddingButton, MRT_ToggleFullScreenButton,
 } from 'material-react-table'
 import {fetchActualCarActivities} from "@/helpers/api";
 import {MRT_ActualCarActivity} from "@/types/mrt";
@@ -138,12 +138,19 @@ export default function ActualCarActivity() {
             style: {width: '100%'}
         },
         renderTopToolbarCustomActions: ({table}) => <TableTopBar table={table}/>,
-        enableColumnResizing: true
+        renderToolbarInternalActions: ({table}) => (<></>),
+        enableColumnResizing: true,
+        enableGlobalFilterModes: false,
+        enableFullScreenToggle: false,
+        initialState: {
+            isFullScreen: true
+        }
     })
 
     useEffect(() => {
         if (table) {
             table.setGlobalFilter(searchTerm);
+
         }
     }, [searchTerm, table])
 

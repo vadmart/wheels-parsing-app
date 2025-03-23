@@ -46,7 +46,7 @@ export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_Actua
                 onClick={() => handleExportRowsToExcel(table.getRowModel().rows)}
                 startIcon={<FileDownloadIcon/>}
             >
-                Export Page Rows
+                ЕКСПОРТУВАТИ РЯДКИ СТОРІНКИ
             </Button>
             <Button
                 disabled={table.getRowModel().rows.length === 0}
@@ -54,7 +54,7 @@ export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_Actua
                 onClick={() => handleExportRowsToExcel(table.getPrePaginationRowModel().rows)}
                 startIcon={<FileDownloadIcon/>}
             >
-                Export All Rows
+                ЕКСПОРТУВАТИ ВСІ РЯДКИ
             </Button>
             <Button
                 //only export selected rows
@@ -62,7 +62,7 @@ export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_Actua
                 onClick={() => handleExportRowsToExcel(table.getSelectedRowModel().rows)}
                 disabled={!table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()}
             >
-                Export Selected Rows
+                ЕКСПОРТУВАТИ ОБРАНІ РЯДКИ
             </Button>
             <Button
                 //only export selected rows
@@ -74,7 +74,7 @@ export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_Actua
                 }}
                 startIcon={<RefreshIcon/>}
             >
-                Refresh Data
+                ОНОВИТИ ДАНІ
             </Button>
             <ParserModal />
             <RemainingRequestsCounter />

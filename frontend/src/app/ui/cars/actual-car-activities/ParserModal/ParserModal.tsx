@@ -76,7 +76,7 @@ export default function ParserModal() {
         <div>
             <Button startIcon={<AssignmentIcon/>}
                     onClick={handleOpen}>
-                Parse data
+                ЗПАРСИТИ ДАНІ
             </Button>
             <Modal open={open}
                    onClose={handleClose}

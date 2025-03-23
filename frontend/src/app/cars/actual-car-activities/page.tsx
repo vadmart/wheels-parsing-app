@@ -138,10 +138,9 @@ export default function ActualCarActivity() {
             style: {width: '100%'}
         },
         renderTopToolbarCustomActions: ({table}) => <TableTopBar table={table}/>,
-        renderToolbarInternalActions: ({table}) => (<></>),
-        enableColumnResizing: true,
-        enableGlobalFilterModes: false,
-        enableFullScreenToggle: false,
+        renderToolbarInternalActions: ({table}) => (
+            <MRT_ToggleDensePaddingButton table={table}></MRT_ToggleDensePaddingButton>
+        ),
         initialState: {
             isFullScreen: true
         }

@@ -25,7 +25,7 @@ export default function RemainingRequestsCounter() {
 
     return (
         <Box sx={style}>
-            <Typography variant='button' component={'span'}>Кол-во оставшихся запросов: {remainingRequests}</Typography>
+            <Typography variant='button' component={'span'}>Кількість запитів, що залишилися: {remainingRequests}</Typography>
         </Box>
     )
 }

@@ -8,11 +8,12 @@ import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import RefreshIcon from '@mui/icons-material/Refresh';
 import type {MRT_Row, MRT_TableInstance} from "material-react-table";
 import {MRT_ActualCarActivity} from "@/types/mrt";
-import ParserModal from "@/app/ui/cars/actual-car-activities/ParserModal/ParserModal";
+import ParserModal from "@/app/ui/cars/actual-car-activities/ParserModal";
 import RemainingRequestsCounter from "@/app/ui/cars/actual-car-activities/RemainingRequestsCounter";
 import {fetchActualCarActivities} from "@/helpers/api";
 import {useContext} from "react";
 import ACADispatchContext from "@/contexts/ACADispatchContext";
+import ParserSelectorModal from "@/app/ui/cars/actual-car-activities/ParserSelectorModal";
 
 export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_ActualCarActivity>}) {
     console.log(table.getRowModel());

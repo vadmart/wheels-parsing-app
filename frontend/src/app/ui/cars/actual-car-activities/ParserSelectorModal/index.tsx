@@ -1,0 +1,70 @@
+import React, {useState} from 'react';
+import {Box, Button, FormControl, InputLabel, MenuItem, Modal, Select, Typography} from "@mui/material";
+import AssignmentIcon from "@mui/icons-material/Assignment";
+import styles from "@/app/ui/cars/actual-car-activities/ParserModal/style.module.css";
+import {Grid} from "@mui/system";
+import ParserNumberField from "@/app/ui/cars/actual-car-activities/ParserNumberField";
+
+function ParserSelectorModal() {
+    const [open, setOpen] = useState<boolean>(false);
+    const handleOpen = () => setOpen(true);
+    const handleClose = () => setOpen(false);
+
+
+    return <div>
+        <Button startIcon={<AssignmentIcon/>}
+                    onClick={handleOpen}>
+                ОБ ДАНІ
+            </Button>
+            <Modal open={open}
+                   onClose={handleClose}
+                   aria-labelledby={'modal-modal-title'}
+            >
+                <Box className={styles.ParserBox}>
+                    <Typography id={'modal-modal-title'} variant='h6' component={'h2'}>Data Parsing Options</Typography>
+                    <Grid spacing={3}>
+                            <FormGrid>
+                                <FormControl>
+                                    <InputLabel id={'car-brand-select-label'}>Бренд авто</InputLabel>
+                                    <Select label={'Бренд'}
+                                            labelId={'car-brand-select-label'}
+                                            id={'car-brand-select'}
+                                            value={selectedBrandId.toString()}
+                                            onChange={handleSelectBrand}
+                                    >
+                                        <MenuItem value={""} selected>Всі бренди</MenuItem>
+                                        {carsModels.map(brand => (
+                                            <MenuItem value={brand.value} key={brand.value}>{brand.name}</MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                                <FormControl>
+                                    <InputLabel id={'car-model-select-label'}>Модель авто</InputLabel>
+                                    <Select label={'Модель авто'}
+                                            labelId={'car-model-select-label'}
+                                            id={'car-model-select'}
+                                            value={selectedModelId.toString()}
+                                            onChange={handleSelectModel}
+                                    >
+                                        {models && models.map(model => (
+                                            <MenuItem value={model.value} key={model.value}>{model.name}</MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                                <FormRow>
+                                    <ParserNumberField label={'Від'} onChange={handleSetStartPage} value={startPage} />
+                                    <ParserNumberField label={'До'} onChange={handleSetEndPage} value={endPage} />
+                                </FormRow>
+                                <FormRow sx={{justifyContent: 'center'}}>
+                                    <Button onClick={handleParserStart(selectedBrandId,
+                                        selectedModelId)} >Запустити парсер</Button>
+                                    <Typography>{info}</Typography>
+                                </FormRow>
+                            </FormGrid>
+                    </Grid>
+                </Box>
+            </Modal>
+    </div>
+}
+
+export default ParserSelectorModal;

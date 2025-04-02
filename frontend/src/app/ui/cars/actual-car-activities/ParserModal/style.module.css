@@ -21,6 +21,7 @@
   font-weight: bold;
   user-select: none;
   color: var(--gray-alpha-200);
+  width: 100%;
 }
 
 .ScrubAreaCursor {

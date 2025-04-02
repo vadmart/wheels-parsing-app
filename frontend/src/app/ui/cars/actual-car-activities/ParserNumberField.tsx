@@ -2,7 +2,11 @@ import * as React from 'react';
 import {NumberField} from '@base-ui-components/react/number-field'
 import styles from "./ParserModal/style.module.css"
 
-export default function ParserNumberField(props: {label: string, value?: number, onChange?: (value: number | null) => void}) {
+export default function ParserNumberField(props: {label: string,
+                                                  value?: number,
+                                                  onChange?: (value: number | null) => void,
+                                                  labelStyle?: object
+}) {
 
     const id = React.useId();
     return (
@@ -12,7 +16,7 @@ export default function ParserNumberField(props: {label: string, value?: number,
                           min={1}
                           className={styles.Field}
         >
-            <NumberField.ScrubArea className={styles.ScrubArea}>
+            <NumberField.ScrubArea className={styles.ScrubArea} style={props.labelStyle}>
                 <label htmlFor={id} className={styles.Label}>
                     {props.label}
                 </label>

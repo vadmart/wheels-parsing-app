@@ -16,10 +16,13 @@ import ParserNumberField from "@/app/ui/cars/actual-car-activities/ParserNumberF
 import {fetchCarsModels, startParser} from "@/helpers/api";
 import styles from './style.module.css';
 
-const FormGrid = styled(Grid)(() => ({
+const FormColumn = styled(Grid)(() => ({
     display: 'flex',
     flexDirection: 'column',
     rowGap: 20,
+}))
+
+const FormGrid = styled(FormColumn)(() => ({
     margin: 20
 }))
 
@@ -83,40 +86,51 @@ export default function ParserModal() {
                    aria-labelledby={'modal-modal-title'}
             >
                 <Box className={styles.ParserBox}>
-                    <Typography id={'modal-modal-title'} variant='h6' component={'h2'}>Data Parsing Options</Typography>
+                    <Typography id={'modal-modal-title'}
+                                variant='h6'
+                                component={'h2'}
+                                align={'center'}
+                    >Налаштування парсингу даних
+                    </Typography>
                     <Grid spacing={3}>
                             <FormGrid>
-                                <FormControl>
-                                    <InputLabel id={'car-brand-select-label'}>Бренд авто</InputLabel>
-                                    <Select label={'Бренд'}
-                                            labelId={'car-brand-select-label'}
-                                            id={'car-brand-select'}
-                                            value={selectedBrandId.toString()}
-                                            onChange={handleSelectBrand}
-                                    >
-                                        <MenuItem value={""} selected>Всі бренди</MenuItem>
-                                        {carsModels.map(brand => (
-                                            <MenuItem value={brand.value} key={brand.value}>{brand.name}</MenuItem>
-                                        ))}
-                                    </Select>
-                                </FormControl>
-                                <FormControl>
-                                    <InputLabel id={'car-model-select-label'}>Модель авто</InputLabel>
-                                    <Select label={'Модель авто'}
-                                            labelId={'car-model-select-label'}
-                                            id={'car-model-select'}
-                                            value={selectedModelId.toString()}
-                                            onChange={handleSelectModel}
-                                    >
-                                        {models && models.map(model => (
-                                            <MenuItem value={model.value} key={model.value}>{model.name}</MenuItem>
-                                        ))}
-                                    </Select>
-                                </FormControl>
-                                <FormRow>
-                                    <ParserNumberField label={'Від'} onChange={handleSetStartPage} value={startPage} />
-                                    <ParserNumberField label={'До'} onChange={handleSetEndPage} value={endPage} />
+                                <FormColumn>
+                                    <FormControl>
+                                        <InputLabel id={'car-brand-select-label'}>Бренд авто</InputLabel>
+                                        <Select label={'Бренд'}
+                                                labelId={'car-brand-select-label'}
+                                                id={'car-brand-select'}
+                                                value={selectedBrandId.toString()}
+                                                onChange={handleSelectBrand}
+                                        >
+                                            <MenuItem value={""} selected>Всі бренди</MenuItem>
+                                            {carsModels.map(brand => (
+                                                <MenuItem value={brand.value} key={brand.value}>{brand.name}</MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
+                                    <FormControl>
+                                        <InputLabel id={'car-model-select-label'}>Модель авто</InputLabel>
+                                        <Select label={'Модель авто'}
+                                                labelId={'car-model-select-label'}
+                                                id={'car-model-select'}
+                                                value={selectedModelId.toString()}
+                                                onChange={handleSelectModel}
+                                        >
+                                            {models && models.map(model => (
+                                                <MenuItem value={model.value} key={model.value}>{model.name}</MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
+                                    <FormRow>
+                                    <ParserNumberField label={'Початкова сторінка'} onChange={handleSetStartPage} value={startPage} />
+                                    <ParserNumberField label={'Кінцева сторінка'}
+                                                       onChange={handleSetEndPage}
+                                                       value={endPage}
+                                                       labelStyle={{textAlign: 'right'}}
+                                    />
                                 </FormRow>
+                               </FormColumn>
                                 <FormRow sx={{justifyContent: 'center'}}>
                                     <Button onClick={handleParserStart(selectedBrandId,
                                         selectedModelId)} >Запустити парсер</Button>

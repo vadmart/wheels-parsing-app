@@ -11,8 +11,8 @@ import {MRT_ActualCarActivity} from "@/types/mrt";
 import {formatDate} from "@/helpers/utils";
 import TableTopBar from "@/app/ui/cars/actual-car-activities/TableTopBar";
 import {Link} from "@mui/material"
-import ACADispatchContext from "@/contexts/ACADispatchContext";
 import {SearchContext} from "@/contexts/searchContext";
+import ACADispatchProvider from "@/contexts/ACADispatchContext";
 
 export default function ActualCarActivity() {
     const [activities, setActivities] = useState([] as MRT_ActualCarActivity[]);
@@ -156,9 +156,9 @@ export default function ActualCarActivity() {
     return (
         <div style={{display: "flex", justifyContent: "center"}}>
             {/*<DrawerMenu />*/}
-            <ACADispatchContext.Provider value={setActivities}>
+            <ACADispatchProvider value={setActivities}>
                 <MaterialReactTable table={table}/>
-            </ACADispatchContext.Provider>
+            </ACADispatchProvider>
         </div>
     );
 }

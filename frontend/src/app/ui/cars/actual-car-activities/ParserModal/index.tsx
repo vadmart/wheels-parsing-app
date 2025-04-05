@@ -1,5 +1,5 @@
 'use client'
-import {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {
     Modal,
     Button,
@@ -9,65 +9,31 @@ import {
     MenuItem, InputLabel, SelectChangeEvent, FormControl
 } from "@mui/material";
 import AssignmentIcon from "@mui/icons-material/Assignment";
-import {Grid} from "@mui/system";
-import {styled} from '@mui/material/styles';
 import {Brand} from "@/types/api";
-import ParserNumberField from "@/app/ui/cars/actual-car-activities/ParserNumberField";
-import {fetchCarsModels, startParser} from "@/helpers/api";
+import {fetchCarsModels} from "@/helpers/api";
 import styles from './style.module.css';
+import Incrementor from "./Incrementor";
+import CarsModelsContext from "@/contexts/CarsModelsContext";
+import ParserForm from "./ParserForm";
+import { FormGrid, FormRow, FormColumn } from "./Form";
 
-const FormColumn = styled(Grid)(() => ({
-    display: 'flex',
-    flexDirection: 'column',
-    rowGap: 20,
-}))
-
-const FormGrid = styled(FormColumn)(() => ({
-    margin: 20
-}))
-
-const FormRow = styled(Grid)(() => ({
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-}))
 
 export default function ParserModal() {
     const [open, setOpen] = useState<boolean>(false);
     const [carsModels, setCarsModels] = useState<Brand[]>([]);
-    const [selectedBrandId, setSelectedBrandId] = useState<number>(0);
-    const [selectedModelId, setSelectedModelId] = useState<number>(0);
-    const [startPage, setStartPage] = useState<number>(1);
-    const [endPage, setEndPage] = useState<number>(1);
-    const models = carsModels.find(brand => brand.value === selectedBrandId)?.models;
+    const [componentsAmount, setComponentsAmount] = useState(1);
     const [info, setInfo] = useState('');
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
 
-    const handleSelectBrand = (event: SelectChangeEvent) => {
-        setSelectedBrandId(Number(event.target.value));
+    const handleAddComponent = (event: React.MouseEvent<HTMLButtonElement>) => {
+
     }
 
-    const handleSelectModel = (event: SelectChangeEvent) => {
-        setSelectedModelId(Number(event.target.value));
-    }
-
-    const handleSetStartPage = (value: number | null) => {
-        if (value && value <= endPage) {
-            setStartPage(value);
-        }
-    }
-
-    const handleSetEndPage = (value: number | null) => {
-        if (value && value >= startPage) {
-            setEndPage(value);
-        }
-    }
-
-    const handleParserStart = (carBrand: number, carModel?: number) => async () => {
-        const data = await startParser(carBrand, startPage, endPage, carModel);
-        setInfo(data.detail);
-    }
+    // const handleParserStart = (carBrand: number, carModel?: number) => async () => {
+    //     const data = await startParser(carBrand, startPage, endPage, carModel);
+    //     setInfo(data.detail);
+    // }
 
     useEffect(() => {
         fetchCarsModels().then((data) => {
@@ -76,7 +42,7 @@ export default function ParserModal() {
     }, [])
 
     return (
-        <div>
+        <CarsModelsContext.Provider value={carsModels}>
             <Button startIcon={<AssignmentIcon/>}
                     onClick={handleOpen}>
                 ЗПАРСИТИ ДАНІ
@@ -92,54 +58,22 @@ export default function ParserModal() {
                                 align={'center'}
                     >Налаштування парсингу даних
                     </Typography>
-                    <Grid spacing={3}>
-                            <FormGrid>
-                                <FormColumn>
-                                    <FormControl>
-                                        <InputLabel id={'car-brand-select-label'}>Бренд авто</InputLabel>
-                                        <Select label={'Бренд'}
-                                                labelId={'car-brand-select-label'}
-                                                id={'car-brand-select'}
-                                                value={selectedBrandId.toString()}
-                                                onChange={handleSelectBrand}
-                                        >
-                                            <MenuItem value={""} selected>Всі бренди</MenuItem>
-                                            {carsModels.map(brand => (
-                                                <MenuItem value={brand.value} key={brand.value}>{brand.name}</MenuItem>
-                                            ))}
-                                        </Select>
-                                    </FormControl>
-                                    <FormControl>
-                                        <InputLabel id={'car-model-select-label'}>Модель авто</InputLabel>
-                                        <Select label={'Модель авто'}
-                                                labelId={'car-model-select-label'}
-                                                id={'car-model-select'}
-                                                value={selectedModelId.toString()}
-                                                onChange={handleSelectModel}
-                                        >
-                                            {models && models.map(model => (
-                                                <MenuItem value={model.value} key={model.value}>{model.name}</MenuItem>
-                                            ))}
-                                        </Select>
-                                    </FormControl>
-                                    <FormRow>
-                                    <ParserNumberField label={'Початкова сторінка'} onChange={handleSetStartPage} value={startPage} />
-                                    <ParserNumberField label={'Кінцева сторінка'}
-                                                       onChange={handleSetEndPage}
-                                                       value={endPage}
-                                                       labelStyle={{textAlign: 'right'}}
-                                    />
-                                </FormRow>
-                               </FormColumn>
-                                <FormRow sx={{justifyContent: 'center'}}>
-                                    <Button onClick={handleParserStart(selectedBrandId,
-                                        selectedModelId)} >Запустити парсер</Button>
-                                    <Typography>{info}</Typography>
-                                </FormRow>
-                            </FormGrid>
-                    </Grid>
+                    <FormGrid>
+                        <FormRow>
+                            <FormColumn>
+                                <ParserForm />
+                            </FormColumn>
+                            <FormColumn>
+                                <Incrementor componentsAmount={componentsAmount} handlerAddComponent={handleAddComponent} />
+                            </FormColumn>
+                        </FormRow>
+                        <FormRow sx={{justifyContent: 'center'}}>
+                            <Button>Запустити парсер</Button>
+                            <Typography>{info}</Typography>
+                        </FormRow>
+                    </FormGrid>
                 </Box>
             </Modal>
-        </div>
+        </CarsModelsContext.Provider>
     )
 }

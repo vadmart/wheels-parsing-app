@@ -27,7 +27,11 @@ export default function ParserModal() {
     const handleClose = () => setOpen(false);
 
     const handleAddComponent = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setComponentsAmount(componentsAmount + 1);
+    }
 
+    const handleRemoveComponent = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setComponentsAmount(componentsAmount - 1);
     }
 
     // const handleParserStart = (carBrand: number, carModel?: number) => async () => {
@@ -60,11 +64,15 @@ export default function ParserModal() {
                     </Typography>
                     <FormGrid>
                         <FormRow>
+                            {[...Array(componentsAmount)].map((_, index) => (
                             <FormColumn>
                                 <ParserForm />
-                            </FormColumn>
+                            </FormColumn>))}
                             <FormColumn>
-                                <Incrementor componentsAmount={componentsAmount} handlerAddComponent={handleAddComponent} />
+                                <Incrementor componentsAmount={componentsAmount} 
+                                             handlerAddComponent={handleAddComponent}
+                                             handlerRemoveComponent={handleRemoveComponent}
+                                             />
                             </FormColumn>
                         </FormRow>
                         <FormRow sx={{justifyContent: 'center'}}>

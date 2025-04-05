@@ -21,12 +21,13 @@ import {Grid} from "@mui/system";
 export const FormGrid = styled(Grid)(() => ({
     display: 'flex',
     flexDirection: 'column',
-    margin: 20
+    margin: 20,
+    columnGap: 10
 }))
 
 export const FormColumn = styled(FormGrid)(() => ({
     rowGap: 20,
-    margin: 0
+    margin: 0,
 }))
 
 export const FormRow = styled(FormGrid)(() => ({

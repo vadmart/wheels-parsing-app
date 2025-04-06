@@ -1,12 +1,10 @@
 'use client'
-import React, {useEffect, useRef, useState} from "react";
+import React, {useEffect, useState, useContext} from "react";
 import {
     Modal,
     Button,
     Box,
-    Typography,
-    Select,
-    MenuItem, InputLabel, SelectChangeEvent, FormControl
+    Typography
 } from "@mui/material";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import {Brand} from "@/types/api";
@@ -34,10 +32,10 @@ export default function ParserModal() {
         setComponentsAmount(componentsAmount - 1);
     }
 
-    // const handleParserStart = (carBrand: number, carModel?: number) => async () => {
-    //     const data = await startParser(carBrand, startPage, endPage, carModel);
-    //     setInfo(data.detail);
-    // }
+    const handleParserStart = (carBrand: number, carModel?: number) => async () => {
+        // const data = await startParser(carBrand, startPage, endPage, carModel);
+        // setInfo(data.detail);
+    }
 
     useEffect(() => {
         fetchCarsModels().then((data) => {
@@ -64,11 +62,15 @@ export default function ParserModal() {
                     </Typography>
                     <FormGrid>
                         <FormRow>
-                            {[...Array(componentsAmount)].map((_, index) => (
-                            <FormColumn>
-                                <ParserForm />
-                            </FormColumn>))}
-                            <FormColumn>
+                            {[...Array(componentsAmount)].map((_, index) => {
+                                
+                                return (
+                                    <FormColumn key={crypto.randomUUID()}>
+                                        <ParserForm />
+                                    </FormColumn>
+                                )
+                            })}
+                            <FormColumn key={crypto.randomUUID()}>
                                 <Incrementor componentsAmount={componentsAmount} 
                                              handlerAddComponent={handleAddComponent}
                                              handlerRemoveComponent={handleRemoveComponent}

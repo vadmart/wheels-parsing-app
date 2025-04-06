@@ -8,15 +8,17 @@ import {
 } from "@mui/material";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import {Brand} from "@/types/api";
-import {fetchCarsModels} from "@/helpers/api";
+import {fetchCarsModels, startParser} from "@/helpers/api";
 import styles from './style.module.css';
 import Incrementor from "./Incrementor";
 import CarsModelsContext from "@/contexts/CarsModelsContext";
 import ParserForm from "./ParserForm";
 import { FormGrid, FormRow, FormColumn } from "./Form";
+import { ParserFieldDataContext } from "@/contexts/ParserFieldsDataContext";
 
 
 export default function ParserModal() {
+    const parsersData = useContext(ParserFieldDataContext);
     const [open, setOpen] = useState<boolean>(false);
     const [carsModels, setCarsModels] = useState<Brand[]>([]);
     const [componentsAmount, setComponentsAmount] = useState(1);
@@ -32,9 +34,10 @@ export default function ParserModal() {
         setComponentsAmount(componentsAmount - 1);
     }
 
-    const handleParserStart = (carBrand: number, carModel?: number) => async () => {
-        // const data = await startParser(carBrand, startPage, endPage, carModel);
+    const handleParserStart = async () => {
+        // const data = await startParser(parsersData);
         // setInfo(data.detail);
+        console.log('Handle parser start :>> ', parsersData);
     }
 
     useEffect(() => {
@@ -78,7 +81,7 @@ export default function ParserModal() {
                             </FormColumn>
                         </FormRow>
                         <FormRow sx={{justifyContent: 'center'}}>
-                            <Button>Запустити парсер</Button>
+                            <Button onClick={handleParserStart}>Запустити парсер</Button>
                             <Typography>{info}</Typography>
                         </FormRow>
                     </FormGrid>

@@ -10,17 +10,21 @@ import { ParserFieldDataContext } from "@/contexts/ParserFieldsDataContext";
 export default function ParserForm() {
     const carsModels = useContext(CarsModelsContext);
     const parserData = useContext(ParserFieldDataContext);
+    let dataInd = 0;
     const [selectedBrandId, setSelectedBrandId] = useState<number>(0);
     const [selectedModelId, setSelectedModelId] = useState<number>(0);
     const [startPage, setStartPage] = useState<number>(1);
     const [endPage, setEndPage] = useState<number>(1);
     const modelsByBrand = carsModels.find(brand => brand.value === selectedBrandId)?.models;
+    
     const handleSelectBrand = (event: SelectChangeEvent) => {
         setSelectedBrandId(Number(event.target.value));
+        parserData[dataInd].brandId = selectedBrandId;
     }
 
     const handleSelectModel = (event: SelectChangeEvent) => {
         setSelectedModelId(Number(event.target.value));
+        parserData[dataInd].modelId = selectedModelId;
     }
 
     const handleSetStartPage = (value: number | null) => {
@@ -36,7 +40,7 @@ export default function ParserForm() {
     }
 
     useEffect(() => {
-        parserData.push({brandId: 0, modelId: 0});
+        dataInd = parserData.push({brandId: 0, modelId: 0}) - 1;
         console.log('Parser data:', parserData);
         return () => {
             parserData.pop();

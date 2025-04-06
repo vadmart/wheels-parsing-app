@@ -13,7 +13,6 @@ import RemainingRequestsCounter from "@/app/ui/cars/actual-car-activities/Remain
 import {fetchActualCarActivities} from "@/helpers/api";
 import {useContext} from "react";
 import ACADispatchContext from "@/contexts/ACADispatchContext";
-import ParserSelectorModal from "@/app/ui/cars/actual-car-activities/ParserSelectorModal";
 
 export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_ActualCarActivity>}) {
     console.log(table.getRowModel());

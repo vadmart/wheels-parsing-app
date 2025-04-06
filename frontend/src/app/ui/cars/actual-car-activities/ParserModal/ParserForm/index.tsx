@@ -1,14 +1,15 @@
 import { Brand } from "@/types/api";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import CarsModelsContext from "@/contexts/CarsModelsContext";
 import { FormControl, InputLabel, MenuItem } from "@mui/material";
 import ParserNumberField from "../../ParserNumberField";
 import { FormColumn, FormRow } from "../Form";
-import Incrementor from "../Incrementor";
+import { ParserFieldDataContext } from "@/contexts/ParserFieldsDataContext";
 
 export default function ParserForm() {
     const carsModels = useContext(CarsModelsContext);
+    const parserData = useContext(ParserFieldDataContext);
     const [selectedBrandId, setSelectedBrandId] = useState<number>(0);
     const [selectedModelId, setSelectedModelId] = useState<number>(0);
     const [startPage, setStartPage] = useState<number>(1);
@@ -33,6 +34,15 @@ export default function ParserForm() {
             setEndPage(value);
         }
     }
+
+    useEffect(() => {
+        parserData.push({brandId: 0, modelId: 0});
+        console.log('Parser data:', parserData);
+        return () => {
+            parserData.pop();
+            console.log('Parser data:', parserData);
+        }
+    }, [])
 
     return (
         <>

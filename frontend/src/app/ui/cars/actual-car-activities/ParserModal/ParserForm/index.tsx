@@ -1,52 +1,82 @@
 import { Brand } from "@/types/api";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, useRef } from "react";
 import CarsModelsContext from "@/contexts/CarsModelsContext";
 import { FormControl, InputLabel, MenuItem } from "@mui/material";
 import ParserNumberField from "../../ParserNumberField";
 import { FormColumn, FormRow } from "../Form";
-import { ParserFieldDataContext } from "@/contexts/ParserFieldsDataContext";
+import { ParserDataContext } from "@/contexts/ParserDataContext";
 
 export default function ParserForm() {
     const carsModels = useContext(CarsModelsContext);
-    const parserData = useContext(ParserFieldDataContext);
-    let dataInd = 0;
+    const parserDataRef = useContext(ParserDataContext);
+    // Keep track of this component's index in the array
+    const dataIndRef = useRef<number>(-1);
+    
     const [selectedBrandId, setSelectedBrandId] = useState<number>(0);
     const [selectedModelId, setSelectedModelId] = useState<number>(0);
     const [startPage, setStartPage] = useState<number>(1);
     const [endPage, setEndPage] = useState<number>(1);
+    
     const modelsByBrand = carsModels.find(brand => brand.value === selectedBrandId)?.models;
+    
+    // Initialize the form's data in the ref array
+    useEffect(() => {
+        if (parserDataRef?.current) {
+            // Add a new entry and store its index
+            dataIndRef.current = parserDataRef.current.push({
+                brandId: selectedBrandId,
+                modelId: selectedModelId,
+                startPage: startPage,
+                endPage: endPage
+            }) - 1;
+            
+            console.log('Parser data:', parserDataRef.current);
+            
+            // Cleanup - remove this specific form's data
+            return () => {
+                if (parserDataRef?.current && dataIndRef.current !== -1) {
+                    parserDataRef.current.splice(dataIndRef.current, 1);
+                    console.log('Parser data after removal:', parserDataRef.current);
+                }
+            };
+        }
+    }, []);
+    
+    // Update the ref whenever the selected values change
+    useEffect(() => {
+        if (parserDataRef?.current && dataIndRef.current !== -1) {
+            parserDataRef.current[dataIndRef.current] = {
+                brandId: selectedBrandId,
+                modelId: selectedModelId,
+                startPage: startPage,
+                endPage: endPage
+            };
+            console.log('Updated parser data:', parserDataRef.current);
+        }
+    }, [selectedBrandId, selectedModelId, startPage, endPage]);
     
     const handleSelectBrand = (event: SelectChangeEvent) => {
         setSelectedBrandId(Number(event.target.value));
-        parserData[dataInd].brandId = selectedBrandId;
+        // Reset model when brand changes
+        setSelectedModelId(0);
     }
 
     const handleSelectModel = (event: SelectChangeEvent) => {
         setSelectedModelId(Number(event.target.value));
-        parserData[dataInd].modelId = selectedModelId;
     }
 
     const handleSetStartPage = (value: number | null) => {
-        if (value && value <= endPage) {
+        if (!!value && value <= endPage) {
             setStartPage(value);
         }
     }
 
     const handleSetEndPage = (value: number | null) => {
-        if (value && value >= startPage) {
+        if (!!value && value >= startPage) {
             setEndPage(value);
         }
     }
-
-    useEffect(() => {
-        dataInd = parserData.push({brandId: 0, modelId: 0}) - 1;
-        console.log('Parser data:', parserData);
-        return () => {
-            parserData.pop();
-            console.log('Parser data:', parserData);
-        }
-    }, [])
 
     return (
         <>
@@ -58,7 +88,7 @@ export default function ParserForm() {
                         value={selectedBrandId.toString()}
                         onChange={handleSelectBrand}
                 >
-                    <MenuItem value={""} selected>Всі бренди</MenuItem>
+                    <MenuItem value={0}>Всі бренди</MenuItem>
                     {carsModels.map(brand => (
                         <MenuItem value={brand.value} key={brand.value}>{brand.name}</MenuItem>
                     ))}
@@ -71,7 +101,9 @@ export default function ParserForm() {
                         id={'car-model-select'}
                         value={selectedModelId.toString()}
                         onChange={handleSelectModel}
+                        disabled={!selectedBrandId}
                 >
+                    <MenuItem value={0}>Всі моделі</MenuItem>
                     {modelsByBrand && modelsByBrand.map(model => (
                         <MenuItem value={model.value} key={model.value}>{model.name}</MenuItem>
                     ))}
@@ -86,5 +118,5 @@ export default function ParserForm() {
                 />
             </FormRow>
         </>
-    )
+    );
 }

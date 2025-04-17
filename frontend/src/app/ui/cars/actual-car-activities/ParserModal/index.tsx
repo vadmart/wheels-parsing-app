@@ -8,13 +8,14 @@ import {
 } from "@mui/material";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import {Brand} from "@/types/api";
-import {fetchCarsModels} from "@/helpers/api";
+import {fetchCarsModels, startParser} from "@/helpers/api";
 import styles from './style.module.css';
 import Incrementor from "./Incrementor";
 import CarsModelsContext from "@/contexts/CarsModelsContext";
 import ParserForm from "./ParserForm";
 import { FormGrid, FormRow, FormColumn } from "./Form";
 import ParserDataProvider, { ParserDataContext } from "@/contexts/ParserDataContext";
+import { ParserData } from "@/types/parser";
 
 
 export default function ParserModal() {
@@ -23,6 +24,7 @@ export default function ParserModal() {
     const [carsModels, setCarsModels] = useState<Brand[]>([]);
     const [componentsAmount, setComponentsAmount] = useState(1);
     const [info, setInfo] = useState('');
+    const [error, setError] = useState('');
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
 
@@ -35,9 +37,20 @@ export default function ParserModal() {
     }
 
     const handleParserStart = async () => {
-        // const data = await startParser(parsersData);
-        // setInfo(data.detail);
-        console.log('Handle parser start :>> ', parsersData);
+        console.log('Handle parser start :>> ', JSON.stringify(parsersData?.current));
+        try {
+            const data = await startParser(parsersData?.current!);
+            setInfo(data);    
+            setTimeout(() => {
+                setInfo('');
+            }, 5000)
+        } catch (e) {
+            setError(e as string);
+            setTimeout(() => {
+                setError('');
+            }, 5000)
+        }
+        
     }
 
     useEffect(() => {
@@ -66,7 +79,6 @@ export default function ParserModal() {
                         <FormGrid>
                             <FormRow>
                                 {Array.from({length: componentsAmount}).map((_, index) => {
-                                    
                                     return (
                                         <FormColumn key={index}>
                                             <ParserForm />

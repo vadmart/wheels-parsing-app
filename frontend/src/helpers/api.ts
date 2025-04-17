@@ -13,24 +13,19 @@ export async function fetchCarsModels() {
     return await response.json()
 }
 
-// export async function startParser(parserData: ParserData[]) {
-//     let address = process.env.NEXT_PUBLIC_API_ORIGIN + '/start-parsing?start=${startPage}&end=${endPage}';
-//     for (let carData of parserData) {
-//         const {brandId, modelId, startPage, endPage} = carData;
-//         if (!!carBrand) {
-//             address += `&brand=${carBrand}`;
-//         }
-//         if (!!carModel) {
-//             address += `&model=${carModel}`;
-//         }
-//         if (!!startPage) {
-//             address += `&start=${startPage}`;
-//         }
-//         if (!!endPage) {
-//             address += `&end=${endPage}`;
-//         }
-//         const response = await fetch(address);
-//         return await response.json()
-//     }
-    
-// }
+export async function startParser(parserData: ParserData[]): Promise<string> {
+    const url = process.env.NEXT_PUBLIC_API_ORIGIN + '/start-parsing';
+    const response = await fetch(url, {
+        method: 'post',
+        body: JSON.stringify(parserData),
+        headers: {
+            'content-type': 'application/json;charset=UTF-8'
+        }
+    });
+    const {data, details} = await response.json();
+    if (response.ok) {
+        return data
+    } else {
+        return Promise.reject(details);
+    }
+}

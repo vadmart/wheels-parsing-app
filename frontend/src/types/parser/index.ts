@@ -1,6 +1,6 @@
 export type ParserData = {
-    brandId: number,
-    modelId: number,
-    startPage?: number,
-    endPage?: number
+    brand_id: number,
+    model_id: number,
+    start_page?: number,
+    end_page?: number
 }

@@ -15,7 +15,8 @@ from backend.src.db.models import Car, ActualCarActivity, CarsModels
 from typing import Annotated
 from backend.src.helpers.utils import serialize_car, serialize_actual_car_activity
 from backend.src.auto_ria.services.remaining_requests_counter import \
-    RemainingRequestsCounterSingleton as CounterSingleton
+    RemainingRequestsCounterSingleton as CounterSingleton, logger
+from backend.src.type.parser_data import ParserData
 
 app = FastAPI()
 
@@ -52,20 +53,18 @@ async def get_actual_car_activity(session: SessionDep):
     return activities_list
 
 
-@app.get("/start-parsing")
-async def start_parsing(session: SessionDep,
-                        background_tasks: BackgroundTasks,
-                        brand: int = None,
-                        model: int = None,
-                        start: int = 1,
-                        end: int = 1):
-    background_tasks.add_task(parser.start_parser,
-                              ses=session,
-                              car_brand_id=brand,
-                              car_model_id=model,
-                              start_page=start,
-                              end_page=end)
-    return JSONResponse(content={"detail": "The parsing was started!"}, background=background_tasks)
+
+@app.post("/start-parsing")
+async def start_parsing(parser_data: list[ParserData],
+                        background_tasks: BackgroundTasks):
+    logger.info(f"Parser data :>> {parser_data}")
+    # background_tasks.add_task(parser.start_parser,
+    #                           ses=session,
+    #                           car_brand_id=brand,
+    #                           car_model_id=model,
+    #                           start_page=start,
+    #                           end_page=end)
+    return JSONResponse(content={"data": "The parsing was started!"}, background=background_tasks)
 
 
 async def remaining_requests_generator():

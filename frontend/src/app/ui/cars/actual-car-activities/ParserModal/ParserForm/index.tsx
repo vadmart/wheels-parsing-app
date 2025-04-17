@@ -25,10 +25,10 @@ export default function ParserForm() {
         if (parserDataRef?.current) {
             // Add a new entry and store its index
             dataIndRef.current = parserDataRef.current.push({
-                brandId: selectedBrandId,
-                modelId: selectedModelId,
-                startPage: startPage,
-                endPage: endPage
+                brand_id: selectedBrandId,
+                model_id: selectedModelId,
+                start_page: startPage,
+                end_page: endPage
             }) - 1;
             
             console.log('Parser data:', parserDataRef.current);
@@ -47,10 +47,10 @@ export default function ParserForm() {
     useEffect(() => {
         if (parserDataRef?.current && dataIndRef.current !== -1) {
             parserDataRef.current[dataIndRef.current] = {
-                brandId: selectedBrandId,
-                modelId: selectedModelId,
-                startPage: startPage,
-                endPage: endPage
+                brand_id: selectedBrandId,
+                model_id: selectedModelId,
+                start_page: startPage,
+                end_page: endPage
             };
             console.log('Updated parser data:', parserDataRef.current);
         }

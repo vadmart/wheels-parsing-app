@@ -1,5 +1,7 @@
 import asyncio
 import json
+from logging import INFO
+
 from backend.app import config as c
 from fastapi.responses import JSONResponse, StreamingResponse
 import backend.src.helpers.redis.api as redis_api
@@ -10,6 +12,8 @@ from fastapi import FastAPI, Depends, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
+from backend.src.db import engine
 from backend.src.db.session import get_session
 from backend.src.db.models import Car, ActualCarActivity, CarsModels
 from typing import Annotated
@@ -57,13 +61,16 @@ async def get_actual_car_activity(session: SessionDep):
 @app.post("/start-parsing")
 async def start_parsing(parser_data: list[ParserData],
                         background_tasks: BackgroundTasks):
-    logger.info(f"Parser data :>> {parser_data}")
-    # background_tasks.add_task(parser.start_parser,
-    #                           ses=session,
-    #                           car_brand_id=brand,
-    #                           car_model_id=model,
-    #                           start_page=start,
-    #                           end_page=end)
+    # logger.info(f"Parser data :>> {parser_data}")
+    for i, parser_data_piece in enumerate(parser_data):
+        with Session(engine) as session:
+            print(f"Created session: %s", session)
+            # background_tasks.add_task(parser.start_parser,
+            #                           ses=session,
+            #                           car_brand_id=parser_data_piece.brand_id,
+            #                           car_model_id=parser_data_piece.model_id,
+            #                           start_page=parser_data_piece.start_page,
+            #                           end_page=parser_data_piece.end_page)
     return JSONResponse(content={"data": "The parsing was started!"}, background=background_tasks)
 
 
@@ -89,4 +96,4 @@ async def cars_brands_and_models(session: SessionDep):
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0")
+    uvicorn.run(app, host="0.0.0.0", log_config=c.LOGGING_CONFIG)

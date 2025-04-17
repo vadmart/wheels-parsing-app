@@ -41,14 +41,10 @@ export default function ParserModal() {
         try {
             const data = await startParser(parsersData?.current!);
             setInfo(data);    
-            setTimeout(() => {
-                setInfo('');
-            }, 5000)
+            setTimeout(setInfo, 5000, '');
         } catch (e) {
-            setError(e as string);
-            setTimeout(() => {
-                setError('');
-            }, 5000)
+           setError(e as string);
+           setTimeout(setError, 5000, '');
         }
         
     }

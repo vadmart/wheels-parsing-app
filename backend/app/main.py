@@ -6,17 +6,14 @@ from backend.app import config as c
 from fastapi.responses import JSONResponse, StreamingResponse
 import backend.src.helpers.redis.api as redis_api
 
-import backend.app.parser as parser
 import uvicorn
-from fastapi import FastAPI, Depends, BackgroundTasks
+from fastapi import FastAPI, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.src.db import engine
-from backend.src.db.session import get_session
+from backend.src.db.database import engine, SessionFactory, SessionDep
 from backend.src.db.models import Car, ActualCarActivity, CarsModels
-from typing import Annotated
 from backend.src.helpers.utils import serialize_car, serialize_actual_car_activity
 from backend.src.auto_ria.services.remaining_requests_counter import \
     RemainingRequestsCounterSingleton as CounterSingleton, logger
@@ -33,8 +30,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
-
-SessionDep = Annotated[Session, Depends(get_session)]
 
 
 @app.get("/cars")
@@ -63,7 +58,7 @@ async def start_parsing(parser_data: list[ParserData],
                         background_tasks: BackgroundTasks):
     # logger.info(f"Parser data :>> {parser_data}")
     for i, parser_data_piece in enumerate(parser_data):
-        with Session(engine) as session:
+        with SessionFactory(engine) as session:
             print(f"Created session: %s", session)
             # background_tasks.add_task(parser.start_parser,
             #                           ses=session,

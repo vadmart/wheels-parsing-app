@@ -2,7 +2,7 @@ from sqlalchemy import select
 
 import backend.app.config as c
 from backend.src.auto_ria.helpers.api import auto_ria_fetch_json_response_data
-from backend.src.db.session import get_session
+from backend.src.db.database import SessionFactory
 from backend.src.db.utils import create_auto_with_wheels
 from backend.src.helpers.api import fetch_auto_data
 from backend.src.helpers.redis.api import get_cars, set_cars
@@ -64,7 +64,7 @@ def parse_brands_and_models() -> None:
                 break
 
 def add_urls_to_cars_records():
-    ses = next(get_session())
+    ses = SessionFactory()
     cars = ses.scalars(select(Car)).all()
     for car in cars:
         car_info = auto_ria_fetch_json_response_data(
@@ -76,7 +76,7 @@ def add_urls_to_cars_records():
 
 
 def main(**kwargs):
-    session = next(get_session())
+    session = SessionFactory()
     start_parser(session, start_page=1, end_page=3)
 
 

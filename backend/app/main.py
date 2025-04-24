@@ -2,7 +2,7 @@ import asyncio
 import json
 from logging import INFO
 
-from backend.app import config as c
+from backend.app import config as c, parser
 from fastapi.responses import JSONResponse, StreamingResponse
 import backend.src.helpers.redis.api as redis_api
 
@@ -56,16 +56,15 @@ async def get_actual_car_activity(session: SessionDep):
 @app.post("/start-parsing")
 async def start_parsing(parser_data: list[ParserData],
                         background_tasks: BackgroundTasks):
-    # logger.info(f"Parser data :>> {parser_data}")
+    logger.info(f"Start parsing with data : {parser_data}")
     for i, parser_data_piece in enumerate(parser_data):
-        with SessionFactory(engine) as session:
-            print(f"Created session: %s", session)
-            # background_tasks.add_task(parser.start_parser,
-            #                           ses=session,
-            #                           car_brand_id=parser_data_piece.brand_id,
-            #                           car_model_id=parser_data_piece.model_id,
-            #                           start_page=parser_data_piece.start_page,
-            #                           end_page=parser_data_piece.end_page)
+        with Session(engine) as session:
+            background_tasks.add_task(parser.start_parser,
+                                      ses=session,
+                                      car_brand_id=parser_data_piece.brand_id,
+                                      car_model_id=parser_data_piece.model_id,
+                                      start_page=parser_data_piece.start_page,
+                                      end_page=parser_data_piece.end_page)
     return JSONResponse(content={"data": "The parsing was started!"}, background=background_tasks)
 
 

@@ -51,8 +51,8 @@ def fetch_auto_disks(auto_id: int, make: str, model: str, year: int) -> WheelsDa
         slug = modifications[0]["slug"]
         search_by_model_response = fetch_json_response_data(
             f"{c.WHEEL_SIZE_BASE_API_URL}/search/by_model/?make={make}&model={model}&year={year}&modification={slug}&user_key={c.WHEEL_SIZE_USER_KEY}")
-        search_by_model = search_by_model_response["data"]
-        if len(search_by_model) > 0:
+        search_by_model = search_by_model_response.get("data")
+        if search_by_model and len(search_by_model) > 0:
             auto_wheels_data = search_by_model[0]
             wheel_pcd = auto_wheels_data["technical"]["bolt_pattern"]
             wheels = auto_wheels_data["wheels"]

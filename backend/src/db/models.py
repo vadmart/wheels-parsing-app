@@ -28,19 +28,6 @@ class Base(DeclarativeBase):
             session.refresh(instance)
             return instance
 
-    @classmethod
-    def get_or_create_with_merge(cls, session: Session, **kwargs):
-        select_stmt = select(cls).filter_by(**kwargs)
-        selected_obj = session.scalar(select_stmt)
-        if selected_obj:
-            return selected_obj
-        else:
-            instance = cls(**kwargs)
-            session.merge(instance)
-            session.commit()
-            session.refresh(instance)
-            return instance
-
 
 class WheelRadiusesRange(Base):
     __tablename__ = "wheel_radiuses_range"
@@ -94,6 +81,19 @@ class Car(Base):
     announcement_created_at: Mapped[datetime]
     car_page_url: Mapped[str] = mapped_column(String(100))
     actual_car_activities: Mapped[List["ActualCarActivity"]] = relationship(back_populates="car")
+
+    @classmethod
+    def get_or_create(cls, session: Session, **kwargs):
+        select_stmt = select(cls).filter_by(car_id=kwargs["car_id"])
+        selected_obj = session.scalar(select_stmt)
+        if selected_obj:
+            return selected_obj
+        else:
+            instance = cls(**kwargs)
+            session.add(instance)
+            session.commit()
+            session.refresh(instance)
+            return instance
 
 
 class CarPublic(Car):

@@ -12,7 +12,7 @@ import ParserModal from "@/app/ui/cars/actual-car-activities/ParserModal";
 import RemainingRequestsCounter from "@/app/ui/cars/actual-car-activities/RemainingRequestsCounter";
 import {fetchActualCarActivities} from "@/helpers/api";
 import {useContext} from "react";
-import ACADispatchContext from "@/contexts/ACADispatchContext";
+import {ACADispatchContext} from "@/contexts/ACADispatchContext";
 import ParserDataProvider from '@/contexts/ParserDataContext';
 
 export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_ActualCarActivity>}) {

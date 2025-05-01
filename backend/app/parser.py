@@ -11,8 +11,9 @@ from backend.src.helpers.api import fetch_car_activity
 from sqlalchemy.orm import Session
 
 from backend.src.db.models import ActualCarActivity, Car
+from backend.app import celery_app
 
-
+# @celery_app.app.task
 def start_parser(ses: Session,
                  start_page: int = 1,
                  end_page: int = 1,

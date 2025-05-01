@@ -4,3 +4,10 @@ export type ParserData = {
     start_page?: number,
     end_page?: number
 }
+
+export type ParserTask = {
+    car_brand: string,
+    car_model: string,
+    start_page?: number
+    end_page?: number
+}

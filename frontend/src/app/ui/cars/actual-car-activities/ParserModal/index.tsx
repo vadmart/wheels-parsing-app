@@ -1,11 +1,16 @@
 'use client'
-import React, {useEffect, useState, useContext} from "react";
+import React, {useEffect, useState, useContext, useMemo} from "react";
 import {
     Modal,
     Button,
     Box,
     Typography
 } from "@mui/material";
+import {
+    MaterialReactTable,
+    useMaterialReactTable,
+    type MRT_ColumnDef, MRT_ToggleDensePaddingButton, MRT_ToggleFullScreenButton,
+} from 'material-react-table'
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import {Brand} from "@/types/api";
 import {fetchCarsModels, startParser} from "@/helpers/api";
@@ -15,7 +20,10 @@ import CarsModelsContext from "@/contexts/CarsModelsContext";
 import ParserForm from "./ParserForm";
 import { FormGrid, FormRow, FormColumn } from "./Form";
 import ParserDataProvider, { ParserDataContext } from "@/contexts/ParserDataContext";
-import { ParserData } from "@/types/parser";
+import { ParserData, ParserTask } from "@/types/parser";
+
+const testData = [{car_brand: 'Toyota', car_model: 'Ch-r', start_page: 1, end_page: 20},
+    {car_brand: 'Chevrolet', car_model: 'Aveo'}];
 
 
 export default function ParserModal() {
@@ -45,9 +53,45 @@ export default function ParserModal() {
         } catch (e) {
            setError(e as string);
            setTimeout(setError, 5000, '');
-        }
-        
+        }   
     }
+
+    const columns = useMemo<MRT_ColumnDef<ParserTask>[]>(() => [
+        {
+            header: 'Бренд',
+            accessorKey: 'car_brand'
+        },
+        {
+            header: 'Модель',
+            accessorKey: 'car_model'
+        },
+        {
+            header: 'Початкова сторінка',
+            accessorKey: 'start_page'
+        },
+        {
+            header: 'Кінцева сторінка',
+            accessorKey: 'end_page'
+        },
+        {
+            header: ' ',
+            Cell: () => (
+                <button style={{backgroundColor: 'transparent', border: 'none', color: 'red'}}>Видалити задачу</button>
+            )
+        }
+    ], [])
+
+    const parserTable = useMaterialReactTable({
+        columns,
+        data: testData,
+        enableTopToolbar: false,
+        enableBottomToolbar: false,
+        enableColumnActions: false,
+        enableSorting: false,
+        muiTableHeadCellProps: {
+
+        }
+    })
 
     useEffect(() => {
         fetchCarsModels().then((data) => {
@@ -91,6 +135,9 @@ export default function ParserModal() {
                             <FormRow sx={{justifyContent: 'center'}}>
                                 <Button onClick={handleParserStart}>Запустити парсер</Button>
                                 <Typography>{info}</Typography>
+                            </FormRow>
+                            <FormRow>
+                                <MaterialReactTable table={parserTable} />
                             </FormRow>
                         </FormGrid>
                     </Box>

@@ -1,23 +1,21 @@
 import asyncio
 import json
-from logging import INFO
 
 from backend.app import config as c, parser
 from fastapi.responses import JSONResponse, StreamingResponse
-import backend.src.helpers.redis.api as redis_api
 
 import uvicorn
 from fastapi import FastAPI, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 
-from backend.src.db.database import engine, SessionFactory, SessionDep
+from backend.src.db.database import SessionDep
 from backend.src.db.models import Car, ActualCarActivity, CarsModels
 from backend.src.helpers.utils import serialize_car, serialize_actual_car_activity
 from backend.src.auto_ria.services.remaining_requests_counter import \
     RemainingRequestsCounterSingleton as CounterSingleton, logger
 from backend.src.type.parser_data import ParserData
+from backend.src.helpers.redis import api as redis_helper_api
 
 app = FastAPI()
 

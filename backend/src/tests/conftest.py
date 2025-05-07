@@ -5,12 +5,7 @@ from sqlalchemy.orm import Session
 import psycopg
 from backend.src.db.database import engine
 from backend.app import config as c
-from backend.src.db.models import WheelRadiusesRange, WheelWidthRange, WheelETRange
-from backend.src.tests.db import settings
-
-settings.init()
-POSTGRES_DB = f"{c.POSTGRES_DB}_test"
-settings.db_url = f"postgresql+psycopg://{c.POSTGRES_USER}:{c.POSTGRES_PASSWORD}@{c.POSTGRES_HOST}:{c.POSTGRES_PORT}/{POSTGRES_DB}"
+from backend.src.tests.db.settings import POSTGRES_DB, test_engine
 
 
 # SessionLocal = sessionmaker(bind=)
@@ -42,7 +37,6 @@ def db_prep():
 def fake_db():
     db_prep()
     print("Init new db with objects...")
-    test_engine = create_engine(settings.db_url)
     from backend.src.db import models
     from backend.src.tests.db.database import SessionLocal
     models.Base.metadata.create_all(test_engine)

@@ -18,6 +18,7 @@ class Base(DeclarativeBase):
     @classmethod
     def get_or_create(cls, session: Session, **kwargs):
         select_stmt = select(cls).filter_by(**kwargs)
+        print("Select statement:", select_stmt)
         selected_obj = session.scalar(select_stmt)
         if selected_obj:
             return selected_obj

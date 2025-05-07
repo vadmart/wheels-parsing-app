@@ -57,15 +57,14 @@ async def get_actual_car_activity(session: SessionDep):
 async def start_parsing(parser_data: list[ParserData],
                         background_tasks: BackgroundTasks):
     logger.info(f"Start parsing with data : {parser_data}")
+    tasks = []
     for i, parser_data_piece in enumerate(parser_data):
-        with Session(engine) as session:
-            background_tasks.add_task(parser.start_parser,
-                                      ses=session,
-                                      car_brand_id=parser_data_piece.brand_id,
-                                      car_model_id=parser_data_piece.model_id,
-                                      start_page=parser_data_piece.start_page,
-                                      end_page=parser_data_piece.end_page)
-    return JSONResponse(content={"data": "The parsing was started!"}, background=background_tasks)
+        task = parser.start_parser.apply_async(kwargs=dict(car_brand_id=parser_data_piece.brand_id,
+                                  car_model_id=parser_data_piece.model_id,
+                                  start_page=parser_data_piece.start_page,
+                                  end_page=parser_data_piece.end_page))
+        tasks.append({"task_id": task.id, **dict(parser_data_piece)})
+    return JSONResponse(content=tasks, background=background_tasks)
 
 
 async def remaining_requests_generator():

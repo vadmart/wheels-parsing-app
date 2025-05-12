@@ -62,7 +62,7 @@ async def start_parsing(parser_data: list[ParserData],
                                   start_page=parser_data_piece.start_page,
                                   end_page=parser_data_piece.end_page))
         tasks.append({"task_id": task.id, **dict(parser_data_piece)})
-    return JSONResponse(content=tasks, background=background_tasks)
+    return JSONResponse(content={"data": tasks}, background=background_tasks)
 
 
 async def remaining_requests_generator():

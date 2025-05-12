@@ -21,18 +21,17 @@ export default function ParserForm() {
     
     // Initialize the form's data in the ref array
     useEffect(() => {
-        if (parsersData?.current && !!selectedBrand && !!selectedModel) {
+        if (parsersData?.current) {
             // Add a new entry and store its index
             dataIndRef.current = parsersData.current.push({
-                brand_id: selectedBrand.value,
-                brand_name: selectedBrand.name,
-                model_id: selectedModel.value,
-                model_name: selectedModel.name,
+                brand_id: 0,
+                brand_name: '',
+                model_id: 0,
+                model_name: '',
                 start_page: startPage,
                 end_page: endPage
             }) - 1;
             
-            console.log('Parser data:', parsersData.current);
             
             // Cleanup - remove this specific form's data
             return () => {
@@ -48,17 +47,17 @@ export default function ParserForm() {
     useEffect(() => {
         if (parsersData?.current 
             && dataIndRef.current !== -1
-            && !!selectedBrand
-            && !!selectedModel
         ) {
+            const currParsersData = parsersData.current[dataIndRef.current];
             parsersData.current[dataIndRef.current] = {
-                brand_name: selectedBrand.name,
-                brand_id: selectedBrand.value,
-                model_name: selectedBrand.name,
-                model_id: selectedModel.value,
+                brand_name: selectedBrand?.name || currParsersData.brand_name,
+                brand_id: selectedBrand?.value || currParsersData.brand_id,
+                model_name: selectedModel?.name || currParsersData.model_name,
+                model_id: selectedModel?.value || currParsersData.model_id,
                 start_page: startPage,
                 end_page: endPage
             };
+
             console.log('Updated parser data:', parsersData.current);
         }
     }, [selectedBrand?.value, selectedModel?.value, startPage, endPage]);

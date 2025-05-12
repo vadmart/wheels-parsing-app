@@ -46,23 +46,23 @@ export default function ParserModal() {
 
     const handleParserStart = async () => {
         console.log('Handle parser start :>> ', JSON.stringify(parsersData?.current));
-        // try {
-        //     const data = await startParser(parsersData?.current!);
-        //     setRunningTasks(data);
-        // } catch (e) {
-        //    setError(e as string);
-        //    setTimeout(setError, 5000, '');
-        // }   
+        try {
+            const data = await startParser(parsersData?.current!);
+            setRunningTasks(data);
+        } catch (e) {
+           setError(e as string);
+           setTimeout(setError, 5000, '');
+        }   
     }
 
     const columns = useMemo<MRT_ColumnDef<ParserTask>[]>(() => [
         {
             header: 'Бренд',
-            accessorKey: 'car_brand'
+            accessorKey: 'brand_name'
         },
         {
             header: 'Модель',
-            accessorKey: 'car_model'
+            accessorKey: 'model_name'
         },
         {
             header: 'Початкова сторінка',
@@ -73,7 +73,7 @@ export default function ParserModal() {
             accessorKey: 'end_page'
         },
         {
-            header: ' ',
+            header: 'Дія',
             Cell: () => (
                 <button style={{backgroundColor: 'transparent', border: 'none', color: 'red'}}>Видалити задачу</button>
             )

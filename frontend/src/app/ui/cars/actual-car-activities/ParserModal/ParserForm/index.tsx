@@ -1,4 +1,4 @@
-import { Brand } from "@/types/api";
+import { Brand, Model } from "@/types/api";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
 import { useContext, useEffect, useState, useRef } from "react";
 import CarsModelsContext from "@/contexts/CarsModelsContext";
@@ -9,35 +9,36 @@ import { ParserDataContext } from "@/contexts/ParserDataContext";
 
 export default function ParserForm() {
     const carsModels = useContext(CarsModelsContext);
-    const parserDataRef = useContext(ParserDataContext);
+    const parsersData = useContext(ParserDataContext);
     // Keep track of this component's index in the array
     const dataIndRef = useRef<number>(-1);
-    
-    const [selectedBrandId, setSelectedBrandId] = useState<number>(0);
-    const [selectedModelId, setSelectedModelId] = useState<number>(0);
+    const [selectedBrand, setSelectedBrand] = useState<Omit<Brand, 'models'>>();
+    const [selectedModel, setSelectedModel] = useState<Model>();
     const [startPage, setStartPage] = useState<number>(1);
     const [endPage, setEndPage] = useState<number>(1);
     
-    const modelsByBrand = carsModels.find(brand => brand.value === selectedBrandId)?.models;
+    const modelsByBrand = carsModels.find(brand => brand.value === selectedBrand?.value)?.models;
     
     // Initialize the form's data in the ref array
     useEffect(() => {
-        if (parserDataRef?.current) {
+        if (parsersData?.current && !!selectedBrand && !!selectedModel) {
             // Add a new entry and store its index
-            dataIndRef.current = parserDataRef.current.push({
-                brand_id: selectedBrandId,
-                model_id: selectedModelId,
+            dataIndRef.current = parsersData.current.push({
+                brand_id: selectedBrand.value,
+                brand_name: selectedBrand.name,
+                model_id: selectedModel.value,
+                model_name: selectedModel.name,
                 start_page: startPage,
                 end_page: endPage
             }) - 1;
             
-            console.log('Parser data:', parserDataRef.current);
+            console.log('Parser data:', parsersData.current);
             
             // Cleanup - remove this specific form's data
             return () => {
-                if (parserDataRef?.current && dataIndRef.current !== -1) {
-                    parserDataRef.current.splice(dataIndRef.current, 1);
-                    console.log('Parser data after removal:', parserDataRef.current);
+                if (parsersData?.current && dataIndRef.current !== -1) {
+                    parsersData.current.splice(dataIndRef.current, 1);
+                    console.log('Parser data after removal:', parsersData.current);
                 }
             };
         }
@@ -45,25 +46,31 @@ export default function ParserForm() {
     
     // Update the ref whenever the selected values change
     useEffect(() => {
-        if (parserDataRef?.current && dataIndRef.current !== -1) {
-            parserDataRef.current[dataIndRef.current] = {
-                brand_id: selectedBrandId,
-                model_id: selectedModelId,
+        if (parsersData?.current 
+            && dataIndRef.current !== -1
+            && !!selectedBrand
+            && !!selectedModel
+        ) {
+            parsersData.current[dataIndRef.current] = {
+                brand_name: selectedBrand.name,
+                brand_id: selectedBrand.value,
+                model_name: selectedBrand.name,
+                model_id: selectedModel.value,
                 start_page: startPage,
                 end_page: endPage
             };
-            console.log('Updated parser data:', parserDataRef.current);
+            console.log('Updated parser data:', parsersData.current);
         }
-    }, [selectedBrandId, selectedModelId, startPage, endPage]);
+    }, [selectedBrand?.value, selectedModel?.value, startPage, endPage]);
     
     const handleSelectBrand = (event: SelectChangeEvent) => {
-        setSelectedBrandId(Number(event.target.value));
+        setSelectedBrand(JSON.parse(event.target.value));
         // Reset model when brand changes
-        setSelectedModelId(0);
+        setSelectedModel(undefined);
     }
 
     const handleSelectModel = (event: SelectChangeEvent) => {
-        setSelectedModelId(Number(event.target.value));
+        setSelectedModel(JSON.parse(event.target.value));
     }
 
     const handleSetStartPage = (value: number | null) => {
@@ -85,12 +92,12 @@ export default function ParserForm() {
                 <Select label={'Бренд'}
                         labelId={'car-brand-select-label'}
                         id={'car-brand-select'}
-                        value={selectedBrandId.toString()}
+                        value={(selectedBrand) ? JSON.stringify(selectedBrand) : ''}
                         onChange={handleSelectBrand}
                 >
-                    <MenuItem value={0}>Всі бренди</MenuItem>
+                    {/* <MenuItem value={0}>Всі бренди</MenuItem> */}
                     {carsModels.map(brand => (
-                        <MenuItem value={brand.value} key={brand.value}>{brand.name}</MenuItem>
+                        <MenuItem value={JSON.stringify({...brand, models: undefined})} key={brand.value}>{brand.name}</MenuItem>
                     ))}
                 </Select>
             </FormControl>
@@ -99,13 +106,13 @@ export default function ParserForm() {
                 <Select label={'Модель авто'}
                         labelId={'car-model-select-label'}
                         id={'car-model-select'}
-                        value={selectedModelId.toString()}
+                        value={(!!selectedModel) ? JSON.stringify(selectedModel) : ''}
                         onChange={handleSelectModel}
-                        disabled={!selectedBrandId}
+                        disabled={!selectedBrand}
                 >
-                    <MenuItem value={0}>Всі моделі</MenuItem>
+                    {/* <MenuItem value={0}>Всі моделі</MenuItem> */}
                     {modelsByBrand && modelsByBrand.map(model => (
-                        <MenuItem value={model.value} key={model.value}>{model.name}</MenuItem>
+                        <MenuItem value={JSON.stringify(model)} key={model.value}>{model.name}</MenuItem>
                     ))}
                 </Select>
             </FormControl>

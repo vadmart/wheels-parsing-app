@@ -1,6 +1,6 @@
 import {transformActivitiesToMRTRow} from "@/helpers/utils";
 import {ActualCarActivity} from "@/types";
-import { ParserData } from "@/types/parser";
+import { ParserData, ParserTask } from "@/types/parser";
 
 export async function fetchActualCarActivities() {
     const response = await fetch(process.env.NEXT_PUBLIC_API_ORIGIN + "/actual-car-activities");
@@ -13,7 +13,7 @@ export async function fetchCarsModels() {
     return await response.json()
 }
 
-export async function startParser(parserData: ParserData[]): Promise<string> {
+export async function startParser(parserData: ParserData[]): Promise<ParserTask[]> {
     const url = process.env.NEXT_PUBLIC_API_ORIGIN + '/start-parsing';
     const response = await fetch(url, {
         method: 'post',

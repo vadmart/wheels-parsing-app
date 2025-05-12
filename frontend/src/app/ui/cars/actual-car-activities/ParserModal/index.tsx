@@ -19,8 +19,8 @@ import Incrementor from "./Incrementor";
 import CarsModelsContext from "@/contexts/CarsModelsContext";
 import ParserForm from "./ParserForm";
 import { FormGrid, FormRow, FormColumn } from "./Form";
-import ParserDataProvider, { ParserDataContext } from "@/contexts/ParserDataContext";
-import { ParserData, ParserTask } from "@/types/parser";
+import { ParserDataContext } from "@/contexts/ParserDataContext";
+import { ParserTask } from "@/types/parser";
 
 const testData = [{car_brand: 'Toyota', car_model: 'Ch-r', start_page: 1, end_page: 20},
     {car_brand: 'Chevrolet', car_model: 'Aveo'}];
@@ -30,8 +30,8 @@ export default function ParserModal() {
     const parsersData = useContext(ParserDataContext);
     const [open, setOpen] = useState<boolean>(false);
     const [carsModels, setCarsModels] = useState<Brand[]>([]);
+    const [runningTasks, setRunningTasks] = useState<ParserTask[]>([]);
     const [componentsAmount, setComponentsAmount] = useState(1);
-    const [info, setInfo] = useState('');
     const [error, setError] = useState('');
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
@@ -46,14 +46,13 @@ export default function ParserModal() {
 
     const handleParserStart = async () => {
         console.log('Handle parser start :>> ', JSON.stringify(parsersData?.current));
-        try {
-            const data = await startParser(parsersData?.current!);
-            setInfo(data);    
-            setTimeout(setInfo, 5000, '');
-        } catch (e) {
-           setError(e as string);
-           setTimeout(setError, 5000, '');
-        }   
+        // try {
+        //     const data = await startParser(parsersData?.current!);
+        //     setRunningTasks(data);
+        // } catch (e) {
+        //    setError(e as string);
+        //    setTimeout(setError, 5000, '');
+        // }   
     }
 
     const columns = useMemo<MRT_ColumnDef<ParserTask>[]>(() => [
@@ -83,13 +82,12 @@ export default function ParserModal() {
 
     const parserTable = useMaterialReactTable({
         columns,
-        data: testData,
+        data: runningTasks,
         enableTopToolbar: false,
         enableBottomToolbar: false,
         enableColumnActions: false,
         enableSorting: false,
         muiTableHeadCellProps: {
-
         }
     })
 
@@ -134,7 +132,6 @@ export default function ParserModal() {
                             </FormRow>
                             <FormRow sx={{justifyContent: 'center'}}>
                                 <Button onClick={handleParserStart}>Запустити парсер</Button>
-                                <Typography>{info}</Typography>
                             </FormRow>
                             <FormRow>
                                 <MaterialReactTable table={parserTable} />

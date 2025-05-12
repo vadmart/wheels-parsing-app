@@ -22,10 +22,10 @@ export async function startParser(parserData: ParserData[]): Promise<ParserTask[
             'content-type': 'application/json;charset=UTF-8'
         }
     });
-    const {data, details} = await response.json();
+    const {data, detail} = await response.json();
     if (response.ok) {
         return data
     } else {
-        return Promise.reject(details);
+        return Promise.reject(detail);
     }
 }

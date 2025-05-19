@@ -14,8 +14,8 @@ from backend.src.db.models import ActualCarActivity, Car
 from backend.src.db.database import engine
 from backend.app import celery_app
 
-@celery_app.app.task
-def start_parser(start_page: int = 1,
+@celery_app.app.task(bind=True)
+def start_parser(self, start_page: int = 1,
                  end_page: int = 1,
                  count: int = 100,
                  car_brand_id: int = None,

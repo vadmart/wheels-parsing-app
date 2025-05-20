@@ -73,6 +73,10 @@ export default function ParserModal() {
             accessorKey: 'end_page'
         },
         {
+            header: 'Статус',
+            accessorKey: 'task_status'
+        },
+        {
             header: 'Дія',
             Cell: () => (
                 <button style={{backgroundColor: 'transparent', border: 'none', color: 'red'}}>Видалити задачу</button>
@@ -95,16 +99,23 @@ export default function ParserModal() {
         fetchCarsModels().then((data) => {
             setCarsModels(data);
         })
+    }, [])
+
+    useEffect(() => {
         const eventSource = new EventSource(process.env.NEXT_PUBLIC_API_ORIGIN + '/check-remaining-requests');
         eventSource.addEventListener('onChangeTaskState', event => {
-            const data = event.data;
-            console.log(`Event source data: ${data}`);
+            const data: ParserTask = JSON.parse(event.data);
+            const task = runningTasks.find(tsk => tsk.task_id);
+            if (task) {
+                task.task_status = data.task_status;
+                setRunningTasks(tasks => [task, ...tasks.filter(tsk => tsk.task_id !== task.task_id)]);
+            }
         })
 
         return () => {
             eventSource.close();
         }
-    }, [])
+    }, [runningTasks])
 
     return (
         <CarsModelsContext.Provider value={carsModels}>

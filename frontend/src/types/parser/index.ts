@@ -7,6 +7,7 @@ export type ParserData = {
     end_page?: number
 }
 
-export type ParserTask = ParserData | {
-    task_id: string
+export type ParserTask = ParserData & {
+    task_id: string,
+    task_status: string
 }

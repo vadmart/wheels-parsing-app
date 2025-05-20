@@ -2,6 +2,7 @@ import asyncio
 import json
 from threading import Lock
 
+from celery.result import AsyncResult
 from redis.asyncio import Redis
 from celery.signals import task_success
 from fastapi.params import Depends
@@ -70,7 +71,7 @@ async def start_parsing(parser_data: list[ParserData],
                                                            car_model_id=parser_data_piece.model_id,
                                                            start_page=parser_data_piece.start_page,
                                                            end_page=parser_data_piece.end_page))
-        tasks.append({"task_id": task.id, **dict(parser_data_piece)})
+        tasks.append({"task_id": task.id, "task_status": task.status, **dict(parser_data_piece)})
     return JSONResponse(content={"data": tasks}, background=background_tasks)
 
 
@@ -91,10 +92,11 @@ def task_sent_handler(sender=None, result=None, **kwargs):
     # using the task protocol version 2.
     if sender:  # Check that sender exists
         task_id = sender.request.id
+        task = AsyncResult(task_id)
         redis = redis_client()
         with redis.pubsub() as listener:
             listener.subscribe("sse:general")
-            message = {"task_id": task_id, "status": "success"}
+            message = {"task_id": task_id, "task_status": task.status}
             redis.publish("sse:general", json.dumps(message))
 
 

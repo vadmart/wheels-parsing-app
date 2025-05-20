@@ -95,6 +95,15 @@ export default function ParserModal() {
         fetchCarsModels().then((data) => {
             setCarsModels(data);
         })
+        const eventSource = new EventSource(process.env.NEXT_PUBLIC_API_ORIGIN + '/check-remaining-requests');
+        eventSource.addEventListener('onChangeTaskState', event => {
+            const data = event.data;
+            console.log(`Event source data: ${data}`);
+        })
+
+        return () => {
+            eventSource.close();
+        }
     }, [])
 
     return (

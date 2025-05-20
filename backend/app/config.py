@@ -1,6 +1,5 @@
 import logging
 import os
-from idlelib.iomenu import encoding
 
 import redis
 from redis import asyncio as aioredis
@@ -32,6 +31,14 @@ print("POSTGRES_PASSWORD:", POSTGRES_PASSWORD)
 REDIS_CLIENT = redis.from_url(REDIS_URL)
 
 def redis_client() -> redis.Redis:
+    try:
+        return redis.from_url(REDIS_URL, encoding="UTF-8", decode_responses=True)
+    except redis.exceptions.ConnectionError as e:
+        print("Connection error:", e)
+    except Exception as e:
+        print("An unexpected error occurred:", e)
+
+def async_redis_client() -> redis.asyncio.Redis:
     try:
         return aioredis.from_url(REDIS_URL, encoding="UTF-8", decode_responses=True)
     except redis.exceptions.ConnectionError as e:

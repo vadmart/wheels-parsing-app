@@ -3,7 +3,7 @@ from datetime import datetime
 from starlette.background import BackgroundTask
 
 from backend.app import tasks
-from backend.app.config import redis_client
+from backend.app.config import redis_client, async_redis_client
 from fastapi import BackgroundTasks
 import logging
 
@@ -28,7 +28,7 @@ class RemainingRequestsCounter:
         counter["is_queued_to_restore"] = True
         tasks.restore_counter.apply_async(countdown=3600)
         self.redis.json().set("auto_ria:counter", "$", counter)
-        self.redis.publish("sse:general", counter["remaining_requests_amount"])
+        # await self.redis.publish("sse:general", counter["remaining_requests_amount"])
 
     def decrease(self):
         counter = self.redis.json().get(self.REDIS_COUNTER_PATH)
@@ -38,7 +38,7 @@ class RemainingRequestsCounter:
                 counter["is_queued_to_restore"] = True
                 tasks.restore_counter.apply_async(countdown=3600)
             self.redis.json().set("auto_ria:counter", "$", counter)
-            self.redis.publish("sse:general", counter["remaining_requests_amount"])
+            # await self.redis.publish("sse:general", counter["remaining_requests_amount"])
 
     def set_initial_value(self):
         if not self.redis.json().get(self.REDIS_COUNTER_PATH):

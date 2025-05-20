@@ -1,3 +1,5 @@
+from celery import Task
+from requests.compat import basestring
 from sqlalchemy import select
 
 import backend.app.config as c
@@ -14,8 +16,9 @@ from backend.src.db.models import ActualCarActivity, Car
 from backend.src.db.database import engine
 from backend.app import celery_app
 
-@celery_app.app.task(bind=True)
-def start_parser(self, start_page: int = 1,
+
+@celery_app.app.task
+def start_parser(start_page: int = 1,
                  end_page: int = 1,
                  count: int = 100,
                  car_brand_id: int = None,

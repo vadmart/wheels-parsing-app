@@ -1,10 +1,11 @@
 import asyncio
 import json
-from typing import Callable
+from threading import Lock
 
+from redis.asyncio import Redis
+from celery.signals import task_success
 from fastapi.params import Depends
-from redis import Redis
-from requests.exceptions import RequestsWarning
+from queue import Queue
 from starlette.requests import Request
 
 from backend.app import config as c, parser
@@ -15,7 +16,7 @@ from fastapi import FastAPI, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 
-from backend.app.config import redis_client
+from backend.app.config import async_redis_client, redis_client
 from backend.src.db.database import SessionDep
 from backend.src.db.models import Car, ActualCarActivity, CarsModels
 from backend.src.helpers.utils import serialize_car, serialize_actual_car_activity
@@ -24,6 +25,9 @@ from backend.src.auto_ria.services.remaining_requests_counter import \
 from backend.src.type.parser_data import ParserData
 
 app = FastAPI()
+# Thread-safe queue for SSE data
+sse_queue = Queue()
+sse_lock = Lock()
 
 origins = [c.ORIGIN]
 
@@ -79,10 +83,23 @@ async def listen_to_channel(redis: Redis):
                 continue
             if message.get("type") == "message":
                 message = json.loads(message["data"])
-                yield f"data: {json.dumps(message)}\n\n"
+                yield f"event: onChangeTaskState\ndata: {json.dumps(message)}\n\n"
+
+@task_success.connect
+def task_sent_handler(sender=None, result=None, **kwargs):
+    # information about task are located in headers for task messages
+    # using the task protocol version 2.
+    if sender:  # Check that sender exists
+        task_id = sender.request.id
+        redis = redis_client()
+        with redis.pubsub() as listener:
+            listener.subscribe("sse:general")
+            message = {"task_id": task_id, "status": "success"}
+            redis.publish("sse:general", json.dumps(message))
+
 
 @app.get("/check-remaining-requests")
-async def check_remaining_requests(request: Request, redis: Redis = Depends(redis_client)):
+async def check_remaining_requests(request: Request, redis: Redis = Depends(async_redis_client)):
     # def get_message():
     #     counter = CounterSingleton.get_instance()
     #     buf_data = {"remaining_reqs_amount": counter.remaining_reqs_amount}

@@ -1,6 +1,4 @@
-from celery import shared_task
-from backend.app import celery_app
-from backend.app import config as c
+from backend.src import config as c, celery_app
 
 
 @celery_app.app.task

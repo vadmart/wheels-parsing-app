@@ -1,8 +1,6 @@
-from celery import Task
-from requests.compat import basestring
 from sqlalchemy import select
 
-import backend.app.config as c
+import backend.src.config as c
 from backend.src.auto_ria.helpers.api import auto_ria_fetch_json_response_data
 from backend.src.db.database import SessionFactory
 from backend.src.db.utils import create_auto_with_wheels
@@ -14,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from backend.src.db.models import ActualCarActivity, Car
 from backend.src.db.database import engine
-from backend.app import celery_app
+from backend.src import celery_app
 
 
 @celery_app.app.task

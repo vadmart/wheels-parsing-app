@@ -1,4 +1,3 @@
-import asyncio
 import json
 from threading import Lock
 
@@ -9,7 +8,7 @@ from fastapi.params import Depends
 from queue import Queue
 from starlette.requests import Request
 
-from backend.app import config as c, parser
+from backend.src import config as c, parser
 from fastapi.responses import JSONResponse, StreamingResponse
 
 import uvicorn
@@ -17,12 +16,12 @@ from fastapi import FastAPI, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 
-from backend.app.config import async_redis_client, redis_client
+from backend.src.config import async_redis_client, redis_client
 from backend.src.db.database import SessionDep
 from backend.src.db.models import Car, ActualCarActivity, CarsModels
 from backend.src.helpers.utils import serialize_car, serialize_actual_car_activity
 from backend.src.auto_ria.services.remaining_requests_counter import \
-    RemainingRequestsCounterSingleton as CounterSingleton, logger
+    logger
 from backend.src.type.parser_data import ParserData
 
 app = FastAPI()

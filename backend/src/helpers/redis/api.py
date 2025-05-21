@@ -1,4 +1,4 @@
-from backend.app.config import red
+from backend.src.config import red
 from backend.src.type.redis_data import CarBrandRedis
 
 CARS_MODELS_PATH = "cars:models"

@@ -1,10 +1,5 @@
-from datetime import datetime
-
-from starlette.background import BackgroundTask
-
-from backend.app import tasks
-from backend.app.config import redis_client, async_redis_client
-from fastapi import BackgroundTasks
+from backend.src import tasks
+from backend.src.config import redis_client
 import logging
 
 logger = logging.getLogger(__name__)

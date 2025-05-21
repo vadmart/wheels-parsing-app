@@ -1,10 +1,10 @@
 import pytest
-from sqlalchemy import text, create_engine
+from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError, OperationalError
 from sqlalchemy.orm import Session
 import psycopg
 from backend.src.db.database import engine
-from backend.app import config as c
+from backend.src import config as c
 from backend.src.tests.db.settings import POSTGRES_DB, test_engine
 
 

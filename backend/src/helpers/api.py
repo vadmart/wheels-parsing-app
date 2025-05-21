@@ -1,4 +1,4 @@
-import backend.app.config as c
+import backend.src.config as c
 import logging
 from datetime import datetime
 

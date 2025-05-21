@@ -1,10 +1,9 @@
 import logging
 import time
 
-from celery.bin.celery import celery
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from backend.app import parser, main, celery_app
+from backend.src import main, parser, celery_app
 from fastapi.testclient import TestClient
 from backend.src.db.models import WheelRadiusesRange, WheelWidthRange, WheelETRange
 from backend.src.tests.db.settings import test_engine

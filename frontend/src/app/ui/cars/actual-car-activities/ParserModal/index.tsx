@@ -9,7 +9,7 @@ import {
 import {
     MaterialReactTable,
     useMaterialReactTable,
-    type MRT_ColumnDef, MRT_ToggleDensePaddingButton, MRT_ToggleFullScreenButton,
+    type MRT_ColumnDef
 } from 'material-react-table'
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import {Brand} from "@/types/api";
@@ -20,7 +20,7 @@ import CarsModelsContext from "@/contexts/CarsModelsContext";
 import ParserForm from "./ParserForm";
 import { FormGrid, FormRow, FormColumn } from "./Form";
 import { ParserDataContext } from "@/contexts/ParserDataContext";
-import { ParserTask } from "@/types/parser";
+import { ParserTask, ParserTaskInfo } from "@/types/parser";
 
 const testData = [{car_brand: 'Toyota', car_model: 'Ch-r', start_page: 1, end_page: 20},
     {car_brand: 'Chevrolet', car_model: 'Aveo'}];
@@ -104,18 +104,26 @@ export default function ParserModal() {
     useEffect(() => {
         const eventSource = new EventSource(process.env.NEXT_PUBLIC_API_ORIGIN + '/check-remaining-requests');
         eventSource.addEventListener('onChangeTaskState', event => {
-            const data: ParserTask = JSON.parse(event.data);
-            const task = runningTasks.find(tsk => tsk.task_id);
-            if (task) {
-                task.task_status = data.task_status;
-                setRunningTasks(tasks => [task, ...tasks.filter(tsk => tsk.task_id !== task.task_id)]);
-            }
+            const data: ParserTaskInfo = JSON.parse(event.data);
+            setRunningTasks(tasks => {
+                tasks.map((val) => {
+                    if (val.task_id === data.task_id)
+                        val.task_status = data.task_status;
+                        return   
+                    })
+                return Array.from(tasks);
+            })
+            // const task = runningTasks.find(tsk => tsk.task_id);
+            // if (task) {
+            //     task.task_status = data.task_status;
+            //     setRunningTasks(tasks => [task, ...tasks.filter(tsk => tsk.task_id !== task.task_id)]);
+            // }
         })
 
         return () => {
             eventSource.close();
         }
-    }, [runningTasks])
+    }, [])
 
     return (
         <CarsModelsContext.Provider value={carsModels}>

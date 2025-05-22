@@ -22,9 +22,6 @@ import { FormGrid, FormRow, FormColumn } from "./Form";
 import { ParserDataContext } from "@/contexts/ParserDataContext";
 import { ParserTask, ParserTaskInfo } from "@/types/parser";
 
-const testData = [{car_brand: 'Toyota', car_model: 'Ch-r', start_page: 1, end_page: 20},
-    {car_brand: 'Chevrolet', car_model: 'Aveo'}];
-
 
 export default function ParserModal() {
     const parsersData = useContext(ParserDataContext);
@@ -42,6 +39,12 @@ export default function ParserModal() {
 
     const handleRemoveComponent = (event: React.MouseEvent<HTMLButtonElement>) => {
         setComponentsAmount(componentsAmount - 1);
+    }
+
+    const handleRemoveTask = (taskId: string) => {
+        setRunningTasks((tasks) => {
+            return tasks.filter(tsk => tsk.task_id !== taskId);
+        })
     }
 
     const handleParserStart = async () => {
@@ -77,10 +80,14 @@ export default function ParserModal() {
             accessorKey: 'task_status'
         },
         {
-            header: 'Дія',
-            Cell: () => (
-                <button style={{backgroundColor: 'transparent', border: 'none', color: 'red'}}>Видалити задачу</button>
-            )
+            header: ' ',
+            accessorKey: 'task_id',
+            Cell: ({cell}) => {
+                const taskId = cell.getValue<string>()
+                return <button style={{backgroundColor: 'transparent', border: 'none', color: 'red'}} onClick={() => {
+                    handleRemoveTask(taskId);
+                }}>Видалити задачу</button>
+            }
         }
     ], [])
 

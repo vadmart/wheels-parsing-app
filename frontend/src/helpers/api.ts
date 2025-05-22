@@ -29,3 +29,17 @@ export async function startParser(parserData: ParserData[]): Promise<ParserTask[
         return Promise.reject(detail);
     }
 }
+
+export async function stopTask(taskId: string) {
+    const url = process.env.NEXT_PUBLIC_API_ORIGIN + `/tasks/${taskId}/stop`;
+    const response = await fetch(url, {
+        method: 'post',
+        headers: {
+            'content-type': 'application/json;charset=UTF-8'
+        }
+    });
+    const {detail} = await response.json();
+    if (!response.ok) {
+        return Promise.reject(detail)
+    }
+}

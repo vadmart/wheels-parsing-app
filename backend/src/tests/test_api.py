@@ -3,7 +3,8 @@ import time
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from backend.src import main, parser, celery_app
+from backend.src import main, celery_app
+from backend.src.tasks import parser
 from fastapi.testclient import TestClient
 from backend.src.db.models import WheelRadiusesRange, WheelWidthRange, WheelETRange
 from backend.src.tests.db.settings import test_engine

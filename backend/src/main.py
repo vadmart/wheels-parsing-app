@@ -3,20 +3,19 @@ from threading import Lock
 
 from celery.result import AsyncResult
 from redis.asyncio import Redis
-from celery.signals import task_success
 from fastapi.params import Depends
 from queue import Queue
-from starlette.requests import Request
 
-from backend.src import config as c, parser
-from fastapi.responses import JSONResponse, StreamingResponse
+from backend.src import config as c
+from backend.src.tasks import parser
+from fastapi.responses import JSONResponse, StreamingResponse, Response
 
 import uvicorn
 from fastapi import FastAPI, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 
-from backend.src.config import async_redis_client, redis_client
+from backend.src.config import async_redis_client
 from backend.src.db.database import SessionDep
 from backend.src.db.models import Car, ActualCarActivity, CarsModels
 from backend.src.helpers.utils import serialize_car, serialize_actual_car_activity
@@ -40,6 +39,23 @@ app.add_middleware(
 )
 
 
+async def listen_to_channel(redis: Redis):
+    async with redis.pubsub() as listener:
+        await listener.subscribe("sse:general")
+        while True:
+            message = await listener.get_message()
+            if message is None:
+                continue
+            if message.get("type") == "message":
+                message = json.loads(message["data"])
+                yield f"event: onChangeTaskState\ndata: {json.dumps(message)}\n\n"
+
+
+@app.get("/check-remaining-requests")
+async def check_remaining_requests(redis: Redis = Depends(async_redis_client)):
+    return StreamingResponse(listen_to_channel(redis), media_type="text/event-stream")
+
+
 @app.get("/cars")
 async def get_cars(session: SessionDep):
     cars = session.scalars(select(Car)).all()
@@ -60,6 +76,11 @@ async def get_actual_car_activity(session: SessionDep):
     return activities_list
 
 
+@app.get("/cars/brands-and-models")
+async def cars_brands_and_models(session: SessionDep):
+    return session.scalars(select(CarsModels)).first().data
+
+
 @app.post("/start-parsing")
 async def start_parsing(parser_data: list[ParserData],
                         background_tasks: BackgroundTasks):
@@ -74,42 +95,11 @@ async def start_parsing(parser_data: list[ParserData],
     return JSONResponse(content={"data": tasks}, background=background_tasks)
 
 
-async def listen_to_channel(redis: Redis):
-    async with redis.pubsub() as listener:
-        await listener.subscribe("sse:general")
-        while True:
-            message = await listener.get_message()
-            if message is None:
-                continue
-            if message.get("type") == "message":
-                message = json.loads(message["data"])
-                yield f"event: onChangeTaskState\ndata: {json.dumps(message)}\n\n"
-
-@task_success.connect
-def task_sent_handler(sender=None, result=None, **kwargs):
-    # information about task are located in headers for task messages
-    # using the task protocol version 2.
-    if sender:  # Check that sender exists
-        task_id = sender.request.id
-        task = AsyncResult(task_id)
-        redis = redis_client()
-        with redis.pubsub() as listener:
-            listener.subscribe("sse:general")
-            message = {"task_id": task_id, "task_status": task.status}
-            redis.publish("sse:general", json.dumps(message))
-
-
-@app.get("/check-remaining-requests")
-async def check_remaining_requests(request: Request, redis: Redis = Depends(async_redis_client)):
-    # def get_message():
-    #     counter = CounterSingleton.get_instance()
-    #     buf_data = {"remaining_reqs_amount": counter.remaining_reqs_amount}
-    #     yield f"data: {json.dumps(buf_data)}\n\n"
-    return StreamingResponse(listen_to_channel(redis), media_type="text/event-stream")
-
-@app.get("/cars/brands-and-models")
-async def cars_brands_and_models(session: SessionDep):
-    return session.scalars(select(CarsModels)).first().data
+@app.post("/tasks/{task_id}/stop")
+def stop_task(task_id: str):
+    task = AsyncResult(task_id)
+    task.revoke()
+    return Response(status_code=201)
 
 
 if __name__ == "__main__":

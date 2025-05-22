@@ -149,7 +149,6 @@ export default function ActualCarActivity() {
     useEffect(() => {
         if (table) {
             table.setGlobalFilter(searchTerm);
-
         }
     }, [searchTerm, table])
 

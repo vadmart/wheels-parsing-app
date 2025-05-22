@@ -21,6 +21,7 @@ import ParserForm from "./ParserForm";
 import { FormGrid, FormRow, FormColumn } from "./Form";
 import { ParserDataContext } from "@/contexts/ParserDataContext";
 import { ParserTask, ParserTaskInfo } from "@/types/parser";
+import ParserTableButton from "../ParserTableButton";
 
 
 export default function ParserModal() {
@@ -35,6 +36,10 @@ export default function ParserModal() {
 
     const handleAddComponent = (event: React.MouseEvent<HTMLButtonElement>) => {
         setComponentsAmount(componentsAmount + 1);
+    }
+
+    const handleStopTask = (task_id: string) => {
+        // stopTask()
     }
 
     const handleRemoveComponent = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -84,9 +89,14 @@ export default function ParserModal() {
             accessorKey: 'task_id',
             Cell: ({cell}) => {
                 const taskId = cell.getValue<string>()
-                return <button style={{backgroundColor: 'transparent', border: 'none', color: 'red'}} onClick={() => {
+                return <Box>
+                    <ParserTableButton onClick={() => {
                     handleRemoveTask(taskId);
-                }}>Видалити задачу</button>
+                }}>Видалити задачу з переліку</ParserTableButton>
+                <ParserTableButton onClick={() => {
+                    console.log(`Remove task ${taskId} from list`)
+                }}>Зупинити задачу</ParserTableButton>
+                </Box>
             }
         }
     ], [])

@@ -12,7 +12,7 @@ import {
     type MRT_ColumnDef
 } from 'material-react-table'
 import AssignmentIcon from "@mui/icons-material/Assignment";
-import {Brand} from "@/types/api";
+import {CarBrand} from "@/types/api";
 import {fetchCarsModels, startParser, stopTask} from "@/helpers/api";
 import styles from './style.module.css';
 import Incrementor from "./Incrementor";
@@ -27,7 +27,7 @@ import ParserTableButton from "../ParserTableButton";
 export default function ParserModal() {
     const parsersData = useContext(ParserDataContext);
     const [open, setOpen] = useState<boolean>(false);
-    const [carsModels, setCarsModels] = useState<Brand[]>([]);
+    const [carsModels, setCarsModels] = useState<CarBrand[]>([]);
     const [runningTasks, setRunningTasks] = useState<ParserTask[]>([]);
     const [componentsAmount, setComponentsAmount] = useState(1);
     const [error, setError] = useState('');

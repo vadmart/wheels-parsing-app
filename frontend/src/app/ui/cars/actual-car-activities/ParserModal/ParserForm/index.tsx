@@ -1,4 +1,4 @@
-import { Brand, Model } from "@/types/api";
+import { CarBrand, CarModel } from "@/types/api";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
 import { useContext, useEffect, useState, useRef } from "react";
 import CarsModelsContext from "@/contexts/CarsModelsContext";
@@ -12,8 +12,8 @@ export default function ParserForm() {
     const parsersData = useContext(ParserDataContext);
     // Keep track of this component's index in the array
     const dataIndRef = useRef<number>(-1);
-    const [selectedBrand, setSelectedBrand] = useState<Omit<Brand, 'models'>>();
-    const [selectedModel, setSelectedModel] = useState<Model>();
+    const [selectedBrand, setSelectedBrand] = useState<Omit<CarBrand, 'models'>>();
+    const [selectedModel, setSelectedModel] = useState<CarModel>();
     const [startPage, setStartPage] = useState<number>(1);
     const [endPage, setEndPage] = useState<number>(1);
     

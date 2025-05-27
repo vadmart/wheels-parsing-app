@@ -37,9 +37,32 @@ export default function StatisticsPage() {
 
     const table = useMaterialReactTable<Statistics>({
         columns,
-        data: statistics
+        data: statistics,
+        enableTopToolbar: false,
+        enableCellActions: false,
+        initialState: {
+            density: 'compact',
+            pagination: {
+                pageSize: 5,
+                pageIndex: 0
+            }
+        },
+        muiPaginationProps: {
+            showRowsPerPage: false
+        },
     })
-    return (<Box>
+    return (
+    <Box>
+        <section style={{display: 'grid', gridTemplateColumns: '1fr 1fr'}}>
+            {/* Section with rating by PCD and disks radiuses */}
+            <Box></Box>
+            <Box>
                 <MaterialReactTable table={table}/>
-            </Box>)
+            </Box>
+        </section>
+        <section>
+            {/* Section with auto brands rating */}
+        </section>
+    </Box>
+    )
 }

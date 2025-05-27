@@ -1,16 +1,18 @@
 import {transformActivitiesToMRTRow} from "@/helpers/utils";
 import {ActualCarActivity, Statistics} from "@/types";
+import { CarBrand } from "@/types/api";
+import { MRT_ActualCarActivity } from "@/types/mrt";
 import { ParserData, ParserTask } from "@/types/parser";
 
-export async function fetchActualCarActivities() {
+export async function fetchActualCarActivities(): Promise<MRT_ActualCarActivity[]> {
     const response = await fetch(process.env.NEXT_PUBLIC_API_ORIGIN + "/actual-car-activities");
     const data = await response.json() as ActualCarActivity[];
     return transformActivitiesToMRTRow(data)
 }
 
-export async function fetchCarsModels() {
+export async function fetchCarsModels(): Promise<CarBrand[]> {
     const response = await fetch(process.env.NEXT_PUBLIC_API_ORIGIN + '/cars/brands-and-models');
-    return await response.json()
+    return await response.json() as CarBrand[]
 }
 
 export async function startParser(parserData: ParserData[]): Promise<ParserTask[]> {
@@ -30,7 +32,7 @@ export async function startParser(parserData: ParserData[]): Promise<ParserTask[
     }
 }
 
-export async function stopTask(taskId: string) {
+export async function stopTask(taskId: string): Promise<undefined> {
     const url = process.env.NEXT_PUBLIC_API_ORIGIN + `/tasks/${taskId}/stop`;
     const response = await fetch(url, {
         method: 'post'
@@ -41,7 +43,7 @@ export async function stopTask(taskId: string) {
     }
 }
 
-export async function fetchStatistics() {
+export async function fetchStatistics(): Promise<Statistics[]> {
     const url = process.env.NEXT_PUBLIC_API_ORIGIN + `/statistics`;
     const response = await fetch(url);
     return await response.json() as Statistics[]

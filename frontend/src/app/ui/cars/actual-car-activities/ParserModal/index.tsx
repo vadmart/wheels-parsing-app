@@ -13,7 +13,7 @@ import {
 } from 'material-react-table'
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import {Brand} from "@/types/api";
-import {fetchCarsModels, startParser} from "@/helpers/api";
+import {fetchCarsModels, startParser, stopTask} from "@/helpers/api";
 import styles from './style.module.css';
 import Incrementor from "./Incrementor";
 import CarsModelsContext from "@/contexts/CarsModelsContext";
@@ -94,7 +94,7 @@ export default function ParserModal() {
                     handleRemoveTask(taskId);
                 }}>Видалити задачу з переліку</ParserTableButton>
                 <ParserTableButton onClick={() => {
-                    console.log(`Remove task ${taskId} from list`)
+                    stopTask(taskId);
                 }}>Зупинити задачу</ParserTableButton>
                 </Box>
             }

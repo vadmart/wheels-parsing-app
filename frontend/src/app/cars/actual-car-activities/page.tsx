@@ -1,18 +1,18 @@
-"use client"
+'use client'
 
-import {useMemo, useEffect, useState, useContext} from "react"
+import {useMemo, useEffect, useState, useContext} from 'react';
 import {
     MaterialReactTable,
     useMaterialReactTable,
-    type MRT_ColumnDef, MRT_ToggleDensePaddingButton, MRT_ToggleFullScreenButton,
-} from 'material-react-table'
-import {fetchActualCarActivities} from "@/helpers/api";
-import {MRT_ActualCarActivity} from "@/types/mrt";
-import {formatDate} from "@/helpers/utils";
-import TableTopBar from "@/app/ui/cars/actual-car-activities/TableTopBar";
-import {Link} from "@mui/material"
-import {SearchContext} from "@/contexts/searchContext";
-import ACADispatchProvider from "@/contexts/ACADispatchContext";
+    type MRT_ColumnDef, MRT_ToggleDensePaddingButton
+} from 'material-react-table';
+import {fetchActualCarActivities} from '@/helpers/api';
+import {type MRT_ActualCarActivity} from '@/types/mrt';
+import {formatDate} from '@/helpers/utils';
+import TableTopBar from '@/app/ui/cars/actual-car-activities/TableTopBar';
+import {Link} from '@mui/material';
+import {SearchContext} from '@/contexts/searchContext';
+import ACADispatchProvider from '@/contexts/ACADispatchContext';
 
 export default function ActualCarActivity() {
     const [activities, setActivities] = useState([] as MRT_ActualCarActivity[]);

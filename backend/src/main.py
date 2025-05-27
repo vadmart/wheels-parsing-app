@@ -1,10 +1,8 @@
 import json
-from threading import Lock
 
 from celery.result import AsyncResult
 from redis.asyncio import Redis
 from fastapi.params import Depends
-from queue import Queue
 
 from backend.src import config as c
 from backend.src.tasks import parser
@@ -13,20 +11,17 @@ from fastapi.responses import JSONResponse, StreamingResponse, Response
 import uvicorn
 from fastapi import FastAPI, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select
+from sqlalchemy import select, func
 
 from backend.src.config import async_redis_client
 from backend.src.db.database import SessionDep
-from backend.src.db.models import Car, ActualCarActivity, CarsModels
+from backend.src.db.models import Car, ActualCarActivity, CarsModels, WheelRadiusesRange, WheelETRange
 from backend.src.helpers.utils import serialize_car, serialize_actual_car_activity
 from backend.src.auto_ria.services.remaining_requests_counter import \
     logger
 from backend.src.type.parser_data import ParserData
 
 app = FastAPI()
-# Thread-safe queue for SSE data
-sse_queue = Queue()
-sse_lock = Lock()
 
 origins = [c.ORIGIN]
 
@@ -69,7 +64,7 @@ async def get_cars(session: SessionDep):
 @app.get("/actual-car-activities")
 async def get_actual_car_activity(session: SessionDep):
     activities_list = []
-    activities = session.scalars(select(ActualCarActivity).join(ActualCarActivity.car)).all()
+    activities = session.scalars(select(ActualCarActivity)).all()
     for activity in activities:
         activity_dict = serialize_actual_car_activity(session, activity)
         activities_list.append(activity_dict)
@@ -95,11 +90,22 @@ async def start_parsing(parser_data: list[ParserData],
     return JSONResponse(content={"data": tasks}, background=background_tasks)
 
 
-@app.post("/tasks/{task_id}/stop")
+@app.post("/tasks/{task_id}/stop", status_code=204)
 def stop_task(task_id: str):
-    task = AsyncResult(task_id)
-    task.revoke()
-    return Response(status_code=201)
+    result = AsyncResult(task_id)
+    result.revoke(terminate=True, signal="SIGTERM")
+
+
+@app.get("/statistics")
+def statistics(session: SessionDep):
+    actual_cars_activities = session.scalars(select(ActualCarActivity)).all()
+    average_views_amount = (
+        session.query(Car.wheel_pcd, WheelRadiusesRange.wheel_min_radius, WheelRadiusesRange.wheel_max_radius,
+                      WheelETRange.wheel_min_et, WheelETRange.wheel_max_et,
+                      func.round(func.avg(ActualCarActivity.views_amount))).join(
+            ActualCarActivity.car).join(Car.whe)
+        .group_by(Car.wheel_pcd, Car.wheel_radiuses_range_id, Car.wheel_et_range_id)).all()
+    return
 
 
 if __name__ == "__main__":

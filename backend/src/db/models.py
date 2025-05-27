@@ -36,6 +36,7 @@ class WheelRadiusesRange(Base):
     wheel_radiuses_range_id: Mapped[int] = mapped_column(primary_key=True)
     wheel_min_radius: Mapped[float]
     wheel_max_radius: Mapped[float]
+    cars: Mapped[List["Car"]] = relationship(back_populates="wheel_radiuses_range")
 
 
 class WheelRadiusesRangePublic(WheelRadiusesRange):
@@ -48,6 +49,7 @@ class WheelETRange(Base):
     wheel_et_range_id: Mapped[int] = mapped_column(primary_key=True)
     wheel_min_et: Mapped[float]
     wheel_max_et: Mapped[float]
+    cars: Mapped[List["Car"]] = relationship(back_populates="wheel_et_range")
 
 
 class WheelETRangePublic(WheelETRange):
@@ -60,6 +62,7 @@ class WheelWidthRange(Base):
     wheel_width_range_id: Mapped[int] = mapped_column(primary_key=True)
     wheel_min_width: Mapped[float]
     wheel_max_width: Mapped[float]
+    cars: Mapped[List["Car"]] = relationship(back_populates="wheel_width_range")
 
 
 class WheelWidthRangePublic(WheelWidthRange):
@@ -75,8 +78,11 @@ class Car(Base):
     year_of_issue: Mapped[int]
     is_new: Mapped[bool]
     wheel_radiuses_range_id: Mapped[int] = mapped_column(ForeignKey("wheel_radiuses_range.wheel_radiuses_range_id"))
+    wheel_radiuses_range: Mapped["WheelRadiusesRange"] = relationship(back_populates="cars")
     wheel_et_range_id: Mapped[int] = mapped_column(ForeignKey("wheel_et_range.wheel_et_range_id"))
+    wheel_et_range: Mapped["WheelETRange"] = relationship(back_populates="cars")
     wheel_width_range_id: Mapped[int] = mapped_column(ForeignKey("wheel_width_range.wheel_width_range_id"))
+    wheel_width_range: Mapped["WheelWidthRange"] = relationship(back_populates="cars")
     wheel_pcd: Mapped[str]
     race: Mapped[int]
     announcement_created_at: Mapped[datetime]

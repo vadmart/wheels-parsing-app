@@ -1,6 +1,8 @@
 import json
 
 from celery.result import AsyncResult
+from celery.utils.serialization import jsonify
+from fastapi.encoders import jsonable_encoder
 from redis.asyncio import Redis
 from fastapi.params import Depends
 
@@ -98,14 +100,26 @@ def stop_task(task_id: str):
 
 @app.get("/statistics")
 def statistics(session: SessionDep):
-    actual_cars_activities = session.scalars(select(ActualCarActivity)).all()
-    average_views_amount = (
-        session.query(Car.wheel_pcd, WheelRadiusesRange.wheel_min_radius, WheelRadiusesRange.wheel_max_radius,
-                      WheelETRange.wheel_min_et, WheelETRange.wheel_max_et,
-                      func.round(func.avg(ActualCarActivity.views_amount))).join(
-            ActualCarActivity.car).join(Car.whe)
-        .group_by(Car.wheel_pcd, Car.wheel_radiuses_range_id, Car.wheel_et_range_id)).all()
-    return
+    response_data = []
+    auto_data_with_average_views = (
+        session.query(Car.wheel_pcd,
+                      WheelRadiusesRange.wheel_min_radius,
+                      WheelRadiusesRange.wheel_max_radius,
+                      WheelETRange.wheel_min_et,
+                      WheelETRange.wheel_max_et,
+                      func.round(func.avg(ActualCarActivity.views_amount)).label("average_views"))
+                .join(ActualCarActivity.car)
+                .join(Car.wheel_radiuses_range)
+                .join(Car.wheel_et_range)
+                .group_by(Car.wheel_pcd,
+                          WheelRadiusesRange.wheel_min_radius,
+                          WheelRadiusesRange.wheel_max_radius,
+                          WheelETRange.wheel_min_et,
+                          WheelETRange.wheel_max_et))
+    for row in auto_data_with_average_views:
+        response_data.append(row._asdict())
+    response_data.sort(key=lambda x: x["average_views"], reverse=True)
+    return response_data
 
 
 if __name__ == "__main__":

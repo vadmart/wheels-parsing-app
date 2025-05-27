@@ -1,5 +1,5 @@
 import {transformActivitiesToMRTRow} from "@/helpers/utils";
-import {ActualCarActivity} from "@/types";
+import {ActualCarActivity, Statistics} from "@/types";
 import { ParserData, ParserTask } from "@/types/parser";
 
 export async function fetchActualCarActivities() {
@@ -39,4 +39,10 @@ export async function stopTask(taskId: string) {
         const {detail} = await response.json();
         return Promise.reject(detail)
     }
+}
+
+export async function fetchStatistics() {
+    const url = process.env.NEXT_PUBLIC_API_ORIGIN + `/statistics`;
+    const response = await fetch(url);
+    return await response.json() as Statistics[]
 }

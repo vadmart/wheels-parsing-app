@@ -23,7 +23,7 @@ const SideNav = () => {
       id: 2,
       icon: <PollIcon/>,
       text: 'Статистичні дані',
-      path: '/statistics'
+      path: '/cars/statistics'
     }
   ];
 

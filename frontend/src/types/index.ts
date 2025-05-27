@@ -36,3 +36,12 @@ export type ActualCarActivity = {
     views_amount: number,
     price: number
 }
+
+export type Statistics = {
+    wheel_pcd: string,
+    wheel_min_radius: number,
+    wheel_max_radius: number,
+    wheel_min_et: number,
+    wheel_max_et: number,
+    average_views: number
+}

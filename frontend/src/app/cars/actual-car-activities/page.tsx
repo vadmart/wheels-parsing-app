@@ -14,7 +14,7 @@ import {Link} from '@mui/material';
 import {SearchContext} from '@/contexts/searchContext';
 import ACADispatchProvider from '@/contexts/ACADispatchContext';
 
-export default function ActualCarActivity() {
+export default function ActualCarActivityPage() {
     const [activities, setActivities] = useState([] as MRT_ActualCarActivity[]);
     const {searchTerm} = useContext(SearchContext);
 

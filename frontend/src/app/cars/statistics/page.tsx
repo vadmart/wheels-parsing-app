@@ -2,13 +2,16 @@
 
 import { MaterialReactTable, MRT_ColumnDef, useMaterialReactTable } from "material-react-table";
 import { Box } from "@mui/material";
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { MRT_Statistics } from "@/types/mrt";
 import { Statistics } from "@/types";
 import { fetchStatistics } from "@/helpers/api";
+import { SearchContext } from "@/contexts/searchContext";
 
 export default function StatisticsPage() {
     const [statistics, setStatistics] = useState<Statistics[]>([]);
+    const {searchTerm} = useContext(SearchContext);
+
 
     useEffect(() => {
         fetchStatistics().then(data => setStatistics(data))
@@ -35,6 +38,7 @@ export default function StatisticsPage() {
         ], []
     )
 
+
     const table = useMaterialReactTable<Statistics>({
         columns,
         data: statistics,
@@ -51,6 +55,14 @@ export default function StatisticsPage() {
             showRowsPerPage: false
         },
     })
+
+    useEffect(() => {
+        if (table) {
+            table.setGlobalFilter(searchTerm);
+        }
+    }, [table, searchTerm])
+
+
     return (
     <Box>
         <section style={{display: 'grid', gridTemplateColumns: '1fr 1fr'}}>

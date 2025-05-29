@@ -7,6 +7,7 @@ import { MRT_Statistics } from "@/types/mrt";
 import { Statistics } from "@/types";
 import { fetchStatistics } from "@/helpers/api";
 import { SearchContext } from "@/contexts/searchContext";
+import { PieChart } from "@mui/x-charts/PieChart";
 
 export default function StatisticsPage() {
     const [statistics, setStatistics] = useState<Statistics[]>([]);
@@ -62,12 +63,24 @@ export default function StatisticsPage() {
         }
     }, [table, searchTerm])
 
-
     return (
     <Box>
         <section style={{display: 'grid', gridTemplateColumns: '1fr 1fr'}}>
             {/* Section with rating by PCD and disks radiuses */}
-            <Box></Box>
+            <Box>
+                <PieChart
+            series={[
+                        {
+                            data: table.getRowModel().rows.map((row, id) => {
+                                return {id, 'label': `PCD: ${row.original.wheel_pcd} ET: ${row.original.wheel_min_et} - ${row.original.wheel_max_et}`, 'value': row.original.average_views}
+                            }),
+                            highlightScope: { fade: 'global', highlight: 'item' },
+                        },  
+                    ]}
+            width={200}
+            height={200}
+        />{' '}
+            </Box>
             <Box>
                 <MaterialReactTable table={table}/>
             </Box>

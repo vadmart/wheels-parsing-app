@@ -160,7 +160,7 @@ export default function ParserModal() {
                         >Налаштування парсингу даних
                         </Typography>
                         <FormGrid>
-                            <FormRow>
+                            <FormRow style={{justifyContent: 'center'}}>
                                 {Array.from({length: componentsAmount}).map((_, index) => {
                                     return (
                                         <FormColumn key={index}>

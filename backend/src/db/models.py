@@ -1,8 +1,10 @@
 from datetime import date, datetime
+from email.policy import default
 from typing import List
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy import String, ForeignKey, func, create_engine, select
 from sqlalchemy.orm import Mapped, DeclarativeBase, mapped_column, Session, relationship
+from sqlmodel import Field, SQLModel
 
 
 class Base(DeclarativeBase):

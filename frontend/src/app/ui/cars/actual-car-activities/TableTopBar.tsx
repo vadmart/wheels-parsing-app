@@ -65,7 +65,7 @@ export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_Actua
             >
                 ЕКСПОРТУВАТИ ОБРАНІ РЯДКИ
             </Button>
-            <Button
+            {/* <Button
                 //only export selected rows
                 onClick={async () => {
                     const data = await fetchActualCarActivities();
@@ -76,7 +76,7 @@ export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_Actua
                 startIcon={<RefreshIcon/>}
             >
                 ОНОВИТИ ДАНІ
-            </Button>
+            </Button> */}
             <ParserDataProvider>
                 <ParserModal />
             </ParserDataProvider>

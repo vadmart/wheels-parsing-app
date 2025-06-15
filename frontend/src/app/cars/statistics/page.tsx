@@ -68,28 +68,32 @@ export default function StatisticsPage() {
 
     return (
     <Box>
-            <h1 style={{textAlign: 'center', paddingTop: '1rem', paddingBottom: '1rem'}}>Статистичні дані за автомобільними дисками</h1>
-        <section style={{display: 'grid', gridTemplateColumns: '1fr 1fr'}}>
+        <h1 style={{textAlign: 'center', paddingTop: '1rem', paddingBottom: '1rem'}}>Статистичні дані за автомобільними дисками</h1>
+        <section style={{padding: 16}}>
+            <h2 style={{textAlign: 'center', marginBottom: 16}}>Середня кількість переглядів</h2>
             {/* Section with rating by PCD and disks radiuses */}
-            <Box>
-                <PieChart
-            series={[
-                        {
-                            data: table.getRowModel().rows.map((row, id) => {
-                                return {id, 'label': `PCD: ${row.original.wheel_pcd} ET: ${row.original.wheel_min_et} - ${row.original.wheel_max_et}`, 'value': row.original.average_views}
-                            }),
-                            highlightScope: { fade: 'global', highlight: 'item' },
-                        },  
-                    ]}
-            width={200}
-            height={200}
-        />{' '}
-            </Box>
-            <Box>
-                <MaterialReactTable table={table}/>
+            <Box style={{display: 'grid', gridTemplateColumns: '1fr 1fr'}}>
+                <Box>
+                    <PieChart
+                series={[
+                            {
+                                data: table.getRowModel().rows.map((row, id) => {
+                                    return {id, 'label': `PCD: ${row.original.wheel_pcd} ET: ${row.original.wheel_min_et} - ${row.original.wheel_max_et}`, 'value': row.original.average_views}
+                                }),
+                                highlightScope: { fade: 'global', highlight: 'item' },
+                            },  
+                        ]}
+                width={200}
+                height={200}
+            />{' '}
+                </Box>
+                <Box>
+                    <MaterialReactTable table={table}/>
+                </Box>
             </Box>
         </section>
-        <section>
+        <section style={{padding: 16}}>
+            <h2 style={{textAlign: 'center', marginBottom: 16}}>Максимальна кількість переглядів</h2>
             <BarChart
                 dataset={statistics}
                 xAxis={[{

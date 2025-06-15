@@ -163,7 +163,7 @@ export default function ParserModal() {
                             <FormRow style={{justifyContent: 'center'}}>
                                 {Array.from({length: componentsAmount}).map((_, index) => {
                                     return (
-                                        <FormColumn key={index}>
+                                        <FormColumn key={index} style={{padding: 10}}>
                                             <ParserForm />
                                         </FormColumn>
                                     )

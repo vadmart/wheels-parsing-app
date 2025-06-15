@@ -17,7 +17,7 @@ const SideNav = () => {
     {
       id: 1,
       icon: <DirectionsCarIcon/>,
-      text: 'Авто та параметри дисків',
+      text: 'Оголошення та підбір параметрів дисків до автомобілів',
       path: '/cars/actual-car-activities'
     },
     {
@@ -33,7 +33,7 @@ const SideNav = () => {
       <div style={{display: 'flex', alignItems: 'center', columnGap: 5, margin: 16}}>
         <Image src={Car} alt="wheel" width={24} height={24} />
         <Link href="/">
-          <span style={{fontWeight: 800}}>WheelsParsing</span>
+          <span style={{fontWeight: 800}}>Модуль аналізу попиту на автомобільні диски</span>
         </Link>
       </div>
       

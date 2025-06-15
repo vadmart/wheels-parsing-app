@@ -91,10 +91,19 @@ export default function StatisticsPage() {
         </section>
         <section>
             <BarChart
-            dataset={announcentAmountForBrand}
-            xAxis={[{dataKey: 'car_brand'}]}
-            series={[{dataKey: 'announcements_amount'}]}
-            height={300}
+                dataset={statistics}
+                xAxis={[{
+                    data: table.getRowModel().rows.map((row, id) => {
+                        return `PCD: ${row.original.wheel_pcd} ET: ${row.original.wheel_min_et} - ${row.original.wheel_max_et}\nRadiuses: ${row.original.wheel_min_radius} – ${row.original.wheel_max_radius}`
+                    })
+                }]}
+                series={[{
+                    data: table.getRowModel().rows.map((row, id) => {
+                        return row.original.average_views
+                    })
+                }]}
+                height={300}
+                // layout="horion"
             />
         </section>
     </Box>

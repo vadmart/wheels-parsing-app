@@ -80,7 +80,6 @@ export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_Actua
             <ParserDataProvider>
                 <ParserModal />
             </ParserDataProvider>
-            <RemainingRequestsCounter />
         </Box>
     )
 }

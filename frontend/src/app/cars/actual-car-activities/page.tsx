@@ -27,22 +27,22 @@ export default function ActualCarActivityPage() {
     const columns = useMemo<MRT_ColumnDef<MRT_ActualCarActivity>[]>(
         () => [
             {
-                header: 'Car ID',
+                header: 'Ідентифікатор автомобіля',
                 accessorKey: 'car_id',
                 Cell: ({ renderedCellValue, row }) => (
                     <Link href={row.original.car_page_url} target={"_blank"}>{renderedCellValue}</Link>
                 )
             },
             {
-                header: 'Brand',
+                header: 'Бренд автомобіля',
                 accessorKey: 'car_brand'
             },
             {
-                header: 'Model',
+                header: 'Модель автомобіля',
                 accessorKey: 'car_model'
             },
             {
-                header: 'Year of issue',
+                header: 'Рік випуску автомобіля',
                 accessorKey: 'year_of_issue'
             },
             {
@@ -50,54 +50,54 @@ export default function ActualCarActivityPage() {
                 accessorFn: car => (car.is_new) ? 'Новий' : 'Вживаний'
             },
             {
-                header: 'Wheels radiuses range',
+                header: 'Діапазон радіусів дисків',
                 accessorFn: (aca) => (aca.wheel_min_radius && aca.wheel_max_radius) ? `${aca.wheel_min_radius} - ${aca.wheel_max_radius}` : '-',
                 id: 'wheels_radiuses_range'
             },
             {
-                header: 'Wheels ET range',
+                header: 'Діапазон вильотів дисків',
                 accessorFn: (aca) => (aca.wheel_min_et && aca.wheel_max_et) ? `${aca.wheel_min_et} - ${aca.wheel_max_et}` : '-',
                 id: 'wheels_et_range'
             },
             {
-                header: 'Wheels widths range',
+                header: 'Діапазон ширин дисків',
                 accessorFn: (aca) => (aca.wheel_min_width && aca.wheel_max_width) ? `${aca.wheel_min_width} - ${aca.wheel_max_width}` : '-',
                 id: 'wheels_widths_range'
             },
             {
-                header: 'Wheels PCD',
+                header: 'Розготівля автомобіля',
                 accessorKey: 'wheel_pcd'
             },
             {
-                header: 'Race',
+                header: 'Пробіг',
                 accessorFn: (aca) => (!!aca.race) ? aca.race * 1000 : "-",
                 id: 'race'
             },
             {
-                header: 'Announcement created at',
+                header: 'Дата створення оголошення',
                 accessorFn: (aca) => new Date(aca.announcement_created_at),
                 id: 'announcement_created_at',
                 Cell: ({cell}) => formatDate(cell.getValue<Date>())
             },
             {
-                header: 'Views amount',
+                header: 'Кількість переглядів оголошення',
                 accessorKey: 'views_amount'
             },
             {
-                header: 'Favorites amount',
+                header: 'Кількість додавань до "Обраного" оголошення',
                 accessorKey: 'favorites_amount'
             },
             {
-                header: 'Favorites / views',
+                header: 'Відношення "Обране / перегляди"',
                 accessorFn: (activity) => (activity.views_amount !== 0) ? (activity.favorites_amount / activity.views_amount).toFixed(2) : "-",
                 id: 'favorites_/_views'
             },
             {
-                header: 'Price',
+                header: 'Ціна',
                 accessorKey: 'price'
             },
             {
-                header: 'Fact created at',
+                header: 'Дата створення факту',
                 accessorFn: (aca) => new Date(aca.fact_created_at),
                 id: 'fact_created_at',
                 filterVariant: "date",

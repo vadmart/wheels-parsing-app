@@ -146,7 +146,7 @@ export default function ParserModal() {
         <CarsModelsContext.Provider value={carsModels}>
                 <Button startIcon={<AssignmentIcon/>}
                         onClick={handleOpen}>
-                    ЗПАРСИТИ ДАНІ
+                    ДОДАТИ ДАНІ
                 </Button>
                 <Modal open={open}
                     onClose={handleClose}
@@ -157,7 +157,7 @@ export default function ParserModal() {
                                     variant='h6'
                                     component={'h2'}
                                     align={'center'}
-                        >Налаштування парсингу даних
+                        >Налаштування збору даних
                         </Typography>
                         <FormGrid>
                             <FormRow style={{justifyContent: 'center'}}>
@@ -176,10 +176,7 @@ export default function ParserModal() {
                                 </FormColumn>
                             </FormRow>
                             <FormRow sx={{justifyContent: 'center'}}>
-                                <Button onClick={handleParserStart}>Запустити парсер</Button>
-                            </FormRow>
-                            <FormRow>
-                                <MaterialReactTable table={parserTable} />
+                                <Button onClick={handleParserStart}>Почати збір даних</Button>
                             </FormRow>
                         </FormGrid>
                     </Box>

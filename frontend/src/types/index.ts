@@ -45,3 +45,9 @@ export type Statistics = {
     wheel_max_et: number,
     average_views: number
 }
+
+export type AnnouncementsAmountForBrand = {
+    car_brand: string,
+    is_new: string,
+    announcements_amount: number
+}

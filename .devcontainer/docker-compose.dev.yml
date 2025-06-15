@@ -32,6 +32,8 @@ services:
       - postgres
     env_file:
       - pgadmin.dev.env
+    secrets:
+      - pgadmin_password
     ports:
       - "10100:80"
 
@@ -58,4 +60,6 @@ volumes:
 
 secrets:
   db_password:
-    file: db_password.txt
+    file: db_password
+  pgadmin_password:
+    file: pgadmin_password

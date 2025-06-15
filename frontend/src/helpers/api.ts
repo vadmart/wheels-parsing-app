@@ -1,5 +1,5 @@
 import {transformActivitiesToMRTRow} from "@/helpers/utils";
-import {ActualCarActivity, Statistics} from "@/types";
+import {ActualCarActivity, Statistics, AnnouncementsAmountForBrand} from "@/types";
 import { CarBrand } from "@/types/api";
 import { MRT_ActualCarActivity } from "@/types/mrt";
 import { ParserData, ParserTask } from "@/types/parser";
@@ -44,7 +44,13 @@ export async function stopTask(taskId: string): Promise<undefined> {
 }
 
 export async function fetchStatistics(): Promise<Statistics[]> {
-    const url = process.env.NEXT_PUBLIC_API_ORIGIN + `/statistics`;
+    const url = process.env.NEXT_PUBLIC_API_ORIGIN + `/statistics/average-views`;
     const response = await fetch(url);
     return await response.json() as Statistics[]
+}
+
+export async function fetchAnnouncementsAmount(): Promise<AnnouncementsAmountForBrand[]> {
+    const url = process.env.NEXT_PUBLIC_API_ORIGIN + '/statistics/announcements-amount';
+    const response = await fetch(url);
+    return await response.json() as AnnouncementsAmountForBrand[]
 }

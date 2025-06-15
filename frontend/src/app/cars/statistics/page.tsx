@@ -4,18 +4,21 @@ import { MaterialReactTable, MRT_ColumnDef, useMaterialReactTable } from "materi
 import { Box } from "@mui/material";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { MRT_Statistics } from "@/types/mrt";
-import { Statistics } from "@/types";
-import { fetchStatistics } from "@/helpers/api";
+import { AnnouncementsAmountForBrand, Statistics } from "@/types";
+import { fetchAnnouncementsAmount, fetchStatistics } from "@/helpers/api";
 import { SearchContext } from "@/contexts/searchContext";
 import { PieChart } from "@mui/x-charts/PieChart";
+import { BarChart } from "@mui/x-charts";
 
 export default function StatisticsPage() {
     const [statistics, setStatistics] = useState<Statistics[]>([]);
+    const [announcentAmountForBrand, setAnnouncementsAmountForBrand] = useState<AnnouncementsAmountForBrand[]>([]);
     const {searchTerm} = useContext(SearchContext);
 
 
     useEffect(() => {
-        fetchStatistics().then(data => setStatistics(data))
+        fetchStatistics().then(data => setStatistics(data));
+        fetchAnnouncementsAmount().then(data => setAnnouncementsAmountForBrand(data));
     }, [])
 
     const columns = useMemo<MRT_ColumnDef<MRT_Statistics>[]>(
@@ -65,6 +68,7 @@ export default function StatisticsPage() {
 
     return (
     <Box>
+            <h1 style={{textAlign: 'center', paddingTop: '1rem', paddingBottom: '1rem'}}>Статистичні дані за автомобільними дисками</h1>
         <section style={{display: 'grid', gridTemplateColumns: '1fr 1fr'}}>
             {/* Section with rating by PCD and disks radiuses */}
             <Box>
@@ -86,7 +90,12 @@ export default function StatisticsPage() {
             </Box>
         </section>
         <section>
-            {/* Section with auto brands rating */}
+            <BarChart
+            dataset={announcentAmountForBrand}
+            xAxis={[{dataKey: 'car_brand'}]}
+            series={[{dataKey: 'announcements_amount'}]}
+            height={300}
+            />
         </section>
     </Box>
     )

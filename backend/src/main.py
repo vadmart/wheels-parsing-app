@@ -98,7 +98,7 @@ def stop_task(task_id: str):
     result.revoke(terminate=True, signal="SIGTERM")
 
 
-@app.get("/statistics")
+@app.get("/statistics/average-views")
 def statistics(session: SessionDep):
     response_data = []
     auto_data_with_average_views = (
@@ -119,6 +119,18 @@ def statistics(session: SessionDep):
     for row in auto_data_with_average_views:
         response_data.append(row._asdict())
     response_data.sort(key=lambda x: x["average_views"], reverse=True)
+    return response_data
+
+
+@app.get("/statistics/announcements-amount")
+def announcements_amount(session: SessionDep):
+    response_data = []
+    announcements_amount_query = session.query(Car.car_brand, Car.is_new, func.count(Car.car_id).label("announcements_amount")).group_by(Car.car_brand, Car.is_new)
+    for row in announcements_amount_query:
+        row_dict = row._asdict()
+        row_dict["is_new"] = str(row_dict["is_new"])
+        response_data.append(row_dict)
+    response_data.sort(key=lambda x: x["car_brand"])
     return response_data
 
 

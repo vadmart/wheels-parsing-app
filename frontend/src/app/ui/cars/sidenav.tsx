@@ -1,12 +1,13 @@
 "use client"
-
 import React, {useContext} from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styles from './sidenav.module.css';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import PollIcon from '@mui/icons-material/Poll';
-import {SearchContext} from "@/contexts/searchContext";
+import {SearchContext} from '@/contexts/searchContext';
+import Car from '../../../../public/car.png';
 
 const SideNav = () => {
   const pathname = usePathname();
@@ -29,9 +30,10 @@ const SideNav = () => {
 
   return (
     <div className={styles.sidenav}>
-      <div className={styles.logo}>
+      <div style={{display: 'flex', alignItems: 'center', columnGap: 5, margin: 16}}>
+        <Image src={Car} alt="wheel" width={24} height={24} />
         <Link href="/">
-          <span className={styles.logoIcon}>WheelsParsing</span>
+          <span style={{fontWeight: 800}}>WheelsParsing</span>
         </Link>
       </div>
       

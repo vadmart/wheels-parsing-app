@@ -10,7 +10,8 @@ const nextConfig: NextConfig = {
         search: '',
       },
     ],
-    }
+    },
+    logging: false,
 };
 
 export default nextConfig;

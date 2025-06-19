@@ -4,20 +4,20 @@ import { MaterialReactTable, MRT_ColumnDef, useMaterialReactTable } from "materi
 import { Box } from "@mui/material";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { MRT_Statistics } from "@/types/mrt";
-import { AnnouncementsAmountForBrand, Statistics } from "@/types";
+import { AnnouncementsAmountForBrand, StatisticsInfo} from "@/types";
 import { fetchAnnouncementsAmount, fetchStatistics } from "@/helpers/api";
 import { SearchContext } from "@/contexts/searchContext";
 import { PieChart } from "@mui/x-charts/PieChart";
 import { BarChart } from "@mui/x-charts";
 
 export default function StatisticsPage() {
-    const [statistics, setStatistics] = useState<Statistics[]>([]);
+    const [statisticsInfo, setStatisticsInfo] = useState<StatisticsInfo[]>([]);
     const [announcentAmountForBrand, setAnnouncementsAmountForBrand] = useState<AnnouncementsAmountForBrand[]>([]);
     const {searchTerm} = useContext(SearchContext);
 
 
     useEffect(() => {
-        fetchStatistics().then(data => setStatistics(data));
+        fetchStatistics().then(data => setStatisticsInfo(data));
         fetchAnnouncementsAmount().then(data => setAnnouncementsAmountForBrand(data));
     }, [])
 
@@ -36,16 +36,16 @@ export default function StatisticsPage() {
                 accessorFn: (statisticsData) => `${statisticsData.wheel_min_et} - ${statisticsData.wheel_max_et}`
             },
             {
-                header: 'Середня кількість переглядів',
-                accessorKey: 'average_views'
+                header: 'Середня кіл-ть переглядів',
+                accessorFn: (statisticsData) => {return statisticsData.average_views}
             }
         ], []
     )
 
 
-    const table = useMaterialReactTable<Statistics>({
+    const table = useMaterialReactTable<StatisticsInfo>({
         columns,
-        data: statistics,
+        data: statisticsInfo,
         enableTopToolbar: false,
         enableCellActions: false,
         initialState: {
@@ -73,29 +73,29 @@ export default function StatisticsPage() {
             <h2 style={{textAlign: 'center', marginBottom: 16}}>Середня кількість переглядів</h2>
             {/* Section with rating by PCD and disks radiuses */}
             <Box style={{display: 'grid', gridTemplateColumns: '1fr 1fr'}}>
-                <Box>
-                    <PieChart
-                series={[
-                            {
-                                data: table.getRowModel().rows.map((row, id) => {
-                                    return {id, 'label': `PCD: ${row.original.wheel_pcd} ET: ${row.original.wheel_min_et} - ${row.original.wheel_max_et}`, 'value': row.original.average_views}
-                                }),
-                                highlightScope: { fade: 'global', highlight: 'item' },
-                            },  
-                        ]}
-                width={200}
-                height={200}
-            />{' '}
+                 <Box>
+                    <MaterialReactTable table={table}/>
                 </Box>
                 <Box>
-                    <MaterialReactTable table={table}/>
+                    <PieChart
+                        series={[
+                                    {
+                                        data: table.getRowModel().rows.map((row, id) => {
+                                            return {id, 'label': `PCD: ${row.original.wheel_pcd} ET: ${row.original.wheel_min_et} - ${row.original.wheel_max_et}\nRadiuses: ${row.original.wheel_min_radius} – ${row.original.wheel_max_radius}`, 'value': row.original.average_views}
+                                        }),
+                                        highlightScope: { fade: 'global', highlight: 'item' },
+                                    },  
+                                ]}
+                        width={240}
+                        height={240}
+                    />
                 </Box>
             </Box>
         </section>
         <section style={{padding: 16}}>
             <h2 style={{textAlign: 'center', marginBottom: 16}}>Максимальна кількість переглядів</h2>
             <BarChart
-                dataset={statistics}
+                dataset={statisticsInfo}
                 xAxis={[{
                     data: table.getRowModel().rows.map((row, id) => {
                         return `PCD: ${row.original.wheel_pcd} ET: ${row.original.wheel_min_et} - ${row.original.wheel_max_et}\nRadiuses: ${row.original.wheel_min_radius} – ${row.original.wheel_max_radius}`
@@ -103,7 +103,7 @@ export default function StatisticsPage() {
                 }]}
                 series={[{
                     data: table.getRowModel().rows.map((row, id) => {
-                        return row.original.average_views
+                        return row.original.max_views
                     })
                 }]}
                 height={300}

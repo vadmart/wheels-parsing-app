@@ -8,7 +8,7 @@ import {
 } from 'material-react-table';
 import {fetchActualCarActivities} from '@/helpers/api';
 import {type MRT_ActualCarActivity} from '@/types/mrt';
-import {formatDate} from '@/helpers/utils';
+import {formatDate, transformActivitiesToMRTRow} from '@/helpers/utils';
 import TableTopBar from '@/app/ui/cars/actual-car-activities/TableTopBar';
 import {Link} from '@mui/material';
 import {SearchContext} from '@/contexts/searchContext';
@@ -22,6 +22,15 @@ export default function ActualCarActivityPage() {
     useEffect(() => {
         fetchActualCarActivities()
             .then((data) => setActivities(data))
+
+        const eventSource = new EventSource(process.env.NEXT_PUBLIC_API_ORIGIN + '/check-remaining-requests');
+        eventSource.addEventListener('createActivity', function (event) {
+            const data = JSON.parse(event.data);
+            if (!!data.map) {
+                const trData = transformActivitiesToMRTRow(data)
+                setActivities(prevVals => [...prevVals, ...trData].sort((actA, actB) => new Date(actA.fact_created_at).getDate() - new Date(actB.fact_created_at).getDate()));   
+            }
+        })
     }, []);
 
     const columns = useMemo<MRT_ColumnDef<MRT_ActualCarActivity>[]>(
@@ -87,11 +96,11 @@ export default function ActualCarActivityPage() {
                 header: 'Кількість додавань до "Обраного" оголошення',
                 accessorKey: 'favorites_amount'
             },
-            {
-                header: 'Відношення "Обране / перегляди"',
-                accessorFn: (activity) => (activity.views_amount !== 0) ? (activity.favorites_amount / activity.views_amount).toFixed(2) : "-",
-                id: 'favorites_/_views'
-            },
+            // {
+            //     header: 'Відношення "Обране / перегляди"',
+            //     accessorFn: (activity) => (activity.views_amount !== 0) ? (activity.favorites_amount / activity.views_amount).toFixed(2) : "-",
+            //     id: 'favorites_/_views'
+            // },
             {
                 header: 'Ціна',
                 accessorKey: 'price'

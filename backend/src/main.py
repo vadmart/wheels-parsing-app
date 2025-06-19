@@ -45,7 +45,7 @@ async def listen_to_channel(redis: Redis):
                 continue
             if message.get("type") == "message":
                 message = json.loads(message["data"])
-                yield f"event: onChangeTaskState\ndata: {json.dumps(message)}\n\n"
+                yield f"event: createActivity\ndata: {json.dumps(message)}\n\n"
 
 
 @app.get("/check-remaining-requests")
@@ -107,7 +107,8 @@ def statistics(session: SessionDep):
                       WheelRadiusesRange.wheel_max_radius,
                       WheelETRange.wheel_min_et,
                       WheelETRange.wheel_max_et,
-                      func.round(func.avg(ActualCarActivity.views_amount)).label("average_views"))
+                      func.round(func.avg(ActualCarActivity.views_amount)).label("average_views"),
+                      func.round(func.max(ActualCarActivity.views_amount)).label("max_views"))
                 .join(ActualCarActivity.car)
                 .join(Car.wheel_radiuses_range)
                 .join(Car.wheel_et_range)

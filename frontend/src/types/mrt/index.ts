@@ -1,4 +1,4 @@
-import {ActualCarActivity, Car, Statistics, WheelETRange, WheelRadiusesRange, WheelWidthRange} from "@/types";
+import {ActualCarActivity, Car, StatisticsInfo, WheelETRange, WheelRadiusesRange, WheelWidthRange} from "@/types";
 
 export type MRT_ActualCarActivity = Omit<ActualCarActivity, 'car'>
                                 & Omit<Car, 'wheel_et_range' | 'wheel_radiuses_range' | 'wheel_width_range'>
@@ -6,4 +6,4 @@ export type MRT_ActualCarActivity = Omit<ActualCarActivity, 'car'>
                                 & WheelWidthRange
                                 & WheelRadiusesRange
 
-export type MRT_Statistics = Statistics;
+export type MRT_Statistics = StatisticsInfo;

@@ -1,14 +1,12 @@
 import json
 
 from celery.result import AsyncResult
-from celery.utils.serialization import jsonify
-from fastapi.encoders import jsonable_encoder
 from redis.asyncio import Redis
 from fastapi.params import Depends
 
 from backend.src import config as c
 from backend.src.tasks import parser
-from fastapi.responses import JSONResponse, StreamingResponse, Response
+from fastapi.responses import JSONResponse, StreamingResponse
 
 import uvicorn
 from fastapi import FastAPI, BackgroundTasks

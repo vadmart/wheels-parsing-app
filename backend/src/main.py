@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 import uvicorn
 from fastapi import FastAPI, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select, func
+from sqlalchemy import func
 
 from backend.src.config import async_redis_client
 from backend.src.db.database import SessionDep
@@ -20,7 +20,9 @@ from backend.src.helpers.utils import serialize_car, serialize_actual_car_activi
 from backend.src.auto_ria.services.remaining_requests_counter import \
     logger
 from backend.src.type.parser_data import ParserData
-
+from backend.src.db import new_models as models
+from sqlmodel import select
+from sqlalchemy.orm import selectinload
 app = FastAPI()
 
 origins = [c.ORIGIN]
@@ -51,17 +53,13 @@ async def check_remaining_requests(redis: Redis = Depends(async_redis_client)):
     return StreamingResponse(listen_to_channel(redis), media_type="text/event-stream")
 
 
-@app.get("/cars")
-async def get_cars(session: SessionDep):
-    cars = session.scalars(select(Car)).all()
-    response_data = []
-    for car in cars:
-        car_dict = serialize_car(session, car)
-        response_data.append(car_dict)
-    return response_data
+@app.get("/v2/cars/")
+async def get_cars(session: models.SessionDep):
+    cars = session.exec(select(models.ActualCarActivity).join(models.Announcement).join(models.Car)).all()
+    return cars
 
 
-@app.get("/actual-car-activities")
+@app.get("/v1/actual-car-activities")
 async def get_actual_car_activity(session: SessionDep):
     activities_list = []
     activities = session.scalars(select(ActualCarActivity)).all()
@@ -70,6 +68,12 @@ async def get_actual_car_activity(session: SessionDep):
         activities_list.append(activity_dict)
     return activities_list
 
+
+@app.get("/v2/actual-car-activities", response_model=list[models.ActualCarActivityPublic])
+async def get_actual_car_activity(session: models.SessionDep):
+    statement = select(models.ActualCarActivity)
+    activities = session.scalars(statement).all()
+    return activities
 
 @app.get("/cars/brands-and-models")
 async def cars_brands_and_models(session: SessionDep):

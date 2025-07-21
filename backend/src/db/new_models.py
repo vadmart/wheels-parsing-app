@@ -1,14 +1,13 @@
 import enum
 from datetime import datetime
-from typing import Iterable
+from typing import Iterable, Annotated
+
+from fastapi import Depends
 
 from backend.src import config as c
-from backend.src.db import database as prev_db
-from backend.src.db import models as prev_models
-import sqlalchemy.orm as prev_sql_orm
-from sqlalchemy import select as prev_select
-from slugify import slugify
-from sqlmodel import SQLModel, Field, Relationship, create_engine, Session, select, Enum, Column, UniqueConstraint
+from sqlmodel import SQLModel, Field, Relationship, create_engine, Session, Enum, Column, UniqueConstraint
+from pydantic import computed_field, ConfigDict
+from typing import ClassVar
 
 
 class BaseModel(SQLModel):
@@ -130,6 +129,72 @@ class ExternalModelID(BaseModel, table=True):
 
 engine = create_engine(
     f"postgresql+psycopg://{c.POSTGRES_USER}:{c.POSTGRES_PASSWORD}@{c.POSTGRES_HOST}:{c.POSTGRES_PORT}/new_wheels")
+
+
+class WheelWidthsRangePublic(SQLModel):
+    wheel_min_width: float
+    wheel_max_width: float
+
+
+class WheelETsRangePublic(SQLModel):
+    wheel_min_et: float
+    wheel_max_et: float
+
+
+class WheelRadiiRangePublic(SQLModel):
+    wheel_min_radius: float
+    wheel_max_radius: float
+
+
+class CarBrandPublic(SQLModel):
+    car_brand_name: str
+
+
+class CarModelPublic(SQLModel):
+    car_model_name: str
+    car_brand: CarBrandPublic | None
+
+
+class CarPublic(SQLModel):
+    car_model: CarModelPublic | None = Field(exclude=True)
+    year_of_issue: int
+    wheel_radii_range: WheelRadiiRangePublic | None
+    wheel_ets_range: WheelETsRangePublic | None
+    wheel_widths_range: WheelWidthsRangePublic | None
+    wheel_pcd: str | None = Field(default=None)
+
+    @computed_field(return_type=str | None)
+    def car_brand_name(self) -> str | None:
+        return self.car_model.car_brand.car_brand_name if self.car_model else None
+
+    @computed_field(return_type=str | None)
+    def car_model_name(self) -> str | None:
+        return self.car_model.car_model_name if self.car_model else None
+
+
+class AnnouncementPublic(SQLModel):
+    car: CarPublic | None
+    is_new: bool
+    car_race: int | None
+    announcement_created_at: datetime
+    announcement_page_url: str
+    external_announcement_id: int = Field(unique=True)
+
+
+class ActualCarActivityPublic(SQLModel):
+    announcement: AnnouncementPublic | None
+    fact_created_at: datetime
+    favorites_amount: int | None
+    views_amount: int
+    price: int
+
+
+def get_session():
+    with Session(engine) as session:
+        yield session
+
+
+SessionDep = Annotated[Session, Depends(get_session)]
 
 if __name__ == "__main__":
     pass

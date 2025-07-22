@@ -23,6 +23,7 @@ from backend.src.type.parser_data import ParserData
 from backend.src.db import new_models as models
 from sqlmodel import select
 from sqlalchemy.orm import selectinload
+
 app = FastAPI()
 
 origins = [c.ORIGIN]
@@ -75,6 +76,12 @@ async def get_actual_car_activity(session: models.SessionDep):
     activities = session.scalars(statement).all()
     return activities
 
+
+@app.get("/v2/cars/brands-and-models", response_model=list[models.CarBrandAUTORIAPublic])
+async def cars_brands_and_models(session: models.SessionDep):
+    return session.exec(select(models.CarBrand)).all()
+
+
 @app.get("/cars/brands-and-models")
 async def cars_brands_and_models(session: SessionDep):
     return session.scalars(select(CarsModels)).first().data
@@ -111,14 +118,14 @@ def statistics(session: SessionDep):
                       WheelETRange.wheel_max_et,
                       func.round(func.avg(ActualCarActivity.views_amount)).label("average_views"),
                       func.round(func.max(ActualCarActivity.views_amount)).label("max_views"))
-                .join(ActualCarActivity.car)
-                .join(Car.wheel_radiuses_range)
-                .join(Car.wheel_et_range)
-                .group_by(Car.wheel_pcd,
-                          WheelRadiusesRange.wheel_min_radius,
-                          WheelRadiusesRange.wheel_max_radius,
-                          WheelETRange.wheel_min_et,
-                          WheelETRange.wheel_max_et))
+        .join(ActualCarActivity.car)
+        .join(Car.wheel_radiuses_range)
+        .join(Car.wheel_et_range)
+        .group_by(Car.wheel_pcd,
+                  WheelRadiusesRange.wheel_min_radius,
+                  WheelRadiusesRange.wheel_max_radius,
+                  WheelETRange.wheel_min_et,
+                  WheelETRange.wheel_max_et))
     for row in auto_data_with_average_views:
         response_data.append(row._asdict())
     response_data.sort(key=lambda x: x["average_views"], reverse=True)
@@ -128,7 +135,9 @@ def statistics(session: SessionDep):
 @app.get("/statistics/announcements-amount")
 def announcements_amount(session: SessionDep):
     response_data = []
-    announcements_amount_query = session.query(Car.car_brand, Car.is_new, func.count(Car.car_id).label("announcements_amount")).group_by(Car.car_brand, Car.is_new)
+    announcements_amount_query = session.query(Car.car_brand, Car.is_new,
+                                               func.count(Car.car_id).label("announcements_amount")).group_by(
+        Car.car_brand, Car.is_new)
     for row in announcements_amount_query:
         row_dict = row._asdict()
         row_dict["is_new"] = str(row_dict["is_new"])

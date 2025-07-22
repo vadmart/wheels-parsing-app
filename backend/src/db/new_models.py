@@ -146,13 +146,40 @@ class WheelRadiiRangePublic(SQLModel):
     wheel_max_radius: float
 
 
-class CarBrandPublic(SQLModel):
-    car_brand_name: str
-
-
 class CarModelPublic(SQLModel):
     car_model_name: str
-    car_brand: CarBrandPublic | None
+    external_model_id: list["ExternalModelIDPublic"] = Field(exclude=True)
+
+
+class CarModelAUTORIAPublic(CarModelPublic):
+
+    @computed_field
+    @property
+    def auto_ria_id(self) -> int:
+        return list(filter(lambda obj: obj.service_name == ServiceName.AUTO_RIA, self.external_model_id))[0].external_id
+
+
+class CarBrandPublic(SQLModel):
+    car_brand_name: str
+    external_brand_id: list["ExternalBrandIDPublic"] = Field(exclude=True)
+    cars_models: list[CarModelAUTORIAPublic]
+
+
+class CarBrandAUTORIAPublic(CarBrandPublic):
+    @computed_field
+    @property
+    def auto_ria_id(self) -> int:
+        return list(filter(lambda obj: obj.service_name == ServiceName.AUTO_RIA, self.external_brand_id))[0].external_id
+
+
+class ExternalBrandIDPublic(SQLModel):
+    service_name: ServiceName = Field(sa_column=Column(Enum(ServiceName)))
+    external_id: str
+
+
+class ExternalModelIDPublic(SQLModel):
+    service_name: ServiceName = Field(sa_column=Column(Enum(ServiceName)))
+    external_id: str
 
 
 class CarPublic(SQLModel):
@@ -164,10 +191,12 @@ class CarPublic(SQLModel):
     wheel_pcd: str | None = Field(default=None)
 
     @computed_field(return_type=str | None)
+    @property
     def car_brand_name(self) -> str | None:
         return self.car_model.car_brand.car_brand_name if self.car_model else None
 
     @computed_field(return_type=str | None)
+    @property
     def car_model_name(self) -> str | None:
         return self.car_model.car_model_name if self.car_model else None
 

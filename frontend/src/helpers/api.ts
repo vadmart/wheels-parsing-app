@@ -1,5 +1,5 @@
 import {transformActivitiesToMRTRow} from "@/helpers/utils";
-import {ActualCarActivity, AnnouncementsAmountForBrand, StatisticsInfo} from "@/types";
+import {ActualCarActivity, AnnouncementsAmountForBrand, StatisticsInfo} from "@/types/api";
 import { CarBrand } from "@/types/api";
 import { MRT_ActualCarActivity } from "@/types/mrt";
 import { ParserData, ParserTask } from "@/types/parser";

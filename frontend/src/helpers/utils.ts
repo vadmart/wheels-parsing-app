@@ -1,4 +1,4 @@
-import {ActualCarActivity} from "@/types";
+import {ActualCarActivity} from "@/types/api";
 import {MRT_ActualCarActivity} from "@/types/mrt";
 
 // #TODO: refactor this code

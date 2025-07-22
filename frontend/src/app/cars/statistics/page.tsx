@@ -4,7 +4,7 @@ import { MaterialReactTable, MRT_ColumnDef, useMaterialReactTable } from "materi
 import { Box } from "@mui/material";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { MRT_Statistics } from "@/types/mrt";
-import { AnnouncementsAmountForBrand, StatisticsInfo} from "@/types";
+import { AnnouncementsAmountForBrand, StatisticsInfo} from "@/types/api";
 import { fetchAnnouncementsAmount, fetchStatistics } from "@/helpers/api";
 import { SearchContext } from "@/contexts/searchContext";
 import { PieChart } from "@mui/x-charts/PieChart";

@@ -148,6 +148,7 @@ class WheelRadiiRangePublic(SQLModel):
 
 class CarModelPublic(SQLModel):
     car_model_name: str
+    car_brand: "CarBrandPublic" = Field(exclude=True)
     external_model_id: list["ExternalModelIDPublic"] = Field(exclude=True)
 
 
@@ -155,20 +156,21 @@ class CarModelAUTORIAPublic(CarModelPublic):
 
     @computed_field
     @property
-    def auto_ria_id(self) -> int:
+    def auto_ria_id(self) -> str:
         return list(filter(lambda obj: obj.service_name == ServiceName.AUTO_RIA, self.external_model_id))[0].external_id
 
 
 class CarBrandPublic(SQLModel):
     car_brand_name: str
     external_brand_id: list["ExternalBrandIDPublic"] = Field(exclude=True)
-    cars_models: list[CarModelAUTORIAPublic]
 
 
 class CarBrandAUTORIAPublic(CarBrandPublic):
+    cars_models: list[CarModelAUTORIAPublic]
+
     @computed_field
     @property
-    def auto_ria_id(self) -> int:
+    def auto_ria_id(self) -> str:
         return list(filter(lambda obj: obj.service_name == ServiceName.AUTO_RIA, self.external_brand_id))[0].external_id
 
 

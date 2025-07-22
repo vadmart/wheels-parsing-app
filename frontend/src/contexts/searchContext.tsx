@@ -12,7 +12,7 @@ export const SearchContext = createContext<SearchContextType>({
     setSearchTerm: () => {}
 });
 
-export const SearchProvider = ({ children }) => {
+export const SearchProvider = ({ children }: {children: any}) => {
   const [searchTerm, setSearchTerm] = useState('');
 
   return (

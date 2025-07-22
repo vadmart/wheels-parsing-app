@@ -57,13 +57,24 @@ export type AnnouncementsAmountForBrand = {
     announcements_amount: number
 }
 
+// export type CarModel = {
+//     name: string,
+//     value: number
+// }
+
+// export type CarBrand = {
+//     name: string,
+//     value: number,
+//     models: CarModel[]
+// }
+
 export type CarModel = {
-    name: string,
-    value: number
+    car_model_name: string,
+    auto_ria_id: string
 }
 
 export type CarBrand = {
-    name: string,
-    value: number,
-    models: CarModel[]
+    car_brand_name: string,
+    cars_models: CarModel[],
+    auto_ria_id: string
 }

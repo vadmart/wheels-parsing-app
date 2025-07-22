@@ -13,9 +13,10 @@ import TableTopBar from '@/app/ui/cars/actual-car-activities/TableTopBar';
 import {Link} from '@mui/material';
 import {SearchContext} from '@/contexts/searchContext';
 import ACADispatchProvider from '@/contexts/ACADispatchContext';
+import { ActualCarActivity } from '@/types/api';
 
 export default function ActualCarActivityPage() {
-    const [activities, setActivities] = useState([] as MRT_ActualCarActivity[]);
+    const [activities, setActivities] = useState([] as ActualCarActivity[]);
     const {searchTerm} = useContext(SearchContext);
 
 
@@ -33,58 +34,62 @@ export default function ActualCarActivityPage() {
         })
     }, []);
 
-    const columns = useMemo<MRT_ColumnDef<MRT_ActualCarActivity>[]>(
+    const columns = useMemo<MRT_ColumnDef<ActualCarActivity>[]>(
         () => [
             {
-                header: 'Ідентифікатор автомобіля',
-                accessorKey: 'car_id',
+                header: 'Ідентифікатор оголошення',
+                accessorFn: aca => aca.announcement.external_announcement_id,
+                id: 'announcement_id',
                 Cell: ({ renderedCellValue, row }) => (
-                    <Link href={row.original.car_page_url} target={"_blank"}>{renderedCellValue}</Link>
+                    <Link href={row.original.announcement.announcement_page_url} target={"_blank"}>{renderedCellValue}</Link>
                 )
             },
             {
                 header: 'Бренд автомобіля',
-                accessorKey: 'car_brand'
+                accessorKey: 'announcement.car.car_brand_name'
             },
             {
                 header: 'Модель автомобіля',
-                accessorKey: 'car_model'
+                accessorKey: 'announcement.car.car_model_name'
             },
             {
                 header: 'Рік випуску автомобіля',
-                accessorKey: 'year_of_issue'
+                accessorKey: 'announcement.car.year_of_issue'
             },
             {
                 header: 'Статус',
-                accessorFn: car => (car.is_new) ? 'Новий' : 'Вживаний'
+                accessorFn: aca => (aca.announcement.is_new) ? 'Новий' : 'Вживаний'
             },
             {
                 header: 'Діапазон радіусів дисків',
-                accessorFn: (aca) => (aca.wheel_min_radius && aca.wheel_max_radius) ? `${aca.wheel_min_radius} - ${aca.wheel_max_radius}` : '-',
+                accessorFn: (aca) => (!!aca.announcement.car.wheel_radii_range) ? 
+                `${aca.announcement.car.wheel_radii_range.wheel_min_radius} - ${aca.announcement.car.wheel_radii_range.wheel_max_radius}` : '-',
                 id: 'wheels_radiuses_range'
             },
             {
                 header: 'Діапазон вильотів дисків',
-                accessorFn: (aca) => (aca.wheel_min_et && aca.wheel_max_et) ? `${aca.wheel_min_et} - ${aca.wheel_max_et}` : '-',
+                accessorFn: (aca) => (!!aca.announcement.car.wheel_ets_range) ? 
+                `${aca.announcement.car.wheel_ets_range.wheel_min_et} - ${aca.announcement.car.wheel_ets_range.wheel_max_et}` : '-',
                 id: 'wheels_et_range'
             },
             {
                 header: 'Діапазон ширин дисків',
-                accessorFn: (aca) => (aca.wheel_min_width && aca.wheel_max_width) ? `${aca.wheel_min_width} - ${aca.wheel_max_width}` : '-',
+                accessorFn: (aca) => (!!aca.announcement.car.wheel_widths_range) ? 
+                `${aca.announcement.car.wheel_widths_range.wheel_min_width} - ${aca.announcement.car.wheel_widths_range.wheel_max_width}` : '-',
                 id: 'wheels_widths_range'
             },
             {
                 header: 'Розготівля автомобіля',
-                accessorKey: 'wheel_pcd'
+                accessorKey: 'announcement.car.wheel_pcd'
             },
             {
                 header: 'Пробіг',
-                accessorFn: (aca) => (!!aca.race) ? aca.race * 1000 : "-",
+                accessorFn: (aca) => (!!aca.announcement.car_race) ? aca.announcement.car_race * 1000 : "-",
                 id: 'race'
             },
             {
                 header: 'Дата створення оголошення',
-                accessorFn: (aca) => new Date(aca.announcement_created_at),
+                accessorFn: (aca) => new Date(aca.announcement.announcement_created_at),
                 id: 'announcement_created_at',
                 Cell: ({cell}) => formatDate(cell.getValue<Date>())
             },

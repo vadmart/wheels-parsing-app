@@ -17,9 +17,9 @@ export type Car = {
     car_brand_name: string,
     car_model_name: string,
     year_of_issue: number,
-    wheel_radii_range: WheelRadiiRange,
-    wheel_ets_range: WheelETsRange,
-    wheel_widths_range: WheelWidthsRange,
+    wheel_radii_range: WheelRadiiRange | null,
+    wheel_ets_range: WheelETsRange | null,
+    wheel_widths_range: WheelWidthsRange | null,
     wheel_pcd: string,
 }
 

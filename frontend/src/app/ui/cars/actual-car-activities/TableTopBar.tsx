@@ -14,11 +14,12 @@ import {fetchActualCarActivities} from "@/helpers/api";
 import {useContext} from "react";
 import {ACADispatchContext} from "@/contexts/ACADispatchContext";
 import ParserDataProvider from '@/contexts/ParserDataContext';
+import { ActualCarActivity } from '@/types/api';
 
-export default function TableTopBar({table}: {table: MRT_TableInstance<MRT_ActualCarActivity>}) {
+export default function TableTopBar({table}: {table: MRT_TableInstance<ActualCarActivity>}) {
     console.log(table.getRowModel());
     const setActivities = useContext(ACADispatchContext);
-    const handleExportRowsToExcel = (rows: MRT_Row<MRT_ActualCarActivity>[]) => {
+    const handleExportRowsToExcel = (rows: MRT_Row<ActualCarActivity>[]) => {
         const formattedData = rows.map((row) => {
             const rowData: Record<string, never> = {};
             row.getAllCells().forEach(cell => {

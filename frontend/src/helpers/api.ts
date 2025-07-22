@@ -4,10 +4,10 @@ import { CarBrand } from "@/types/api";
 import { MRT_ActualCarActivity } from "@/types/mrt";
 import { ParserData, ParserTask } from "@/types/parser";
 
-export async function fetchActualCarActivities(): Promise<MRT_ActualCarActivity[]> {
-    const response = await fetch(process.env.NEXT_PUBLIC_API_ORIGIN + "/actual-car-activities");
+export async function fetchActualCarActivities(): Promise<ActualCarActivity[]> {
+    const response = await fetch(process.env.NEXT_PUBLIC_API_ORIGIN + "/v2/actual-car-activities");
     const data = await response.json() as ActualCarActivity[];
-    return transformActivitiesToMRTRow(data)
+    return data;
 }
 
 export async function fetchCarsModels(): Promise<CarBrand[]> {

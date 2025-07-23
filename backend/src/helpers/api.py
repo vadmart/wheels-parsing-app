@@ -1,3 +1,5 @@
+from typing_extensions import Any
+
 import backend.src.config as c
 import logging
 from datetime import datetime
@@ -6,6 +8,7 @@ import requests
 from requests import Response
 
 from backend.src.auto_ria.helpers.api import auto_ria_fetch_json_response_data
+from backend.src.auto_ria.types.api import SearchResultCommonDataDict
 from backend.src.type.api_data import SearchedAutoData, CarData, WheelsData
 
 logger = logging.getLogger(__name__)
@@ -146,7 +149,7 @@ def fetch_new_auto_data(auto_id_val: int) -> CarData | None:
             "views_amount": views_amount}
 
 
-def fetch_auto_data(searched_auto_data: SearchedAutoData) -> CarData | None:
+def fetch_auto_data(searched_auto_data: SearchResultCommonDataDict) -> CarData | None:
     auto_id, auto_type = int(searched_auto_data["id"]), searched_auto_data["type"]
     match auto_type:
         case "UsedAuto":

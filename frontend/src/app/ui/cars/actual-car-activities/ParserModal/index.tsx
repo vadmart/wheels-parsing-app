@@ -19,13 +19,13 @@ import Incrementor from "./Incrementor";
 import CarsModelsContext from "@/contexts/CarsModelsContext";
 import ParserForm from "./ParserForm";
 import { FormGrid, FormRow, FormColumn } from "./Form";
-import { ParserDataContext } from "@/contexts/ParserDataContext";
+import { ParsersDataContext } from "@/contexts/ParserDataContext";
 import { ParserTask, ParserTaskInfo } from "@/types/parser";
 import ParserTableButton from "../ParserTableButton";
 
 
 export default function ParserModal() {
-    const parsersData = useContext(ParserDataContext);
+    const parsersData = useContext(ParsersDataContext);
     const [open, setOpen] = useState<boolean>(false);
     const [carsModels, setCarsModels] = useState<CarBrand[]>([]);
     const [runningTasks, setRunningTasks] = useState<ParserTask[]>([]);

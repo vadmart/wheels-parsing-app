@@ -11,7 +11,7 @@ export async function fetchActualCarActivities(): Promise<ActualCarActivity[]> {
 }
 
 export async function fetchCarsModels(): Promise<CarBrand[]> {
-    const response = await fetch(process.env.NEXT_PUBLIC_API_ORIGIN + '/cars/brands-and-models');
+    const response = await fetch(process.env.NEXT_PUBLIC_API_ORIGIN + '/v2/cars/brands-and-models');
     return await response.json() as CarBrand[]
 }
 

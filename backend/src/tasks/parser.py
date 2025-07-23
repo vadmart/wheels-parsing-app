@@ -1,15 +1,16 @@
 import json
 
-from requests import session
+from typing_extensions import Any, Dict
 
 import backend.src.config as c
-from backend.src.auto_ria.helpers.api import auto_ria_fetch_json_response_data
+from backend.src.auto_ria.helpers.api import auto_ria_search_auto
+from backend.src.auto_ria.types.api import SearchedAutoDict
 from backend.src.db.utils import create_auto_with_wheels
 from backend.src.helpers.api import fetch_auto_data
 from backend.src.helpers.api import fetch_car_activity
 from sqlalchemy.orm import Session
 
-from backend.src.db.models import ActualCarActivity, Car
+from backend.src.db.models import ActualCarActivity
 from backend.src.db.database import engine
 from backend.src import celery_app
 from backend.src.helpers.utils import serialize_actual_car_activity
@@ -19,20 +20,19 @@ from backend.src.helpers.utils import serialize_actual_car_activity
 def start_parser(start_page: int = 1,
                  end_page: int = 1,
                  count: int = 100,
-                 car_brand_id: int = None,
-                 car_model_id: int = None):
+                 car_brand_id: str = None,
+                 car_model_id: str = None):
+    params: Dict[str, Any] = {
+        "marka_id[0]": car_brand_id,
+        "model_id[0]": car_model_id
+    }
     with Session(engine) as ses:
         redis = c.redis_client()
         with redis.pubsub() as listener:
             listener.subscribe("sse:general")
             for page in range(start_page, end_page + 1):
-                url = f"{c.AUTO_RIA_BASE_API_URL}/auto/search/?api_key={c.AUTO_RIA_API_KEY}&page={page}"
-                if car_brand_id:
-                    url += f"&marka_id[0]={car_brand_id}"
-                if car_model_id:
-                    url += f"&model_id[0]={car_model_id}"
-                searched_autos = auto_ria_fetch_json_response_data(
-                    url)
+                params["page"] = page
+                searched_autos = auto_ria_search_auto(params=params)
                 if searched_autos:
                     for searched_auto_data in searched_autos["result"]["search_result_common"]["data"]:
                         auto_data = fetch_auto_data(searched_auto_data)

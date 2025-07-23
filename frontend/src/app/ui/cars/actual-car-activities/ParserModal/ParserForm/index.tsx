@@ -5,11 +5,11 @@ import CarsModelsContext from "@/contexts/CarsModelsContext";
 import { FormControl, InputLabel, MenuItem } from "@mui/material";
 import ParserNumberField from "../../ParserNumberField";
 import { FormColumn, FormRow } from "../Form";
-import { ParserDataContext } from "@/contexts/ParserDataContext";
+import { ParsersDataContext } from "@/contexts/ParserDataContext";
 
 export default function ParserForm() {
     const carsModels = useContext(CarsModelsContext);
-    const parsersData = useContext(ParserDataContext);
+    const parsersData = useContext(ParsersDataContext);
     // Keep track of this component's index in the array
     const dataIndRef = useRef<number>(-1);
     const [selectedBrand, setSelectedBrand] = useState<Omit<CarBrand, 'models'>>();
@@ -17,16 +17,16 @@ export default function ParserForm() {
     const [startPage, setStartPage] = useState<number>(1);
     const [endPage, setEndPage] = useState<number>(1);
     
-    const modelsByBrand = carsModels.find(brand => brand.value === selectedBrand?.value)?.models;
+    const modelsByBrand = carsModels.find(brand => brand.auto_ria_id === selectedBrand?.auto_ria_id)?.cars_models;
     
     // Initialize the form's data in the ref array
     useEffect(() => {
         if (parsersData?.current) {
             // Add a new entry and store its index
             dataIndRef.current = parsersData.current.push({
-                brand_id: 0,
+                brand_id: '',
                 brand_name: '',
-                model_id: 0,
+                model_id: '',
                 model_name: '',
                 start_page: startPage,
                 end_page: endPage
@@ -50,17 +50,17 @@ export default function ParserForm() {
         ) {
             const currParsersData = parsersData.current[dataIndRef.current];
             parsersData.current[dataIndRef.current] = {
-                brand_name: selectedBrand?.name || currParsersData.brand_name,
-                brand_id: selectedBrand?.value || currParsersData.brand_id,
-                model_name: selectedModel?.name || currParsersData.model_name,
-                model_id: selectedModel?.value || currParsersData.model_id,
+                brand_name: selectedBrand?.car_brand_name || currParsersData.brand_name,
+                brand_id: selectedBrand?.auto_ria_id || currParsersData.brand_id,
+                model_name: selectedModel?.car_model_name || currParsersData.model_name,
+                model_id: selectedModel?.auto_ria_id || currParsersData.model_id,
                 start_page: startPage,
                 end_page: endPage
             };
 
             console.log('Updated parser data:', parsersData.current);
         }
-    }, [selectedBrand?.value, selectedModel?.value, startPage, endPage]);
+    }, [selectedBrand?.auto_ria_id, selectedModel?.auto_ria_id, startPage, endPage]);
     
     const handleSelectBrand = (event: SelectChangeEvent) => {
         setSelectedBrand(JSON.parse(event.target.value));
@@ -96,7 +96,7 @@ export default function ParserForm() {
                 >
                     {/* <MenuItem value={0}>Всі бренди</MenuItem> */}
                     {carsModels.map(brand => (
-                        <MenuItem value={JSON.stringify({...brand, models: undefined})} key={brand.value}>{brand.name}</MenuItem>
+                        <MenuItem value={JSON.stringify({...brand, models: undefined})} key={brand.auto_ria_id}>{brand.car_brand_name}</MenuItem>
                     ))}
                 </Select>
             </FormControl>
@@ -111,7 +111,7 @@ export default function ParserForm() {
                 >
                     {/* <MenuItem value={0}>Всі моделі</MenuItem> */}
                     {modelsByBrand && modelsByBrand.map(model => (
-                        <MenuItem value={JSON.stringify(model)} key={model.value}>{model.name}</MenuItem>
+                        <MenuItem value={JSON.stringify(model)} key={model.auto_ria_id}>{model.car_model_name}</MenuItem>
                     ))}
                 </Select>
             </FormControl>

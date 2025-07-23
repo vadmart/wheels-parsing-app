@@ -1,10 +1,10 @@
 import React, {createContext, useRef} from 'react';
 import { ParserData } from '@/types/parser';
 
-export const ParserDataContext = createContext<React.RefObject<ParserData[]> | null>(null);
+export const ParsersDataContext = createContext<React.RefObject<ParserData[]> | null>(null);
 
-function ParserDataProvider({ children }: { children: React.ReactNode }) {
-    const parserDataRef = useRef<ParserData[]>([]);
-    return <ParserDataContext.Provider value={parserDataRef}>{children}</ParserDataContext.Provider>
+function ParsersDataProvider({ children }: { children: React.ReactNode }) {
+    const parsersDataRef = useRef<ParserData[]>([]);
+    return <ParsersDataContext.Provider value={parsersDataRef}>{children}</ParsersDataContext.Provider>
 }
-export default ParserDataProvider;
+export default ParsersDataProvider;

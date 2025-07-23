@@ -1,35 +1,71 @@
-from typing_extensions import TypedDict, Dict, Any, List
+from typing_extensions import List, Optional
+from copy import deepcopy
+from typing import Optional, Type, TypeVar
+
+from pydantic import BaseModel, create_model
+
+BaseModelT = TypeVar('BaseModelT', bound=BaseModel)
 
 
-class AdditionalParamsDict(TypedDict):
-    lang_id: int
-    page: int
-    view_type_id: int
-    target: str
-    section: str
-    catalog_name: str
-    elastica: bool
-    nodejs: bool
+def to_optional(model: Type[BaseModelT], model_name: Optional[str] = None) -> Type[BaseModelT]:
+    """
+    Create a new BaseModel with the exact same fields as `model`
+    but making them all optional
+    """
+    all_annotations = {}
+    # Workaround to retrieve the passed type and not the resolved one
+    # (e.g. `str` with constraints that resolved in `ConstrainedStrValue`)
+    for base in reversed(model.__bases__):
+        all_annotations.update(getattr(base, '__annotations__', {}))
+    all_annotations.update(model.__annotations__)
+
+    field_definitions = {}
+
+    for field_name, field in model.model_fields.items():
+        optional_field_info = deepcopy(field.field_info)
+        # Do not change default value of fields that are already optional
+        if optional_field_info.default is ...:
+            optional_field_info.default = None
+
+        field_type = all_annotations.get(field_name, field.outer_type_)
+        field_definitions[field_name] = (field_type, optional_field_info)
+
+    return create_model(
+        model_name or f'Optional{model.__name__}',
+        __base__=model,
+        **field_definitions  # type: ignore[arg-type]
+    )
 
 
-class SearchResultCommonDataDict(TypedDict):
-    id: str
-    type: str
+class AdditionalParams(BaseModel):
+    lang_id: Optional[int]
+    page: Optional[int]
+    view_type_id: Optional[int]
+    target: Optional[str]
+    section: Optional[str]
+    catalog_name: Optional[str]
+    elastica: Optional[bool]
+    nodejs: Optional[bool]
 
 
-class SearchResultCommonDict(TypedDict):
+class SearchResultCommonData(BaseModel):
+    id: Optional[str]
+    type: Optional[str]
+
+
+class SearchResultCommon(BaseModel):
+    count: Optional[int]
+    last_id: Optional[int]
+    data: Optional[list[SearchResultCommonData]]  # Generic type since the content is variable
+
+
+class SearchResult(BaseModel):
+    ids: Optional[List[int]]
     count: int
     last_id: int
-    data: list[SearchResultCommonDataDict]  # Generic type since the content is variable
 
 
-class SearchResultDict(TypedDict):
-    ids: List[int]
-    count: int
-    last_id: int
-
-
-class ActiveMarkaDict(TypedDict):
+class ActiveMarka(BaseModel):
     lang_id: int
     marka_id: int
     name: str
@@ -42,27 +78,27 @@ class ActiveMarkaDict(TypedDict):
     fit: int
 
 
-class ActiveModelDict(TypedDict):
+class ActiveModel(BaseModel):
     pass  # Placeholder for future implementation
 
 
-class ActiveStateDict(TypedDict):
+class ActiveState(BaseModel):
     pass  # Placeholder for future implementation
 
 
-class ActiveCityDict(TypedDict):
+class ActiveCity(BaseModel):
     pass  # Placeholder for future implementation
 
 
-class ReviesDict(TypedDict):
+class Revies(BaseModel):
     pass  # Placeholder for future implementation
 
 
-class UserAutoPositionsDict(TypedDict):
+class UserAutoPositions(BaseModel):
     pass  # Placeholder for future implementation
 
 
-class SearchParamsAllDict(TypedDict):
+class SearchParamsAll(BaseModel):
     categori_id: int
     bodystyle: List[int]
     marka_id: List[int]
@@ -131,20 +167,9 @@ class SearchParamsAllDict(TypedDict):
     fuel_id: List[int]
     country: List[int]
 
-
-class SearchParamsDict(TypedDict):
-    all: SearchParamsAllDict
-    cleaned: "CleanedDict"
-
-
-class AdditionalDict(TypedDict):
-    user_auto_positions: UserAutoPositionsDict
-    search_params: SearchParamsDict
-
-
-class CleanedDict(TypedDict):
-    category_id: int
-    bodystyle: List[int]
+class Cleaned(BaseModel):
+    category_id: Optional[int]
+    bodystyle: Optional[List[int]]
     marka_id: List[int]
     model_id: List[int]
     s_yers: List[int]
@@ -152,13 +177,13 @@ class CleanedDict(TypedDict):
     price_ot: str
     price_do: str
     currency: str
-    auctionPossible: str
-    state: List[int]
-    city: List[int]
+    auctionPossible: Optional[str]
+    state: Optional[List[int]]
+    city: Optional[List[int]]
     auto_options: List[int]
-    type: List[str]
-    engineVolumeFrom: float
-    engineVolumeTo: float
+    type: Optional[List[str]]
+    engineVolumeFrom: Optional[float]
+    engineVolumeTo: Optional[float]
     powerFrom: str
     powerTo: str
     power_name: str
@@ -182,39 +207,49 @@ class CleanedDict(TypedDict):
     country: List[int]
 
 
-class ResultDict(TypedDict):
-    search_result: SearchResultDict
-    search_result_common: SearchResultCommonDict
-    active_marka: ActiveMarkaDict
-    active_model: ActiveModelDict
-    active_state: ActiveStateDict
-    active_city: ActiveCityDict
-    revies: ReviesDict
+class SearchParams(BaseModel):
+    all: SearchParamsAll
+    cleaned: Cleaned
+
+
+class Additional(BaseModel):
+    user_auto_positions: UserAutoPositions
+    search_params: SearchParams
+
+
+class Result(BaseModel):
+    search_result: SearchResult
+    search_result_common: SearchResultCommon
+    active_marka: ActiveMarka
+    active_model: ActiveModel
+    active_state: Optional[ActiveState]
+    active_city: Optional[ActiveCity]
+    revies: Optional[Revies]
     isCommonSearch: bool
-    additional: AdditionalDict
+    additional: Additional
     query_string: str
 
 
-class SearchedAutoDict(TypedDict):
-    additional_params: AdditionalParamsDict
-    result: ResultDict
+class SearchedAuto(BaseModel):
+    additional_params: AdditionalParams
+    result: Result
 
 
-class Price(TypedDict):
+class Price(BaseModel):
     EUR: str
     UAH: str
     USD: str
 
 
-class InfotechReport(TypedDict):
+class InfotechReport(BaseModel):
     vin: str
 
 
-class PlateNumberData(TypedDict):
+class PlateNumberData(BaseModel):
     text: str
 
 
-class LevelData(TypedDict):
+class LevelData(BaseModel):
     expireDate: str
     hotType: str
     label: int
@@ -222,7 +257,7 @@ class LevelData(TypedDict):
     period: int
 
 
-class PhotoData(TypedDict):
+class PhotoData(BaseModel):
     all: List[int]
     count: int
     seoLinkB: str
@@ -231,11 +266,11 @@ class PhotoData(TypedDict):
     seoLinkSX: str
 
 
-class UserPhoneData(TypedDict):
+class UserPhoneData(BaseModel):
     phone: str
 
 
-class StateData(TypedDict):
+class StateData(BaseModel):
     cityId: int
     linkToCatalog: str
     name: str
@@ -245,7 +280,7 @@ class StateData(TypedDict):
     title: str
 
 
-class Dealer:
+class Dealer(BaseModel):
     id: int
     isReliable: bool
     link: str
@@ -257,14 +292,14 @@ class Dealer:
     verified: bool
 
 
-class TechnicalCondition(TypedDict):
+class TechnicalCondition(BaseModel):
     annotation: str
     id: int
     langId: int
     title: str
 
 
-class AutoData:
+class AutoData(BaseModel):
     fuelNameEng: str
     isSold: bool
     withVideo: bool
@@ -300,7 +335,7 @@ class AutoData:
     onModeration: bool
 
 
-class AutoInfoBar(TypedDict):
+class AutoInfoBar(BaseModel):
     abroad: bool
     confiscatedCar: bool
     custom: bool
@@ -309,24 +344,24 @@ class AutoInfoBar(TypedDict):
     underCredit: bool
 
 
-class CodedVin(TypedDict):
+class CodedVin(BaseModel):
     iv: str
     text: str
 
 
-class Color(TypedDict):
+class Color(BaseModel):
     eng: str
     hex: str
     name: str
 
 
-class CheckedVin(TypedDict):
+class CheckedVin(BaseModel):
     isShow: bool
     orderId: int
     vin: str
 
 
-class AutoInfo(TypedDict):
+class AutoInfo(BaseModel):
     markId: int
     prices: List[Price]
     infoBarText: str

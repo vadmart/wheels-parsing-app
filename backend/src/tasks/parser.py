@@ -4,7 +4,7 @@ from typing_extensions import Any, Dict
 
 import backend.src.config as c
 from backend.src.auto_ria.helpers.api import auto_ria_search_auto
-from backend.src.auto_ria.types.api import SearchedAutoDict
+from backend.src.auto_ria.types.api import SearchedAuto
 from backend.src.db.utils import create_auto_with_wheels
 from backend.src.helpers.api import fetch_auto_data
 from backend.src.helpers.api import fetch_car_activity
@@ -34,7 +34,7 @@ def start_parser(start_page: int = 1,
                 params["page"] = page
                 searched_autos = auto_ria_search_auto(params=params)
                 if searched_autos:
-                    for searched_auto_data in searched_autos["result"]["search_result_common"]["data"]:
+                    for searched_auto_data in searched_autos.result.search_result_common.data:
                         auto_data = fetch_auto_data(searched_auto_data)
                         if not auto_data:
                             continue

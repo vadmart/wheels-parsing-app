@@ -7,8 +7,8 @@ from datetime import datetime
 import requests
 from requests import Response
 
-from backend.src.auto_ria.helpers.api import auto_ria_fetch_json_response_data
-from backend.src.auto_ria.types.api import SearchResultCommonDataDict
+from backend.src.auto_ria.helpers.api import auto_ria_fetch_json_response_data, auto_ria_fetch_auto_data
+from backend.src.auto_ria.types.api import SearchResultCommonData
 from backend.src.type.api_data import SearchedAutoData, CarData, WheelsData
 
 logger = logging.getLogger(__name__)
@@ -101,18 +101,17 @@ def fetch_auto_disks(auto_id: int, make: str, model: str, year: int) -> WheelsDa
 
 
 def fetch_used_auto_data(auto_id_val: int) -> CarData | None:
-    auto_info = auto_ria_fetch_json_response_data(
-        f"{c.AUTO_RIA_BASE_API_URL}/auto/info?api_key={c.AUTO_RIA_API_KEY}&auto_id={auto_id_val}")
+    auto_info = auto_ria_fetch_auto_data(auto_id_val)
     if not auto_info:
         return
-    auto_parameters = auto_info.get("autoData")
-    make: str = auto_info["markNameEng"]
-    model: str = auto_info["modelNameEng"]
-    year: int = auto_parameters["year"]
-    race: int = auto_parameters["raceInt"]
-    announcement_created_at: datetime = datetime.fromisoformat(auto_info["addDate"])
-    price: int = auto_info["USD"]
-    link_to_view: str = "https://auto.ria.com" + auto_info["linkToView"]
+    auto_parameters = auto_info.autoData
+    make: str = auto_info.markNameEng
+    model: str = auto_info.modelNameEng
+    year: int = auto_parameters.year
+    race: int = auto_parameters.raceInt
+    announcement_created_at: datetime = datetime.fromisoformat(auto_info.addDate)
+    price: int = auto_info.USD
+    link_to_view: str = "https://auto.ria.com" + auto_info.linkToView
     wheels_data = fetch_auto_disks(auto_id_val, make, model, year)
     return {"car_id": auto_id_val,
             "price": price,
@@ -149,8 +148,8 @@ def fetch_new_auto_data(auto_id_val: int) -> CarData | None:
             "views_amount": views_amount}
 
 
-def fetch_auto_data(searched_auto_data: SearchResultCommonDataDict) -> CarData | None:
-    auto_id, auto_type = int(searched_auto_data["id"]), searched_auto_data["type"]
+def fetch_auto_data(searched_auto_data: SearchResultCommonData) -> CarData | None:
+    auto_id, auto_type = int(searched_auto_data.id), searched_auto_data.type
     match auto_type:
         case "UsedAuto":
             return fetch_used_auto_data(auto_id)

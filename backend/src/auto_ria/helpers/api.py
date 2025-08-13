@@ -1,32 +1,28 @@
+from datetime import datetime
+
 import requests
 import logging
-from requests import Response
-from backend.src.auto_ria.services.remaining_requests_counter import \
-    RemainingRequestsCounterSingleton as CounterSingleton
+from backend.src.auto_ria.services.remaining_requests_counter import RemainingRequestsCounter
 from backend.src import config
-from backend.src.auto_ria.types.api import SearchedAuto, AutoInfo
+from backend.src.auto_ria.types.api import SearchedAuto, AnnouncementInfo, SearchResultCommonData, \
+    AutoData
+from backend.src.helpers.api import fetch_json_response_data, fetch_plain_text_response_data
+from backend.src.type.api_data import AnnouncementData, AnnouncementStatistics, CarData
+from backend.src.wheel_size.helpers.api import fetch_auto_disks
 
 logger = logging.getLogger(__name__)
 
 
-def auto_ria_fetch_response_data(url: str,
-                                 params: dict = None) -> Response | None:
-    counter = CounterSingleton.get_instance()
-    try:
-        response = requests.get(url, params=params)
-        response.raise_for_status()
-        counter.decrease()
-        return response
-    except requests.exceptions.RequestException as e:
-        logger.error(e)
-        if e.response.status_code == 429:
-            counter.reset()
-
-
 def auto_ria_fetch_json_response_data(url: str,
                                       params: dict = None) -> dict | None:
-    data = auto_ria_fetch_response_data(url=url, params=params)
-    return data.json() if data else None
+    try:
+        data = fetch_json_response_data(url=url, params=params)
+        if data:
+            RemainingRequestsCounter().decrease()
+            return data
+    except requests.exceptions.RequestException as e:
+        if e.response.status_code == 429:
+            RemainingRequestsCounter().reset()
 
 
 def auto_ria_search_auto(params: dict = None) -> SearchedAuto | None:
@@ -35,7 +31,85 @@ def auto_ria_search_auto(params: dict = None) -> SearchedAuto | None:
     return SearchedAuto(**response_data) if response_data else None
 
 
-def auto_ria_fetch_auto_data(auto_id: int, params: dict = None) -> AutoInfo | None:
+def auto_ria_fetch_announcement_data(auto_id: int, params: dict = None) -> AnnouncementInfo | None:
     url = f"{config.AUTO_RIA_BASE_API_URL}/auto/info?api_key={config.AUTO_RIA_API_KEY}&auto_id={auto_id}"
     response_data = auto_ria_fetch_json_response_data(url=url, params=params)
-    return AutoInfo(**response_data) if response_data else None
+    return AnnouncementInfo(**response_data) if response_data else None
+
+
+def auto_ria_fetch_used_auto_data(auto_id_val: int) -> AnnouncementData | None:
+    auto_info = auto_ria_fetch_announcement_data(auto_id_val)
+    if not auto_info:
+        return None
+    auto_parameters = auto_info.autoData
+    make: str = auto_info.markNameEng
+    model: str = auto_info.modelNameEng
+    year: int = auto_parameters.year
+    race: int = auto_parameters.raceInt
+    announcement_created_at: datetime = datetime.fromisoformat(auto_info.addDate)
+    price: int = auto_info.USD
+    link_to_view: str = "https://auto.ria.com" + auto_info.linkToView
+    wheels_data = fetch_auto_disks(auto_id_val, make, model, year)
+    car_data = CarData(**{
+        "make_slug": auto_info.markNameEng,
+        "make": auto_info.markName,
+        "model_slug": auto_info.modelNameEng,
+        "model": auto_info.modelName,
+        "year": year,
+        "wheels_data": wheels_data
+    })
+    return AnnouncementData(**{"announcement_id": auto_id_val,
+            "price": price,
+            "is_new": False,
+            "race_int": race,
+            "announcement_created_at": announcement_created_at,
+            "announcement_page_url": link_to_view,
+            "car_data": car_data})
+
+
+def auto_ria_fetch_new_auto_data(auto_id_val: int) -> AnnouncementData | None:
+    #TODO : change auto_info dict to base model
+    auto_info = auto_ria_fetch_json_response_data(
+        f"{config.AUTO_RIA_BASE_API_URL}/auto/new/auto/{auto_id_val}?api_key={config.AUTO_RIA_API_KEY}")
+    if not auto_info:
+        return None
+    make, model, year, announcement_created_at, price, link_to_view, views_amount = auto_info["marka"].lower(), \
+        auto_info[
+            "model"].lower(), \
+        auto_info["year"], datetime.fromisoformat(
+        auto_info["updatedDate"]), auto_info[
+        "priceUsd"], auto_info["linkAuto"], auto_info["viewCount"]
+    wheels_data = fetch_auto_disks(auto_id_val, make, model, year)
+    return AnnouncementData(**{"announcement_id": auto_id_val,
+            "price": price,
+            "is_new": True,
+            "make": make,
+            "model": model,
+            "year": year,
+            "announcement_created_at": announcement_created_at,
+            "announcement_page_url": link_to_view,
+            "wheels_data": wheels_data,
+            "views_amount": views_amount})
+
+
+def auto_ria_fetch_auto_data(searched_auto_data: SearchResultCommonData) -> AnnouncementData | None:
+    auto_id, auto_type = int(searched_auto_data.id), searched_auto_data.type
+    match auto_type:
+        case "UsedAuto":
+            return auto_ria_fetch_used_auto_data(auto_id)
+        case "NewAuto" | "OfferOfTheDay":
+            return auto_ria_fetch_new_auto_data(auto_id)
+    return None
+
+
+def auto_ria_fetch_car_activity(id_: int) -> AnnouncementStatistics:
+    # car_activity_info = fetch_json_response_data(
+    #     f"{c.AUTO_RIA_BASE_API_URL}/auto/used/autos/{id_}/statistic?user_id={c.AUTO_RIA_USER_ID}&api_key={c.AUTO_RIA_API_KEY}")
+    views = fetch_plain_text_response_data(
+        f"{config.AUTO_RIA_BASE_URL}/bu/final_page/views/{id_}/"
+    )
+    favorites_amount = fetch_json_response_data(f"{config.AUTO_RIA_BASE_URL}/notepad/api/auto/statistic/{id_}/")
+    return AnnouncementStatistics(**{
+        "views_amount": int(views),
+        "favorites_amount": favorites_amount.get("addCount")
+    })

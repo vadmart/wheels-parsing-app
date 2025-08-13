@@ -1,11 +1,11 @@
 import pytest
-from sqlalchemy import text
+from sqlmodel import text, Session
 from sqlalchemy.exc import ProgrammingError, OperationalError
-from sqlalchemy.orm import Session
 import psycopg
 from backend.src.db.database import engine
 from backend.src import config as c
-from backend.src.tests.db.settings import POSTGRES_DB, test_engine
+from backend.tests.db.settings import POSTGRES_DB
+from backend.tests.db.database import test_engine
 
 
 # SessionLocal = sessionmaker(bind=)
@@ -37,10 +37,10 @@ def db_prep():
 def fake_db():
     db_prep()
     print("Init new db with objects...")
-    from backend.src.db import models
-    from backend.src.tests.db.database import SessionLocal
-    models.Base.metadata.create_all(test_engine)
-    database = SessionLocal()
+    from backend.src.db import new_models
+    from sqlmodel import Session
+    new_models.SQLModel.metadata.create_all(test_engine)
+    database = Session(test_engine)
     try:
         yield database
     finally:

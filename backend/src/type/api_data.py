@@ -1,12 +1,16 @@
 from datetime import datetime
-from typing import TypedDict, NotRequired
+from typing_extensions import Optional
+
+from pydantic import BaseModel
+
+from backend.src.db.new_models import CarBrand, Announcement, ServiceName
 
 
-class SearchedAutoData(TypedDict):
+class SearchedAutoData(BaseModel):
     id: str
     type: bool
 
-class WheelsData(TypedDict):
+class WheelsData(BaseModel):
     min_radius: float
     max_radius: float
     min_et: float
@@ -16,15 +20,47 @@ class WheelsData(TypedDict):
     pcd: str
 
 
-class CarData(TypedDict):
-    car_id: int
-    price: int
-    is_new: bool
+class CarData(BaseModel):
+    make_slug: str
     make: str
+    model_slug: str
     model: str
     year: int
-    race_int: NotRequired[int]
+    wheels_data: Optional[WheelsData]
+
+
+class AnnouncementData(BaseModel):
+    announcement_id: int
+    price: int
+    is_new: bool
+    race_int: Optional[int] = None
     announcement_created_at: datetime
-    car_page_url: str
-    wheels_data: WheelsData | None
-    views_amount: NotRequired[int]
+    announcement_page_url: str
+    views_amount: Optional[int] = None
+    car_data: CarData
+
+
+class AnnouncementStatistics(BaseModel):
+    views_amount: int
+    favorites_amount: Optional[int] = None
+
+
+class ExternalServiceID(BaseModel):
+    service_name: ServiceName
+    external_id: str
+
+
+class BrandData(BaseModel):
+    car_brand_name: str
+
+class ModelData(BaseModel):
+    car_brand: CarBrand
+    name: str
+    slug: str
+
+class ActualCarActivityData(BaseModel):
+    announcement: Announcement
+    views_amount: int
+    favorites_amount: int
+    price: int
+

@@ -7,7 +7,7 @@ from backend.src import main, celery_app
 from backend.src.tasks import parser
 from fastapi.testclient import TestClient
 from backend.src.db.models import WheelRadiusesRange, WheelWidthRange, WheelETRange
-from backend.src.tests.db.settings import test_engine
+from backend.tests.db.database import test_engine
 
 logger = logging.getLogger(__name__)
 

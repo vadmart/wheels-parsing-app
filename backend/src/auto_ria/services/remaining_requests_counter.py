@@ -1,12 +1,13 @@
 from backend.src import tasks
 from backend.src.config import redis_client
+from backend.src.helpers.singleton import SingletonMeta
 import logging
 
 logger = logging.getLogger(__name__)
 
 
-
-class RemainingRequestsCounter:
+class RemainingRequestsCounter(metaclass=SingletonMeta):
+    __instance = None
     REDIS_COUNTER_PATH = "auto_ria:counter"
     REMAINING_REQUESTS_AMOUNT = 2000
 
@@ -37,8 +38,9 @@ class RemainingRequestsCounter:
 
     def set_initial_value(self):
         if not self.redis.json().get(self.REDIS_COUNTER_PATH):
-            self.redis.json().set(self.REDIS_COUNTER_PATH, "$", {"remaining_requests_amount": self.REMAINING_REQUESTS_AMOUNT,
-                                                          "is_queued_to_restore": False})
+            self.redis.json().set(self.REDIS_COUNTER_PATH, "$",
+                                  {"remaining_requests_amount": self.REMAINING_REQUESTS_AMOUNT,
+                                   "is_queued_to_restore": False})
 
     @property
     def remaining_reqs_amount(self):
@@ -47,12 +49,3 @@ class RemainingRequestsCounter:
     def __repr__(self):
         return f"<Counter: {self.remaining_reqs_amount}"
 
-
-class RemainingRequestsCounterSingleton:
-    __instance = None
-
-    @classmethod
-    def get_instance(cls):
-        if not cls.__instance:
-            cls.__instance = RemainingRequestsCounter()
-        return cls.__instance

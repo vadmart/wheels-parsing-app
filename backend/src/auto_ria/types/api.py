@@ -1,71 +1,38 @@
-from typing_extensions import List, Optional
-from copy import deepcopy
-from typing import Optional, Type, TypeVar
+from typing_extensions import List, Optional, Any, Tuple, TypedDict
 
-from pydantic import BaseModel, create_model
-
-BaseModelT = TypeVar('BaseModelT', bound=BaseModel)
+from backend.src.db.new_models import BaseModel
 
 
-def to_optional(model: Type[BaseModelT], model_name: Optional[str] = None) -> Type[BaseModelT]:
-    """
-    Create a new BaseModel with the exact same fields as `model`
-    but making them all optional
-    """
-    all_annotations = {}
-    # Workaround to retrieve the passed type and not the resolved one
-    # (e.g. `str` with constraints that resolved in `ConstrainedStrValue`)
-    for base in reversed(model.__bases__):
-        all_annotations.update(getattr(base, '__annotations__', {}))
-    all_annotations.update(model.__annotations__)
-
-    field_definitions = {}
-
-    for field_name, field in model.model_fields.items():
-        optional_field_info = deepcopy(field.field_info)
-        # Do not change default value of fields that are already optional
-        if optional_field_info.default is ...:
-            optional_field_info.default = None
-
-        field_type = all_annotations.get(field_name, field.outer_type_)
-        field_definitions[field_name] = (field_type, optional_field_info)
-
-    return create_model(
-        model_name or f'Optional{model.__name__}',
-        __base__=model,
-        **field_definitions  # type: ignore[arg-type]
-    )
-
-
-class AdditionalParams(BaseModel):
-    lang_id: Optional[int]
-    page: Optional[int]
-    view_type_id: Optional[int]
-    target: Optional[str]
-    section: Optional[str]
-    catalog_name: Optional[str]
-    elastica: Optional[bool]
-    nodejs: Optional[bool]
+class AdditionalParamsDict(TypedDict):
+    lang_id: str
+    page: int
+    view_type_id: int
+    target: str
+    section: str
+    catalog_name: str
+    elastica: bool
+    nodejs: bool
+    searchByTypeAction: bool
 
 
 class SearchResultCommonData(BaseModel):
-    id: Optional[str]
-    type: Optional[str]
+    id: str
+    type: str
 
 
-class SearchResultCommon(BaseModel):
+class SearchResultCommonDict(BaseModel):
     count: Optional[int]
     last_id: Optional[int]
-    data: Optional[list[SearchResultCommonData]]  # Generic type since the content is variable
+    data: List[SearchResultCommonData]  # Generic type since the content is variable
 
 
-class SearchResult(BaseModel):
-    ids: Optional[List[int]]
+class SearchResultDict(TypedDict):
+    ids: List[str]
     count: int
     last_id: int
 
 
-class ActiveMarka(BaseModel):
+class ActiveMarkaDict(TypedDict):
     lang_id: int
     marka_id: int
     name: str
@@ -78,96 +45,66 @@ class ActiveMarka(BaseModel):
     fit: int
 
 
-class ActiveModel(BaseModel):
-    pass  # Placeholder for future implementation
-
-
-class ActiveState(BaseModel):
-    pass  # Placeholder for future implementation
-
-
-class ActiveCity(BaseModel):
-    pass  # Placeholder for future implementation
-
-
-class Revies(BaseModel):
-    pass  # Placeholder for future implementation
-
-
-class UserAutoPositions(BaseModel):
-    pass  # Placeholder for future implementation
-
-
-class SearchParamsAll(BaseModel):
-    categori_id: int
-    bodystyle: List[int]
-    marka_id: List[int]
-    model_id: List[int]
-    s_yers: List[int]
-    po_yers: List[int]
-    price_ot: str
-    price_do: str
-    currency: str
-    auctionPossible: str
-    state: List[int]
-    city: List[int]
-    abroad: bool
-    custom: int
-    auto_options: List[int]
-    type: List[str]
-    engineVolumeFrom: float
-    engineVolumeTo: float
-    powerFrom: str
-    powerTo: str
-    power_name: str
-    countPage: int
-    with_photo: str
-    searchType: int
-    target: str
-    event: str
-    lang_id: int
-    page: int
-    limit_page: int
-    last_id: int
-    saledParam: int
-    mm_marka_filtr: List
-    mm_model_filtr: List
-    useOrigAutoTable: bool
-    withoutStatus: bool
-    with_video: bool
-    under_credit: int
-    confiscated_car: int
-    exchange_filter: List
-    old_only: bool
-    user_id: List[int]
-    person_id: int
-    with_discount: bool
-    auto_id_str: str
-    black_user_id: int
-    order_by: int
-    is_online: bool
-    withoutCache: bool
-    with_last_id: bool
-    top: int
-    currency_id: int
-    currencies_arr: List[int]
-    hide_black_list: List
-    damage: int
-    star_auto: int
-    year: int
+class SearchParamsAllDict(TypedDict):
     auto_ids_search_position: int
+    powerFrom: int
     print_qs: int
-    is_hot: int
-    deletedAutoSearch: int
+    auto_id_str: str
+    page: int
+    old_only: bool
+    with_discount: bool
+    is_online: bool
+    mm_model_filtr: list
+    withoutStatus: bool
     can_be_checked: int
-    excludeMM: List[int]
-    generation_id: List[int]
-    modification_id: List[int]
-    gear_id: List[int]
-    fuel_id: List[int]
-    country: List[int]
+    modification_id: list
+    year: int
+    custom: int
+    is_hot: int
+    currency: int
+    s_yers: list
+    person_id: int
+    black_user_id: int
+    confiscated_car: int
+    marka_id: list
+    event: str
+    limit_page: int
+    price_do: int
+    abroad: bool
+    po_yers: list
+    mm_marka_filtr: list
+    top: int
+    under_credit: int
+    star_auto: int
+    searchType: int
+    currencies_arr: list
+    saledParam: int
+    user_id: list
+    power_name: int
+    excludeMM: list
+    with_video: bool
+    lang_id: str
+    target: str
+    generation_id: list
+    damage: int
+    order_by: int
+    deletedAutoSearch: int
+    price_ot: int
+    exchange_filter: list
+    with_photo: bool
+    withoutCache: bool
+    powerTo: int
+    last_id: int
+    countpage: int
+    auto_options: list
+    with_last_id: bool
+    hide_black_list: list
+    useOrigAutoTable: bool
+    model_id: list
+    currency_id: int
 
-class Cleaned(BaseModel):
+
+class CleanedDict(TypedDict):
     category_id: Optional[int]
     bodystyle: Optional[List[int]]
     marka_id: List[int]
@@ -207,32 +144,28 @@ class Cleaned(BaseModel):
     country: List[int]
 
 
-class SearchParams(BaseModel):
-    all: SearchParamsAll
-    cleaned: Cleaned
+class SearchParamsDict(TypedDict):
+    all: SearchParamsAllDict
+    cleaned: CleanedDict
 
 
-class Additional(BaseModel):
-    user_auto_positions: UserAutoPositions
-    search_params: SearchParams
+class AdditionalDict(TypedDict):
+    query_string: str
+    # user_auto_positions: UserAutoPositions
+    search_params: SearchParamsDict
 
 
 class Result(BaseModel):
-    search_result: SearchResult
-    search_result_common: SearchResultCommon
-    active_marka: ActiveMarka
-    active_model: ActiveModel
-    active_state: Optional[ActiveState]
-    active_city: Optional[ActiveCity]
-    revies: Optional[Revies]
+    search_result_common: SearchResultCommonDict
     isCommonSearch: bool
-    additional: Additional
-    query_string: str
+    # additional: AdditionalDict
 
 
 class SearchedAuto(BaseModel):
-    additional_params: AdditionalParams
+    # additional_params: AdditionalParamsDict
     result: Result
+
+# –––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––-
 
 
 class Price(BaseModel):
@@ -258,7 +191,7 @@ class LevelData(BaseModel):
 
 
 class PhotoData(BaseModel):
-    all: List[int]
+    all: List[Optional[int]]
     count: int
     seoLinkB: str
     seoLinkF: str
@@ -327,7 +260,7 @@ class AutoData(BaseModel):
     active: bool
     description: str
     driveId: int
-    equipmentName: str
+    # equipmentName: str
     mainCurrency: str
     withVideoMessages: bool
     autoId: int
@@ -361,9 +294,9 @@ class CheckedVin(BaseModel):
     vin: str
 
 
-class AutoInfo(BaseModel):
+class AnnouncementInfo(BaseModel):
     markId: int
-    prices: List[Price]
+    prices: List[Optional[Price]]
     infoBarText: str
     title: str
     videoMessageID: str
@@ -373,36 +306,36 @@ class AutoInfo(BaseModel):
     UAH: int
     exchangePossible: bool
     moderatedAbroad: bool
-    infotechReport: InfotechReport
+    infotechReport: Optional[InfotechReport]
     isLeasing: int
     cityLocative: str
     linkToView: str
     technicalChecked: bool
     EUR: int
     modelName: str
-    plateNumberData: PlateNumberData
+    plateNumberData: Optional[PlateNumberData]
     soldDate: str
     VIN: str
     USD: int
-    levelData: LevelData
-    optionStyles: List[str]
-    photoData: PhotoData
+    levelData: Optional[LevelData]
+    optionStyles: List[Optional[str]]
+    photoData: Optional[PhotoData]
     locationCityName: str
-    userPhoneData: UserPhoneData
+    userPhoneData: Optional[UserPhoneData]
     subCategoryName: str
     markNameEng: str
     modelId: int
     exchangeTypeId: int
     deliveryStatus: int
-    userBlocked: List
+    # userBlocked: List
     userId: int
-    stateData: StateData
-    dealer: Dealer
+    stateData: Optional[StateData]
+    dealer: Optional[Dealer]
     markName: str
     realtyExchange: bool
-    technicalCondition: TechnicalCondition
+    technicalCondition: Optional[TechnicalCondition]
     plateNumber: str
-    autoData: AutoData
+    autoData: Optional[AutoData]
     modelNameEng: str
     verifiedByInspectionCenter: bool
     canSetSpecificPhoneToAdvert: bool
@@ -412,15 +345,15 @@ class AutoInfo(BaseModel):
     withInfoBar: bool
     haveInfotechReport: bool
     firstTime: bool
-    badges: List[str]
+    badges: List[Optional[str]]
     vinSvg: str
-    autoInfoBar: AutoInfoBar
+    autoInfoBar: Optional[AutoInfoBar]
     isAutoAddedByPartner: bool
     addDate: str
     agreeShowVIN: int
     sendComments: int
-    codedVin: CodedVin
+    codedVin: Optional[CodedVin]
     secureKey: str
     exchangeType: str
-    color: Color
-    checkedVin: CheckedVin
+    color: Optional[Color]
+    checkedVin: Optional[CheckedVin]

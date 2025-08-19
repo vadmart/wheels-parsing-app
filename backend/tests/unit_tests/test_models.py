@@ -1,11 +1,13 @@
 from sqlmodel import select
 
 from backend.src.auto_ria.helpers.api import auto_ria_search_auto, auto_ria_fetch_auto_data
-from backend.src.db.new_models import ExternalBrandID, ServiceName, ExternalModelID, CarBrand, WheelRadiiRange
+from backend.src.db.new_models import ExternalBrandID, ServiceName, ExternalModelID, CarBrand, WheelRadiiRange, \
+    WheelWidthsRange
 from backend.src.db.utils import (
     get_or_create_car_brand, get_or_create_car_model, get_or_create_wheel_radii_range
 )
-from backend.src.type.api_data import BrandData, ExternalServiceID, ModelData, WheelsData, WheelRadiiRangeData
+from backend.src.type.api_data import BrandData, ExternalServiceID, ModelData, WheelsData, WheelRadiiRangeData, \
+    WheelWidthsRangeData
 
 
 ################################################# OLD TESTS #################################################
@@ -56,14 +58,14 @@ def test_get_or_create_wheel_radii_range_NEW(fake_db):
     assert wheel_radii_range.id == same_wheel_radii_range.id
 
 
-# def test_get_or_create_wheel_widths_range_NEW(fake_db):
-#     wheel_radii_range = WheelRadiiRange.get_or_create(fake_db,
-#                                                         WheelRadiiRangeData(wheel_min_radius=14, wheel_max_radius=20))
-#     assert wheel_radii_range.wheel_min_radius == 14
-#     assert wheel_radii_range.wheel_max_radius == 20
-#     same_wheel_radii_range = get_or_create_wheel_radii_range(fake_db, WheelRadiiRangeData(wheel_min_radius=14,
-#                                                                                           wheel_max_radius=20))
-#     assert wheel_radii_range.id == same_wheel_radii_range.id
+def test_get_or_create_wheel_widths_range_NEW(fake_db):
+    wheel_radii_range = WheelWidthsRange.get_or_create(fake_db,
+                                                        WheelWidthsRangeData(wheel_min_width=14, wheel_max_width=20))
+    assert wheel_radii_range.wheel_min_width == 14
+    assert wheel_radii_range.wheel_max_width == 20
+    same_wheel_radii_range = WheelWidthsRange.get_or_create(fake_db,
+                                                        WheelWidthsRangeData(wheel_min_width=14, wheel_max_width=20))
+    assert wheel_radii_range.id == same_wheel_radii_range.id
 
 
 def test_get_or_create_car_brand_NEW(fake_db):

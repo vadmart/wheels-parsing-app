@@ -15,6 +15,10 @@ class WheelRadiiRangeData(BaseModel):
     wheel_min_radius: float
     wheel_max_radius: float
 
+class WheelWidthsRangeData(BaseModel):
+    wheel_min_width: float
+    wheel_max_width: float
+
 
 class WheelsData(BaseModel):
     min_radius: float

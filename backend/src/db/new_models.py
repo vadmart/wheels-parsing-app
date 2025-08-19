@@ -13,19 +13,19 @@ from typing import ClassVar
 class BaseModel(SQLModel):
     id: int | None = Field(default=None, primary_key=True)
 
-    @staticmethod
-    def get_or_create(session, *args):
-        params = args[0]
-        wrr: WheelRadiiRange = session.exec(
-            select(WheelRadiiRange).where(WheelRadiiRange.wheel_min_radius == params.wheel_min_radius)
-            .where(WheelRadiiRange.wheel_max_radius == params.wheel_max_radius)).first()
-        if not wrr:
-            wrr = WheelRadiiRange(wheel_min_radius=params.wheel_min_radius,
-                                  wheel_max_radius=params.wheel_max_radius)
-            session.add(wrr)
+    @classmethod
+    def get_or_create(cls, session, *args):
+        model = args[0]
+        statement = select(cls)
+        for key, value in model:
+            statement.where(getattr(cls, key) == value)
+        entity = session.exec(statement).first()
+        if not entity:
+            entity = cls(**model.model_dump())
+            session.add(entity)
             session.commit()
-            session.refresh(wrr)
-        return wrr
+            session.refresh(entity)
+        return entity
 
 
 class WheelRadiiRange(BaseModel, table=True):

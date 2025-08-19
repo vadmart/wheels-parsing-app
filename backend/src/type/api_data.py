@@ -10,6 +10,12 @@ class SearchedAutoData(BaseModel):
     id: str
     type: bool
 
+
+class WheelRadiiRangeData(BaseModel):
+    wheel_min_radius: float
+    wheel_max_radius: float
+
+
 class WheelsData(BaseModel):
     min_radius: float
     max_radius: float
@@ -55,8 +61,8 @@ class BrandData(BaseModel):
 
 class ModelData(BaseModel):
     car_brand: CarBrand
-    name: str
-    slug: str
+    car_model_name: str
+    # slug: str
 
 class ActualCarActivityData(BaseModel):
     announcement: Announcement

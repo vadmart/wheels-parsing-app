@@ -7,7 +7,7 @@ from sqlmodel import select
 from backend.src.db.new_models import WheelWidthsRange, WheelETsRange, WheelRadiiRange, Car, Session, CarBrand, \
     CarModel, Announcement, ExternalBrandID, ServiceName, ExternalModelID, ActualCarActivity
 from backend.src.type.api_data import AnnouncementData, WheelsData, CarData, BrandData, ModelData, \
-    ActualCarActivityData, ExternalServiceID
+    ActualCarActivityData, ExternalServiceID, WheelRadiiRangeData
 
 logger = logging.getLogger(__name__)
 
@@ -35,12 +35,12 @@ def get_or_create_wheel_ets_range(session: Session, wheels_data: WheelsData) -> 
     return wetr
 
 
-def get_or_create_wheel_radii_range(session: Session, wheels_data: WheelsData) -> WheelRadiiRange:
+def get_or_create_wheel_radii_range(session: Session, wheel_radii_range_data: WheelRadiiRangeData) -> WheelRadiiRange:
     wrr: WheelRadiiRange = session.exec(
-        select(WheelRadiiRange).where(WheelRadiiRange.wheel_min_radius == wheels_data.min_radius)
-        .where(WheelRadiiRange.wheel_max_radius == wheels_data.max_radius)).first()
+        select(WheelRadiiRange).where(WheelRadiiRange.wheel_min_radius == wheel_radii_range_data.wheel_min_radius)
+        .where(WheelRadiiRange.wheel_max_radius == wheel_radii_range_data.wheel_max_radius)).first()
     if not wrr:
-        wrr = WheelRadiiRange(wheel_min_radius=wheels_data.min_radius, wheel_max_radius=wheels_data.max_radius)
+        wrr = WheelRadiiRange(wheel_min_radius=wheel_radii_range_data.wheel_min_radius, wheel_max_radius=wheel_radii_range_data.wheel_max_radius)
         session.add(wrr)
         session.commit()
         session.refresh(wrr)
@@ -56,25 +56,32 @@ def get_or_create_car_brand(session: Session, brand_info: BrandData, external_se
         session.commit()
         session.refresh(car_brand)
     else:
-        car_brand_external_id = session.exec(select(ExternalBrandID).where(ExternalBrandID.service_name == ExternalServiceID.service_name,
+        car_brand_external_id = session.exec(select(ExternalBrandID).where(ExternalBrandID.service_name == external_service_id.service_name,
                                                                            ExternalBrandID.external_id == external_service_id.external_id)).first()
         if car_brand_external_id is None:
             car_brand_external_id = ExternalBrandID(car_brand=car_brand, service_name=external_service_id.service_name, external_id=external_service_id.external_id)
             session.add(car_brand_external_id)
             session.commit()
-            session.refresh(car_brand_external_id)
     return car_brand
 
 
-def get_or_create_car_model(session: Session, model_info: ModelData) -> CarModel:
-    car_model: CarModel = session.exec(select(CarModel).where(CarModel.car_model_name == model_info.name,
-                                                              CarBrand == model_info.car_brand)).first()
+def get_or_create_car_model(session: Session, model_info: ModelData, external_service_id: ExternalServiceID) -> CarModel:
+    car_model: CarModel = session.exec(select(CarModel).where(CarModel.car_model_name == model_info.car_model_name,
+                                                              CarBrand.id == model_info.car_brand.id)).first()
     if not car_model:
-        car_model = CarModel(car_brand=model_info.car_brand, car_model_name=model_info.name)
-        car_model_auto_ria_id = ExternalModelID(car_model=car_model, service_name=ServiceName.AUTO_RIA, external_id=model_info.slug)
-        session.add(car_model_auto_ria_id)
+        car_model = CarModel(car_brand=model_info.car_brand, car_model_name=model_info.car_model_name)
+        car_model_external_id = ExternalModelID(car_model=car_model, service_name=external_service_id.service_name, external_id=external_service_id.external_id)
+        session.add(car_model_external_id)
         session.commit()
         session.refresh(car_model)
+    else:
+        car_model_external_id = session.exec(select(ExternalModelID).where(ExternalModelID.service_name == external_service_id.service_name,
+                                                                           ExternalModelID.external_id == external_service_id.external_id)).first()
+        if car_model_external_id is None:
+            car_model_external_id = ExternalModelID(car_model=car_model, service_name=external_service_id.service_name,
+                                                    external_id=external_service_id.external_id)
+            session.add(car_model_external_id)
+            session.commit()
     return car_model
 
 
@@ -88,7 +95,7 @@ def get_or_create_car(session: Session, car_data: CarData) -> Car:
                           Car.wheel_ets_range == wetr, Car.wheel_radiuses_range == wrr)).first()
     if not car:
         car_brand = get_or_create_car_brand(session, BrandData(car_brand_name=car_data.make, slug=car_data.make_slug))
-        car_model = get_or_create_car_model(session, ModelData(car_brand=car_brand, name=car_data.model, slug=car_data.model_slug))
+        car_model = get_or_create_car_model(session, ModelData(car_brand=car_brand, car_model_name=car_data.model, slug=car_data.model_slug))
         car = Car(car_brand=car_brand, car_model=car_model, year_of_issue=car_data.year,
                   wheel_widths_range=wwr, wheel_ets_range=wetr, wheel_radii_range=wrr)
         session.add(car)

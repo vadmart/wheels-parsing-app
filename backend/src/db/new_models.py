@@ -5,13 +5,27 @@ from typing import Iterable, Annotated
 from fastapi import Depends
 
 from backend.src import config as c
-from sqlmodel import SQLModel, Field, Relationship, create_engine, Session, Enum, Column, UniqueConstraint
+from sqlmodel import SQLModel, Field, Relationship, create_engine, Session, Enum, Column, UniqueConstraint, select
 from pydantic import computed_field, ConfigDict
 from typing import ClassVar
 
 
 class BaseModel(SQLModel):
     id: int | None = Field(default=None, primary_key=True)
+
+    @staticmethod
+    def get_or_create(session, *args):
+        params = args[0]
+        wrr: WheelRadiiRange = session.exec(
+            select(WheelRadiiRange).where(WheelRadiiRange.wheel_min_radius == params.wheel_min_radius)
+            .where(WheelRadiiRange.wheel_max_radius == params.wheel_max_radius)).first()
+        if not wrr:
+            wrr = WheelRadiiRange(wheel_min_radius=params.wheel_min_radius,
+                                  wheel_max_radius=params.wheel_max_radius)
+            session.add(wrr)
+            session.commit()
+            session.refresh(wrr)
+        return wrr
 
 
 class WheelRadiiRange(BaseModel, table=True):

@@ -55,15 +55,15 @@ class AnnouncementStatistics(BaseModel):
     favorites_amount: Optional[int] = None
 
 
-class ExternalServiceID(BaseModel):
+class ExternalServiceIDData(BaseModel):
     service_name: ServiceName
     external_id: str
 
 
-class BrandData(BaseModel):
+class CarBrandData(BaseModel):
     car_brand_name: str
 
-class ModelData(BaseModel):
+class CarModelData(BaseModel):
     car_brand: CarBrand
     car_model_name: str
     # slug: str

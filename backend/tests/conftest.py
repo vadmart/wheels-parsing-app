@@ -4,6 +4,8 @@ from sqlalchemy.exc import ProgrammingError, OperationalError
 import psycopg
 from backend.src.db.database import engine
 from backend.src import config as c
+from backend.src.db.new_models import CarBrand
+from backend.src.type.api_data import CarBrandData
 from backend.tests.db.settings import POSTGRES_DB
 from backend.tests.db.database import test_engine
 
@@ -33,7 +35,7 @@ def db_prep():
     conn.close()
     print("test db created!")
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="module", autouse=True)
 def fake_db():
     db_prep()
     print("Init new db with objects...")
@@ -45,6 +47,11 @@ def fake_db():
         yield database
     finally:
         database.close()
+
+
+@pytest.fixture(scope="module", autouse=True)
+def example_car_brand(fake_db):
+    return CarBrand.get_or_create(fake_db, CarBrandData(car_brand_name="Test Brand", ))
 
 
 class TestDB:

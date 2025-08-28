@@ -6,8 +6,8 @@ from sqlmodel import select
 # from backend.src.db.models import WheelWidthRange, WheelETRange, WheelRadiusesRange, Car
 from backend.src.db.new_models import WheelWidthsRange, WheelETsRange, WheelRadiiRange, Car, Session, CarBrand, \
     CarModel, Announcement, ExternalBrandID, ServiceName, ExternalModelID, ActualCarActivity
-from backend.src.type.api_data import AnnouncementData, WheelsData, CarData, BrandData, ModelData, \
-    ActualCarActivityData, ExternalServiceID, WheelRadiiRangeData
+from backend.src.type.api_data import AnnouncementData, WheelsData, CarData, CarBrandData, CarModelData, \
+    ActualCarActivityData, ExternalServiceIDData, WheelRadiiRangeData
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +47,7 @@ def get_or_create_wheel_radii_range(session: Session, wheel_radii_range_data: Wh
     return wrr
 
 
-def get_or_create_car_brand(session: Session, brand_info: BrandData, external_service_id: ExternalServiceID) -> CarBrand:
+def get_or_create_car_brand(session: Session, brand_info: CarBrandData, external_service_id: ExternalServiceIDData) -> CarBrand:
     car_brand: CarBrand = session.exec(select(CarBrand).where(CarBrand.car_brand_name == brand_info.car_brand_name)).first()
     if not car_brand:
         car_brand = CarBrand(car_brand_name=brand_info.car_brand_name)
@@ -65,7 +65,7 @@ def get_or_create_car_brand(session: Session, brand_info: BrandData, external_se
     return car_brand
 
 
-def get_or_create_car_model(session: Session, model_info: ModelData, external_service_id: ExternalServiceID) -> CarModel:
+def get_or_create_car_model(session: Session, model_info: CarModelData, external_service_id: ExternalServiceIDData) -> CarModel:
     car_model: CarModel = session.exec(select(CarModel).where(CarModel.car_model_name == model_info.car_model_name,
                                                               CarBrand.id == model_info.car_brand.id)).first()
     if not car_model:
@@ -94,8 +94,8 @@ def get_or_create_car(session: Session, car_data: CarData) -> Car:
                           Car.year_of_issue == car_data.year, Car.wheel_widths_range == wwr,
                           Car.wheel_ets_range == wetr, Car.wheel_radiuses_range == wrr)).first()
     if not car:
-        car_brand = get_or_create_car_brand(session, BrandData(car_brand_name=car_data.make, slug=car_data.make_slug))
-        car_model = get_or_create_car_model(session, ModelData(car_brand=car_brand, car_model_name=car_data.model, slug=car_data.model_slug))
+        car_brand = get_or_create_car_brand(session, CarBrandData(car_brand_name=car_data.make, slug=car_data.make_slug))
+        car_model = get_or_create_car_model(session, CarModelData(car_brand=car_brand, car_model_name=car_data.model, slug=car_data.model_slug))
         car = Car(car_brand=car_brand, car_model=car_model, year_of_issue=car_data.year,
                   wheel_widths_range=wwr, wheel_ets_range=wetr, wheel_radii_range=wrr)
         session.add(car)

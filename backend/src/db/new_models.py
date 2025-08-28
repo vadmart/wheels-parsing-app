@@ -7,7 +7,6 @@ from fastapi import Depends
 from backend.src import config as c
 from sqlmodel import SQLModel, Field, Relationship, create_engine, Session, Enum, Column, UniqueConstraint, select
 from pydantic import computed_field, ConfigDict
-from typing import ClassVar
 
 
 class BaseModel(SQLModel):
@@ -18,10 +17,10 @@ class BaseModel(SQLModel):
         model = args[0]
         statement = select(cls)
         for key, value in model:
-            statement.where(getattr(cls, key) == value)
+            statement = statement.where(getattr(cls, key) == value)
         entity = session.exec(statement).first()
         if not entity:
-            entity = cls(**model.model_dump())
+            entity = cls.model_validate(model)
             session.add(entity)
             session.commit()
             session.refresh(entity)

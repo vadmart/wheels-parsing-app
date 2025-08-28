@@ -3,7 +3,7 @@ from typing_extensions import Optional
 
 from pydantic import BaseModel
 
-from backend.src.db.new_models import CarBrand, Announcement, ServiceName
+from backend.src.db.new_models import CarBrand, Announcement, ServiceName, CarModel
 
 
 class SearchedAutoData(BaseModel):
@@ -20,6 +20,12 @@ class WheelWidthsRangeData(BaseModel):
     wheel_max_width: float
 
 
+class WheelETsRangeData(BaseModel):
+    wheel_min_et: float
+    wheel_max_et: float
+
+
+#TODO: remove it and use WheelRadiiRangeData, WheelWidthsRangeData and WheelETsRangeData in a combo instead
 class WheelsData(BaseModel):
     min_radius: float
     max_radius: float
@@ -31,12 +37,12 @@ class WheelsData(BaseModel):
 
 
 class CarData(BaseModel):
-    make_slug: str
-    make: str
-    model_slug: str
-    model: str
-    year: int
-    wheels_data: Optional[WheelsData]
+    car_model: CarModel
+    year_of_issue: int
+    wheel_radii_range: WheelRadiiRangeData
+    wheel_widths_range: WheelWidthsRangeData
+    wheel_ets_range: WheelETsRangeData
+    wheel_pcd: str
 
 
 class AnnouncementData(BaseModel):

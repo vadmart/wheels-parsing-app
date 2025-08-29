@@ -1,15 +1,17 @@
+import datetime
+
 import pytest
 from sqlmodel import select
 
 from backend.src.auto_ria.helpers.api import auto_ria_search_auto, auto_ria_fetch_auto_data
 from backend.src.db.new_models import ExternalBrandID, ServiceName, ExternalModelID, CarBrand, WheelRadiiRange, \
-    WheelWidthsRange, Car, CarModel, WheelETsRange
+    WheelWidthsRange, Car, CarModel, WheelETsRange, Announcement
 from backend.src.db.utils import (
     get_or_create_car_brand, get_or_create_car_model, get_or_create_wheel_radii_range
 )
 from backend.src.type.api_data import CarBrandData, ExternalServiceIDData, CarModelData, WheelsData, \
     WheelRadiiRangeData, \
-    WheelWidthsRangeData, CarData, WheelETsRangeData
+    WheelWidthsRangeData, CarData, WheelETsRangeData, AnnouncementData
 
 
 ################################################# OLD TESTS #################################################
@@ -70,6 +72,22 @@ class TestGetOrCreateInSQLModel:
     @pytest.fixture
     def test_wheel_ets_range(self, fake_db):
         return WheelETsRange.get_or_create(fake_db, WheelETsRangeData(wheel_min_et=25, wheel_max_et=35))
+
+    @pytest.fixture
+    def test_car(self,
+                 fake_db,
+                 test_car_brand,
+                 test_car_model,
+                 test_wheel_ets_range,
+                 test_wheel_widths_range,
+                 test_wheel_radii_range):
+        return Car.get_or_create(fake_db, CarData(car_model=test_car_model,
+                                                 year_of_issue=2030,
+                                                 wheel_radii_range=test_wheel_radii_range,
+                                                 wheel_widths_range=test_wheel_widths_range,
+                                                 wheel_ets_range=test_wheel_ets_range,
+                                                 wheel_pcd="5x112"))
+
 
     def test_get_or_create_wheel_radii_range_NEW(self, fake_db):
         wheel_radii_range = WheelRadiiRange.get_or_create(fake_db,
@@ -136,7 +154,30 @@ class TestGetOrCreateInSQLModel:
         assert car.wheel_radii_range == test_wheel_radii_range
         assert car.wheel_widths_range == test_wheel_widths_range
         assert car.wheel_ets_range == test_wheel_ets_range
+        same_car = Car.get_or_create(fake_db, CarData(car_model=test_car_model,
+                                                      year_of_issue=year_of_issue,
+                                                      wheel_radii_range=test_wheel_radii_range,
+                                                      wheel_widths_range=test_wheel_widths_range,
+                                                      wheel_ets_range=test_wheel_ets_range,
+                                                      wheel_pcd=wheel_pcd))
+        assert same_car == car
+        another_car = Car.get_or_create(fake_db, CarData(car_model=test_car_model,
+                                                         year_of_issue=year_of_issue + 10,
+                                                         wheel_radii_range=test_wheel_radii_range,
+                                                         wheel_widths_range=test_wheel_widths_range,
+                                                         wheel_ets_range=test_wheel_ets_range,
+                                                         wheel_pcd=wheel_pcd))
+        assert another_car != car
 
+    def test_get_or_create_announcement_NEW(self, fake_db, test_car):
+        announcement = Announcement.get_or_create(fake_db, AnnouncementData(
+            car=test_car,
+            is_new=False,
+            car_race=5000,
+            announcement_created_at=datetime.datetime.now(),
+            announcement_page_url="https://example.com",
+            external_announcement_id=195154
+        ))
 
 # def test_get_or_create_car_NEW(fake_db):
 #

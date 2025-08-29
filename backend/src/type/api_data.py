@@ -3,7 +3,8 @@ from typing_extensions import Optional
 
 from pydantic import BaseModel
 
-from backend.src.db.new_models import CarBrand, Announcement, ServiceName, CarModel
+from backend.src.db.new_models import CarBrand, Announcement, ServiceName, CarModel, WheelRadiiRange, WheelWidthsRange, \
+    WheelETsRange, Car
 
 
 class SearchedAutoData(BaseModel):
@@ -39,21 +40,21 @@ class WheelsData(BaseModel):
 class CarData(BaseModel):
     car_model: CarModel
     year_of_issue: int
-    wheel_radii_range: WheelRadiiRangeData
-    wheel_widths_range: WheelWidthsRangeData
-    wheel_ets_range: WheelETsRangeData
+    wheel_radii_range: WheelRadiiRange
+    wheel_widths_range: WheelWidthsRange
+    wheel_ets_range: WheelETsRange
     wheel_pcd: str
 
 
 class AnnouncementData(BaseModel):
-    announcement_id: int
-    price: int
+    external_announcement_id: int
     is_new: bool
-    race_int: Optional[int] = None
+    car_race: Optional[int] = None
     announcement_created_at: datetime
     announcement_page_url: str
-    views_amount: Optional[int] = None
-    car_data: CarData
+    # car_data: CarData
+    # views_amount: int
+    car: Car
 
 
 class AnnouncementStatistics(BaseModel):

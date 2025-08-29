@@ -20,7 +20,7 @@ from backend.src.helpers.utils import serialize_car, serialize_actual_car_activi
 from backend.src.auto_ria.services.remaining_requests_counter import \
     logger
 from backend.src.type.parser_data import ParserData
-from backend.src.db import new_models as models
+from backend.src.db import new_models
 from sqlmodel import select
 from sqlalchemy.orm import selectinload
 
@@ -55,8 +55,8 @@ async def check_remaining_requests(redis: Redis = Depends(async_redis_client)):
 
 
 @app.get("/v2/cars/")
-async def get_cars(session: models.SessionDep):
-    cars = session.exec(select(models.ActualCarActivity).join(models.Announcement).join(models.Car)).all()
+async def get_cars(session: new_models.SessionDep):
+    cars = session.exec(select(new_models.ActualCarActivity).join(new_models.Announcement).join(new_models.Car)).all()
     return cars
 
 
@@ -70,16 +70,16 @@ async def get_actual_car_activity(session: SessionDep):
     return activities_list
 
 
-@app.get("/v2/actual-car-activities", response_model=list[models.ActualCarActivityPublic])
-async def get_actual_car_activity(session: models.SessionDep):
-    statement = select(models.ActualCarActivity)
+@app.get("/v2/actual-car-activities", response_model=list[new_models.ActualCarActivityPublic])
+async def get_actual_car_activity(session: new_models.SessionDep):
+    statement = select(new_models.ActualCarActivity)
     activities = session.scalars(statement).all()
     return activities
 
 
-@app.get("/v2/cars/brands-and-models", response_model=list[models.CarBrandAUTORIAPublic])
-async def cars_brands_and_models(session: models.SessionDep):
-    return session.exec(select(models.CarBrand)).all()
+@app.get("/v2/cars/brands-and-models", response_model=list[new_models.CarBrandAUTORIAPublic])
+async def cars_brands_and_models(session: new_models.SessionDep):
+    return session.exec(select(new_models.CarBrand)).all()
 
 
 @app.get("/cars/brands-and-models")

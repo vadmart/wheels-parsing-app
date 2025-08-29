@@ -2,8 +2,7 @@ import datetime
 
 import pytest
 from sqlmodel import select
-
-from backend.src.auto_ria.helpers.api import auto_ria_search_auto, auto_ria_fetch_auto_data
+from sqlalchemy.exc import IntegrityError
 from backend.src.db.new_models import ExternalBrandID, ServiceName, ExternalModelID, CarBrand, WheelRadiiRange, \
     WheelWidthsRange, Car, CarModel, WheelETsRange, Announcement
 from backend.src.db.utils import (
@@ -82,11 +81,26 @@ class TestGetOrCreateInSQLModel:
                  test_wheel_widths_range,
                  test_wheel_radii_range):
         return Car.get_or_create(fake_db, CarData(car_model=test_car_model,
-                                                 year_of_issue=2030,
+                                                 year_of_issue=2029,
                                                  wheel_radii_range=test_wheel_radii_range,
                                                  wheel_widths_range=test_wheel_widths_range,
                                                  wheel_ets_range=test_wheel_ets_range,
                                                  wheel_pcd="5x112"))
+    
+    @pytest.fixture
+    def test_car_2(self,
+                   fake_db,
+                   test_car_brand,
+                   test_car_model,
+                   test_wheel_ets_range,
+                   test_wheel_widths_range,
+                   test_wheel_radii_range):
+        return Car.get_or_create(fake_db, CarData(car_model=test_car_model,
+                                                  year_of_issue=2030,
+                                                  wheel_radii_range=test_wheel_radii_range,
+                                                  wheel_widths_range=test_wheel_widths_range,
+                                                  wheel_ets_range=test_wheel_ets_range,
+                                                  wheel_pcd="5x112"))
 
 
     def test_get_or_create_wheel_radii_range_NEW(self, fake_db):
@@ -169,15 +183,57 @@ class TestGetOrCreateInSQLModel:
                                                          wheel_pcd=wheel_pcd))
         assert another_car != car
 
-    def test_get_or_create_announcement_NEW(self, fake_db, test_car):
+    def test_get_or_create_announcement_NEW(self, fake_db, test_car, test_car_2):
+        example_car_race = 5000
+        example_creation_date = datetime.datetime.now()
+        example_page_url = "https://example.com"
+        example_external_id = 195154
         announcement = Announcement.get_or_create(fake_db, AnnouncementData(
             car=test_car,
             is_new=False,
-            car_race=5000,
-            announcement_created_at=datetime.datetime.now(),
-            announcement_page_url="https://example.com",
-            external_announcement_id=195154
+            car_race=example_car_race,
+            announcement_created_at=example_creation_date,
+            announcement_page_url=example_page_url,
+            external_announcement_id=example_external_id
         ))
+        assert announcement.car == test_car
+        assert announcement.is_new == False
+        assert announcement.car_race == example_car_race
+        assert announcement.announcement_created_at == example_creation_date
+        assert announcement.announcement_page_url == example_page_url
+        assert announcement.external_announcement_id == example_external_id
+        same_announcement = Announcement.get_or_create(fake_db, AnnouncementData(
+            car=test_car,
+            is_new=False,
+            car_race=example_car_race,
+            announcement_created_at=example_creation_date,
+            announcement_page_url=example_page_url,
+            external_announcement_id=example_external_id
+        ))
+        assert announcement == same_announcement
+        with pytest.raises(IntegrityError):
+            Announcement.get_or_create(fake_db, AnnouncementData(
+                car=test_car_2,
+                is_new=False,
+                car_race=example_car_race,
+                announcement_created_at=example_creation_date,
+                announcement_page_url=example_page_url,
+                external_announcement_id=example_external_id
+            ))
+        fake_db.rollback()
+        another_announcement = Announcement.get_or_create(fake_db, AnnouncementData(
+                car=test_car,
+                is_new=False,
+                car_race=example_car_race,
+                announcement_created_at=example_creation_date,
+                announcement_page_url=example_page_url,
+                external_announcement_id=example_external_id + 1
+            ))
+        assert another_announcement != announcement
+
+    def test_get_or_create_actual_car_activity(self):
+        pass
+
 
 # def test_get_or_create_car_NEW(fake_db):
 #

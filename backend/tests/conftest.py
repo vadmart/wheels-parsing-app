@@ -49,7 +49,6 @@ def fake_db():
 
 @pytest.fixture(scope="function", autouse=True)
 def clear_db_after_each_test(fake_db):
-    # yield
     models = [new_models.ActualCarActivity,
               new_models.Announcement,
               new_models.Car,
@@ -63,4 +62,3 @@ def clear_db_after_each_test(fake_db):
               ]
     for model in models:
         fake_db.exec(delete(model))
-        fake_db.commit()

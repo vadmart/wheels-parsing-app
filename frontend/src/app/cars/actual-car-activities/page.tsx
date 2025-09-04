@@ -1,6 +1,7 @@
 'use client'
 
 import {useMemo, useEffect, useState, useContext} from 'react';
+import {useSearchParams} from "next/navigation";
 import {
     MaterialReactTable,
     useMaterialReactTable,

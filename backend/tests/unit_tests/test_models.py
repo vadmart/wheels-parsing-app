@@ -54,11 +54,19 @@ class TestGetOrCreateInSQLModel:
 
     @pytest.fixture
     def test_car_brand(self, fake_db):
-        return CarBrand.get_or_create(fake_db, CarBrandData(car_brand_name="TestCarBrand"))
+        car_brand = CarBrand(car_brand_name="TestCarBrand")
+        fake_db.add(car_brand)
+        fake_db.commit()
+        fake_db.refresh(car_brand)
+        return car_brand
 
     @pytest.fixture
     def test_car_model(self, fake_db, test_car_brand):
-        return CarModel.get_or_create(fake_db, CarModelData(car_brand=test_car_brand, car_model_name="TestCarModel"))
+        car_model = CarModel(car_brand=test_car_brand, car_model_name="TestCarModel")
+        fake_db.add(car_model)
+        fake_db.commit()
+        fake_db.refresh(car_model)
+        return car_model
 
     @pytest.fixture
     def test_wheel_radii_range(self, fake_db):

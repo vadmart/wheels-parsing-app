@@ -6,7 +6,8 @@ from backend.src.auto_ria.services.remaining_requests_counter import RemainingRe
 from backend.src import config
 from backend.src.auto_ria.types.api import SearchedAuto, AnnouncementInfo, SearchResultCommonData, \
     AutoData
-from backend.src.db.new_models import CarBrand
+from backend.src.db.new_models import CarBrand, CarModel, Car, Announcement, WheelRadiiRange, WheelETsRange, \
+    WheelWidthsRange
 from backend.src.helpers.api import fetch_json_response_data, fetch_plain_text_response_data
 from backend.src.type.api_data import AnnouncementData, AnnouncementStatistics, CarData, CarBrandData
 from backend.src.wheel_size.helpers.api import fetch_auto_disks
@@ -38,7 +39,7 @@ def auto_ria_fetch_announcement_data(auto_id: int, params: dict = None) -> Annou
     return AnnouncementInfo(**response_data) if response_data else None
 
 
-def auto_ria_fetch_used_auto_data(auto_id_val: int) -> AnnouncementData | None:
+def auto_ria_fetch_used_auto_data(auto_id_val: int) -> Announcement | None:
     auto_info = auto_ria_fetch_announcement_data(auto_id_val)
     if not auto_info:
         return None
@@ -52,45 +53,46 @@ def auto_ria_fetch_used_auto_data(auto_id_val: int) -> AnnouncementData | None:
     link_to_view: str = "https://auto.ria.com" + auto_info.linkToView
     wheels_data = fetch_auto_disks(auto_id_val, make, model, year)
     car_brand = CarBrand(car_brand_name=auto_info.markName)
-    car_data = CarData(**{
-        "make_slug": auto_info.markNameEng,
-        "make": auto_info.markName,
-        "model_slug": auto_info.modelNameEng,
-        "model": auto_info.modelName,
-        "year": year,
-        "wheels_data": wheels_data
-    })
-    return AnnouncementData(**{"announcement_id": auto_id_val,
-            "price": price,
-            "is_new": False,
-            "race_int": race,
-            "announcement_created_at": announcement_created_at,
-            "announcement_page_url": link_to_view,
-            "car_data": car_data})
+    car_model = CarModel(car_brand=car_brand, car_model_name=auto_info.modelName)
+    car = Car(car_model=car_model,
+              year_of_issue=year,
+              wheel_radii_range=WheelRadiiRange(wheel_min_radius=wheels_data.min_radius, wheel_max_radius=wheels_data.max_radius),
+              wheel_ets_range=WheelETsRange(wheel_min_et=wheels_data.min_et, wheel_max_et=wheels_data.max_et),
+              wheel_widths_range=WheelWidthsRange(wheel_min_width=wheels_data.min_width, wheel_max_width=wheels_data.max_width))
+    return Announcement(external_announcement_id=auto_id_val,
+    is_new=False,
+    car_race=race,
+    announcement_created_at=announcement_created_at,
+    announcement_page_url=link_to_view,
+    car=car)
 
-
-def auto_ria_fetch_new_auto_data(auto_id_val: int) -> AnnouncementData | None:
-    auto_info = auto_ria_fetch_json_response_data(
-        f"{config.AUTO_RIA_BASE_API_URL}/auto/new/auto/{auto_id_val}?api_key={config.AUTO_RIA_API_KEY}")
-    if not auto_info:
-        return None
-    make, model, year, announcement_created_at, price, link_to_view, views_amount = auto_info["marka"].lower(), \
-        auto_info[
-            "model"].lower(), \
-        auto_info["year"], datetime.fromisoformat(
-        auto_info["updatedDate"]), auto_info[
-        "priceUsd"], auto_info["linkAuto"], auto_info["viewCount"]
-    wheels_data = fetch_auto_disks(auto_id_val, make, model, year)
-    return AnnouncementData(**{"announcement_id": auto_id_val,
-            "price": price,
-            "is_new": True,
-            "make": make,
-            "model": model,
-            "year": year,
-            "announcement_created_at": announcement_created_at,
-            "announcement_page_url": link_to_view,
-            "wheels_data": wheels_data,
-            "views_amount": views_amount})
+# TODO: reimplement 'auto_ria_fetch_new_auto_data'
+# def auto_ria_fetch_new_auto_data(auto_id_val: int) -> Announcement | None:
+#     auto_info = auto_ria_fetch_json_response_data(
+#         f"{config.AUTO_RIA_BASE_API_URL}/auto/new/auto/{auto_id_val}?api_key={config.AUTO_RIA_API_KEY}")
+#     if not auto_info:
+#         return None
+#     make, model, year, announcement_created_at, price, link_to_view, views_amount = auto_info["marka"].lower(), \
+#         auto_info[
+#             "model"].lower(), \
+#         auto_info["year"], datetime.fromisoformat(
+#         auto_info["updatedDate"]), auto_info[
+#         "priceUsd"], auto_info["linkAuto"], auto_info["viewCount"]
+#     wheels_data = fetch_auto_disks(auto_id_val, make, model, year)
+#     car_brand = CarBrand(car_brand_name=auto_info.markName)
+#     car_model = CarModel(car_brand=car_brand, car_model_name=auto_info.modelName)
+#     car = Car(car_model=car_model,
+#               year_of_issue=year,
+#               wheel_radii_range=WheelRadiiRange(wheel_min_radius=wheels_data.min_radius,
+#                                                 wheel_max_radius=wheels_data.max_radius),
+#               wheel_ets_range=WheelETsRange(wheel_min_et=wheels_data.min_et, wheel_max_et=wheels_data.max_et),
+#               wheel_widths_range=WheelWidthsRange(wheel_min_width=wheels_data.min_width,
+#                                                   wheel_max_width=wheels_data.max_width))
+#     return Announcement(external_announcement_id=auto_id_val,
+#     is_new=False,
+#     announcement_created_at=announcement_created_at,
+#     announcement_page_url=link_to_view,
+#     car=car)
 
 
 def auto_ria_fetch_auto_data(searched_auto_data: SearchResultCommonData) -> AnnouncementData | None:
@@ -98,8 +100,8 @@ def auto_ria_fetch_auto_data(searched_auto_data: SearchResultCommonData) -> Anno
     match auto_type:
         case "UsedAuto":
             return auto_ria_fetch_used_auto_data(auto_id)
-        case "NewAuto" | "OfferOfTheDay":
-            return auto_ria_fetch_new_auto_data(auto_id)
+        # case "NewAuto" | "OfferOfTheDay":
+        #     return auto_ria_fetch_new_auto_data(auto_id)
     return None
 
 

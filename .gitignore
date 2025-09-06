@@ -5,3 +5,5 @@ __pycache__
 db-passwd
 db_password*
 *.log.*
+dumbfile.py
+report.*

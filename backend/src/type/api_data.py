@@ -26,7 +26,6 @@ class WheelETsRangeData(BaseModel):
     wheel_max_et: float
 
 
-#TODO: remove it and use WheelRadiiRangeData, WheelWidthsRangeData and WheelETsRangeData in a combo instead
 class WheelsData(BaseModel):
     min_radius: float
     max_radius: float

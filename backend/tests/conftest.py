@@ -35,7 +35,6 @@ def db_prep():
     print("test db created!")
 
 
-
 @pytest.fixture(scope="module", autouse=True)
 def fake_db():
     db_prep()
@@ -46,6 +45,7 @@ def fake_db():
         yield database
     finally:
         database.close()
+
 
 @pytest.fixture(scope="function", autouse=True)
 def clear_db_after_each_test(fake_db):

@@ -7,7 +7,7 @@ from backend.src.auto_ria.helpers.api import auto_ria_search_auto, auto_ria_fetc
 from backend.src.db.utils import get_or_create_announcement, get_or_create_actual_car_activity
 from sqlalchemy.orm import Session
 
-from backend.src.db.models import ActualCarActivity
+from backend.src.db.new_models import ActualCarActivity
 from backend.src.db.database import engine
 from backend.src import celery_app
 from backend.src.helpers.utils import serialize_actual_car_activity
@@ -49,7 +49,7 @@ def start_parser(start_page: int = 1,
                     aca_data = ActualCarActivityData(announcement=announcement, views_amount=announcement_statistics.views_amount,
                                                      favorites_amount=announcement_statistics.favorites_amount,
                                                      price=announcement_data.price)
-                    aca = get_or_create_actual_car_activity(ses, aca_data)
+                    aca = ActualCarActivity.get_or_create(ses, aca_data)
                     # aca_ser = serialize_actual_car_activity(ses, aca)
                     # print(json.dumps(aca_ser))
                     # redis.publish("sse:general", json.dumps([aca_ser]))

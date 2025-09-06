@@ -15,7 +15,7 @@ from sqlalchemy import func
 
 from backend.src.config import async_redis_client
 from backend.src.db.database import SessionDep
-from backend.src.db.models import Car, ActualCarActivity, CarsModels, WheelRadiusesRange, WheelETRange
+from backend.src.db.new_models import CarBrand, CarModel, Car, Announcement, ActualCarActivity, WheelWidthsRange, WheelRadiiRange, WheelETsRange
 from backend.src.helpers.utils import serialize_car, serialize_actual_car_activity
 from backend.src.auto_ria.services.remaining_requests_counter import \
     logger
@@ -82,9 +82,9 @@ async def cars_brands_and_models(session: new_models.SessionDep):
     return session.exec(select(new_models.CarBrand)).all()
 
 
-@app.get("/cars/brands-and-models")
-async def cars_brands_and_models(session: SessionDep):
-    return session.scalars(select(CarsModels)).first().data
+# @app.get("/cars/brands-and-models")
+# async def cars_brands_and_models(session: SessionDep):
+#     return session.scalars(select(CarsModels)).first().data
 
 
 @app.post("/start-parsing")
@@ -110,22 +110,25 @@ def stop_task(task_id: str):
 @app.get("/statistics/average-views")
 def statistics(session: SessionDep):
     response_data = []
-    auto_data_with_average_views = (
-        session.query(Car.wheel_pcd,
-                      WheelRadiusesRange.wheel_min_radius,
-                      WheelRadiusesRange.wheel_max_radius,
-                      WheelETRange.wheel_min_et,
-                      WheelETRange.wheel_max_et,
+    auto_data_with_average_views = \
+        (session.query(Car.wheel_pcd,
+                      WheelRadiiRange.wheel_min_radius,
+                      WheelRadiiRange.wheel_max_radius,
+                      WheelETsRange.wheel_min_et,
+                      WheelETsRange.wheel_max_et,
                       func.round(func.avg(ActualCarActivity.views_amount)).label("average_views"),
                       func.round(func.max(ActualCarActivity.views_amount)).label("max_views"))
-        .join(ActualCarActivity.car)
-        .join(Car.wheel_radiuses_range)
-        .join(Car.wheel_et_range)
-        .group_by(Car.wheel_pcd,
-                  WheelRadiusesRange.wheel_min_radius,
-                  WheelRadiusesRange.wheel_max_radius,
-                  WheelETRange.wheel_min_et,
-                  WheelETRange.wheel_max_et))
+        .join(ActualCarActivity.announcement)
+        .join(Announcement.car)
+        .join(Car.wheel_radii_range)
+        .join(Car.wheel_ets_range)
+        .group_by(ActualCarActivity.announcement,
+                  Announcement.car,
+                  Car.wheel_pcd,
+                  WheelRadiiRange.wheel_min_radius,
+                  WheelRadiiRange.wheel_max_radius,
+                  WheelETsRange.wheel_min_et,
+                  WheelETsRange.wheel_max_et))
     for row in auto_data_with_average_views:
         response_data.append(row._asdict())
     response_data.sort(key=lambda x: x["average_views"], reverse=True)

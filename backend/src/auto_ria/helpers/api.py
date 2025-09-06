@@ -6,8 +6,9 @@ from backend.src.auto_ria.services.remaining_requests_counter import RemainingRe
 from backend.src import config
 from backend.src.auto_ria.types.api import SearchedAuto, AnnouncementInfo, SearchResultCommonData, \
     AutoData
+from backend.src.db.new_models import CarBrand
 from backend.src.helpers.api import fetch_json_response_data, fetch_plain_text_response_data
-from backend.src.type.api_data import AnnouncementData, AnnouncementStatistics, CarData
+from backend.src.type.api_data import AnnouncementData, AnnouncementStatistics, CarData, CarBrandData
 from backend.src.wheel_size.helpers.api import fetch_auto_disks
 
 logger = logging.getLogger(__name__)
@@ -50,6 +51,7 @@ def auto_ria_fetch_used_auto_data(auto_id_val: int) -> AnnouncementData | None:
     price: int = auto_info.USD
     link_to_view: str = "https://auto.ria.com" + auto_info.linkToView
     wheels_data = fetch_auto_disks(auto_id_val, make, model, year)
+    car_brand = CarBrand(car_brand_name=auto_info.markName)
     car_data = CarData(**{
         "make_slug": auto_info.markNameEng,
         "make": auto_info.markName,
@@ -68,7 +70,6 @@ def auto_ria_fetch_used_auto_data(auto_id_val: int) -> AnnouncementData | None:
 
 
 def auto_ria_fetch_new_auto_data(auto_id_val: int) -> AnnouncementData | None:
-    #TODO : change auto_info dict to base model
     auto_info = auto_ria_fetch_json_response_data(
         f"{config.AUTO_RIA_BASE_API_URL}/auto/new/auto/{auto_id_val}?api_key={config.AUTO_RIA_API_KEY}")
     if not auto_info:

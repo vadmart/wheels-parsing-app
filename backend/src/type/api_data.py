@@ -39,10 +39,10 @@ class WheelsData(BaseModel):
 class CarData(BaseModel):
     car_model: CarModel
     year_of_issue: int
-    wheel_radii_range: WheelRadiiRange
-    wheel_widths_range: WheelWidthsRange
-    wheel_ets_range: WheelETsRange
-    wheel_pcd: str
+    wheel_radii_range: WheelRadiiRange | None
+    wheel_widths_range: WheelWidthsRange | None
+    wheel_ets_range: WheelETsRange | None
+    wheel_pcd: str | None
 
 
 class AnnouncementData(BaseModel):

@@ -16,7 +16,7 @@ from sqlalchemy import func
 from backend.src.config import async_redis_client
 from backend.src.db.database import SessionDep
 from backend.src.db.new_models import CarBrand, CarModel, Car, Announcement, ActualCarActivity, WheelWidthsRange, WheelRadiiRange, WheelETsRange
-from backend.src.helpers.utils import serialize_car, serialize_actual_car_activity
+# from backend.src.helpers.utils import serialize_car, serialize_actual_car_activity
 from backend.src.auto_ria.services.remaining_requests_counter import \
     logger
 from backend.src.type.parser_data import ParserData
@@ -60,14 +60,14 @@ async def get_cars(session: new_models.SessionDep):
     return cars
 
 
-@app.get("/v1/actual-car-activities")
-async def get_actual_car_activity(session: SessionDep):
-    activities_list = []
-    activities = session.scalars(select(ActualCarActivity)).all()
-    for activity in activities:
-        activity_dict = serialize_actual_car_activity(session, activity)
-        activities_list.append(activity_dict)
-    return activities_list
+# @app.get("/v1/actual-car-activities")
+# async def get_actual_car_activity(session: SessionDep):
+#     activities_list = []
+#     activities = session.scalars(select(ActualCarActivity)).all()
+#     for activity in activities:
+#         activity_dict = serialize_actual_car_activity(session, activity)
+#         activities_list.append(activity_dict)
+#     return activities_list
 
 
 @app.get("/v2/actual-car-activities", response_model=list[new_models.ActualCarActivityPublic])

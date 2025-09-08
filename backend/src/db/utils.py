@@ -1,11 +1,10 @@
 import logging
 
-from pydantic import BaseModel
 from sqlmodel import select
 
 # from backend.src.db.models import WheelWidthRange, WheelETRange, WheelRadiusesRange, Car
 from backend.src.db.new_models import WheelWidthsRange, WheelETsRange, WheelRadiiRange, Car, Session, CarBrand, \
-    CarModel, Announcement, ExternalBrandID, ServiceName, ExternalModelID, ActualCarActivity
+    CarModel, Announcement, ExternalBrandID, BaseModel, ExternalModelID, ActualCarActivity
 from backend.src.type.api_data import AnnouncementData, WheelsData, CarData, CarBrandData, CarModelData, \
     ActualCarActivityData, ExternalServiceIDData, WheelRadiiRangeData
 
@@ -137,3 +136,13 @@ def get_or_create_actual_car_activity(session: Session, actual_car_activity_data
         session.commit()
         session.refresh(actual_car_activity)
     return actual_car_activity
+
+
+def get_or_create(session: Session, model: BaseModel):
+    statement = select(model.__class__).filter_by()
+    result = session.exec(statement).first()
+    if not result:
+        session.add(model)
+        session.commit()
+        session.refresh(model)
+    return model

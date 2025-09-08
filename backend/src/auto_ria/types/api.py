@@ -1,4 +1,4 @@
-from typing_extensions import List, Optional, Any, Tuple, TypedDict
+from typing_extensions import List, Optional, TypedDict, Literal
 
 from backend.src.db.new_models import BaseModel
 
@@ -17,7 +17,7 @@ class AdditionalParamsDict(TypedDict):
 
 class SearchResultCommonData(BaseModel):
     id: str
-    type: str
+    type: Literal["UsedAuto", "NewAuto", "OfferOfTheDay"]
 
 
 class SearchResultCommonDict(BaseModel):
@@ -233,39 +233,38 @@ class TechnicalCondition(BaseModel):
 
 
 class AutoData(BaseModel):
-    fuelNameEng: str
-    isSold: bool
-    withVideo: bool
-    driveName: str
-    generationName: str
-    categoryNameEng: str
-    categoryId: int
-    fuelName: str
+    # fuelNameEng: str
+    # isSold: bool
+    # withVideo: bool
+    # driveName: str
+    # generationName: str
+    # categoryNameEng: str
+    # categoryId: int
+    # fuelName: str
     year: int
-    modificationId: int
-    custom: int
-    gearboxName: str
-    subCategoryNameEng: str
-    version: str
-    fromArchive: bool
-    gearBoxId: int
+    # custom: int
+    # gearboxName: str
+    # subCategoryNameEng: str
+    # version: str
+    # fromArchive: bool
+    # gearBoxId: int
     raceInt: int
-    statusId: int
-    vat: bool
-    modificationName: str
+    # statusId: int
+    # vat: bool
+    # modificationName: str
     race: str
-    equipmentId: int
-    generationId: int
-    bodyId: int
-    active: bool
-    description: str
-    driveId: int
+    # equipmentId: int
+    # generationId: int
+    # bodyId: int
+    # active: bool
+    # description: str
+    # driveId: int
     # equipmentName: str
-    mainCurrency: str
-    withVideoMessages: bool
+    # mainCurrency: str
+    # withVideoMessages: bool
     autoId: int
-    fuelId: int
-    onModeration: bool
+    # fuelId: int
+    # onModeration: bool
 
 
 class AutoInfoBar(BaseModel):
@@ -297,63 +296,19 @@ class CheckedVin(BaseModel):
 class AnnouncementInfo(BaseModel):
     markId: int
     prices: List[Optional[Price]]
-    infoBarText: str
-    title: str
-    videoMessageID: str
     dontComment: int
     updateDate: str
     expireDate: str
     UAH: int
-    exchangePossible: bool
-    moderatedAbroad: bool
-    infotechReport: Optional[InfotechReport]
-    isLeasing: int
-    cityLocative: str
     linkToView: str
-    technicalChecked: bool
     EUR: int
     modelName: str
-    plateNumberData: Optional[PlateNumberData]
     soldDate: str
     VIN: str
     USD: int
-    levelData: Optional[LevelData]
-    optionStyles: List[Optional[str]]
-    photoData: Optional[PhotoData]
-    locationCityName: str
-    userPhoneData: Optional[UserPhoneData]
-    subCategoryName: str
     markNameEng: str
     modelId: int
-    exchangeTypeId: int
-    deliveryStatus: int
-    # userBlocked: List
-    userId: int
-    stateData: Optional[StateData]
-    dealer: Optional[Dealer]
     markName: str
-    realtyExchange: bool
-    technicalCondition: Optional[TechnicalCondition]
-    plateNumber: str
     autoData: Optional[AutoData]
     modelNameEng: str
-    verifiedByInspectionCenter: bool
-    canSetSpecificPhoneToAdvert: bool
-    userHideADSStatus: bool
-    partnerId: int
-    auctionPossible: bool
-    withInfoBar: bool
-    haveInfotechReport: bool
-    firstTime: bool
-    badges: List[Optional[str]]
-    vinSvg: str
-    autoInfoBar: Optional[AutoInfoBar]
-    isAutoAddedByPartner: bool
     addDate: str
-    agreeShowVIN: int
-    sendComments: int
-    codedVin: Optional[CodedVin]
-    secureKey: str
-    exchangeType: str
-    color: Optional[Color]
-    checkedVin: Optional[CheckedVin]

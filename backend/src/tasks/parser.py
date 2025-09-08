@@ -1,17 +1,20 @@
-import json
+from datetime import datetime
 
 from typing_extensions import Any, Dict
 
-import backend.src.config as c
-from backend.src.auto_ria.helpers.api import auto_ria_search_auto, auto_ria_fetch_auto_data, auto_ria_fetch_car_activity
-from backend.src.db.utils import get_or_create_announcement, get_or_create_actual_car_activity
-from sqlalchemy.orm import Session
+from backend.src.auto_ria.helpers.api import auto_ria_search_auto, auto_ria_fetch_auto_data, auto_ria_fetch_car_activity, auto_ria_fetch_announcement_data
+from sqlmodel import Session
 
-from backend.src.db.new_models import ActualCarActivity
-from backend.src.db.database import engine
+from backend.src.config import AUTO_RIA_BASE_URL
+from backend.src.db.new_models import engine, BaseModel, CarBrand, CarModel, WheelWidthsRange, WheelETsRange, \
+    WheelRadiiRange, Car, Announcement, ActualCarActivity
 from backend.src import celery_app
-from backend.src.helpers.utils import serialize_actual_car_activity
-from backend.src.type.api_data import ActualCarActivityData, AnnouncementStatistics
+from backend.src.type.api_data import CarData, CarBrandData, CarModelData, WheelWidthsRangeData, WheelETsRangeData, \
+    WheelRadiiRangeData, AnnouncementData, ActualCarActivityData, AnnouncementStatistics
+from backend.src.wheel_size.helpers.api import fetch_auto_disks
+
+
+# from backend.src.helpers.utils import get_or_create_actual_car_activity
 
 
 @celery_app.app.task
@@ -24,7 +27,7 @@ def start_parser(start_page: int = 1,
         "marka_id[0]": car_brand_id,
         "model_id[0]": car_model_id
     }
-    with Session(engine) as ses:
+    with Session(engine) as session:
         # redis = c.redis_client()
         # with redis.pubsub() as listener:
         #     listener.subscribe("sse:general")
@@ -33,23 +36,41 @@ def start_parser(start_page: int = 1,
             searched_announcements = auto_ria_search_auto(params=params)
             if searched_announcements:
                 for searched_announcement_common_data in searched_announcements.result.search_result_common.data:
-                    announcement_data = auto_ria_fetch_auto_data(searched_announcement_common_data)
-                    if not announcement_data:
+                    announcement_info = auto_ria_fetch_announcement_data(int(searched_announcement_common_data.id))
+                    if announcement_info is None:
                         continue
-                    announcement = get_or_create_announcement(ses, announcement_data)
-                    if announcement.is_new:
-                        announcement_statistics = AnnouncementStatistics(views_amount=announcement_data.views_amount)
-                    else:
-                        announcement_fetched_statistics = auto_ria_fetch_car_activity(
-                            id_=announcement_data.announcement_id)
-                        announcement_statistics = (
-                            AnnouncementStatistics(views_amount=announcement_fetched_statistics.views_amount,
-                                                   favorites_amount=announcement_fetched_statistics.favorites_amount
-                                                   ))
-                    aca_data = ActualCarActivityData(announcement=announcement, views_amount=announcement_statistics.views_amount,
-                                                     favorites_amount=announcement_statistics.favorites_amount,
-                                                     price=announcement_data.price)
-                    aca = ActualCarActivity.get_or_create(ses, aca_data)
+                    is_announcement_new = True if searched_announcement_common_data.type == "NewAuto" else False
+                    car_brand = CarBrand.get_or_create(session, CarBrandData(car_brand_name=announcement_info.markName))
+                    car_model = CarModel.get_or_create(session, CarModelData(car_brand=car_brand, car_model_name=announcement_info.modelName))
+                    wheels_data = fetch_auto_disks(announcement_info.autoData.autoId,
+                                                   announcement_info.markNameEng,
+                                                   announcement_info.modelNameEng,
+                                                   announcement_info.autoData.year)
+                    wheel_widths_range, wheel_ets_range, wheel_radii_range = None, None, None
+                    if wheels_data:
+                        wheel_widths_range = WheelWidthsRange.get_or_create(session, WheelWidthsRangeData(wheel_min_width=wheels_data.min_width, wheel_max_width=wheels_data.max_width))
+                        wheel_ets_range = WheelETsRange.get_or_create(session, WheelETsRangeData(wheel_min_et=wheels_data.min_et, wheel_max_et=wheels_data.max_et))
+                        wheel_radii_range = WheelRadiiRange.get_or_create(session, WheelRadiiRangeData(wheel_min_radius=wheels_data.min_radius, wheel_max_radius=wheels_data.max_radius))
+                    car = Car.get_or_create(session, CarData(car_model=car_model,
+                                                             year_of_issue=announcement_info.autoData.year,
+                                                             wheel_radii_range=wheel_radii_range,
+                                                             wheel_widths_range=wheel_widths_range,
+                                                             wheel_ets_range=wheel_ets_range,
+                                                             wheel_pcd=wheels_data.pcd if wheels_data else None))
+                    announcement = Announcement.get_or_create(session, AnnouncementData(external_announcement_id=int(searched_announcement_common_data.id),
+                                                                                        is_new=is_announcement_new,
+                                                                                        car_race=announcement_info.autoData.raceInt,
+                                                                                        announcement_created_at=datetime.fromisoformat(announcement_info.addDate),
+                                                                                        announcement_page_url=AUTO_RIA_BASE_URL + announcement_info.linkToView,
+                                                                                        car=car,
+                                                                                        ))
+                    announcement_statistics = auto_ria_fetch_car_activity(announcement.external_announcement_id)
+                    ActualCarActivity.get_or_create(session, ActualCarActivityData(announcement=announcement,
+                                                                                   views_amount=announcement_statistics.views_amount,
+                                                                                   favorites_amount=announcement_statistics.favorites_amount,
+                                                                                   price=announcement_info.USD))
+                    # actual_car_activity = auto_ria_fetch_auto_data(searched_announcement_common_data) # get_or_create_actual_car_activity(session, searched_announcement_common_data) #
+
                     # aca_ser = serialize_actual_car_activity(ses, aca)
                     # print(json.dumps(aca_ser))
                     # redis.publish("sse:general", json.dumps([aca_ser]))

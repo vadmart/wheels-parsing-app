@@ -77,6 +77,6 @@ class CarModelData(BaseModel):
 class ActualCarActivityData(BaseModel):
     announcement: Announcement
     views_amount: int
-    favorites_amount: int
+    favorites_amount: int | None
     price: int
 

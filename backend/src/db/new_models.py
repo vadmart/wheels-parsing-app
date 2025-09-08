@@ -1,12 +1,12 @@
 import enum
 from datetime import datetime
-from typing import Iterable, Annotated
+from typing import Annotated
 
 from fastapi import Depends
 
 from backend.src import config as c
 from sqlmodel import SQLModel, Field, Relationship, create_engine, Session, Enum, Column, UniqueConstraint, select
-from pydantic import computed_field, ConfigDict
+from pydantic import computed_field
 
 
 class BaseModel(SQLModel):
@@ -103,6 +103,21 @@ class Announcement(BaseModel, table=True):
     external_announcement_id: int = Field(unique=True)
     car_activities: list["ActualCarActivity"] = Relationship(back_populates="announcement")
 
+    @classmethod
+    def get_or_create(cls, session, *args):
+        model = args[0]
+        statement = select(cls).where(cls.external_announcement_id == model.external_announcement_id)
+        entity = session.exec(statement).first()
+        if entity:
+            for key, value in model:
+                setattr(entity, key, value)
+        else:
+            entity = cls.model_validate(model)
+            session.add(entity)
+        session.commit()
+        session.refresh(entity)
+        return entity
+
 
 class ServiceName(str, enum.Enum):
     AUTO_RIA = "auto-ria"
@@ -169,8 +184,11 @@ class CarModelAUTORIAPublic(CarModelPublic):
 
     @computed_field
     @property
-    def auto_ria_id(self) -> str:
-        return list(filter(lambda obj: obj.service_name == ServiceName.AUTO_RIA, self.external_model_id))[0].external_id
+    def auto_ria_id(self) -> str | None:
+        external_model_id_list = list(filter(lambda obj: obj.service_name == ServiceName.AUTO_RIA, self.external_model_id))
+        if external_model_id_list:
+            return external_model_id_list[0].external_id
+        return None
 
 
 class CarBrandPublic(SQLModel):
@@ -183,8 +201,11 @@ class CarBrandAUTORIAPublic(CarBrandPublic):
 
     @computed_field
     @property
-    def auto_ria_id(self) -> str:
-        return list(filter(lambda obj: obj.service_name == ServiceName.AUTO_RIA, self.external_brand_id))[0].external_id
+    def auto_ria_id(self) -> str | None:
+        external_brand_id = list(filter(lambda obj: obj.service_name == ServiceName.AUTO_RIA, self.external_brand_id))
+        if external_brand_id:
+            return external_brand_id[0].external_id
+        return None
 
 
 class ExternalBrandIDPublic(SQLModel):

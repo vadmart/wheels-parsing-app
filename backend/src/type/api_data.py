@@ -1,7 +1,8 @@
 from datetime import datetime
-from typing_extensions import Optional
 
-from pydantic import BaseModel
+from typing_extensions import Optional, Self
+
+from pydantic import BaseModel, model_validator
 
 from backend.src.db.new_models import CarBrand, Announcement, ServiceName, CarModel, WheelRadiiRange, WheelWidthsRange, \
     WheelETsRange, Car
@@ -15,6 +16,7 @@ class SearchedAutoData(BaseModel):
 class WheelRadiiRangeData(BaseModel):
     wheel_min_radius: float
     wheel_max_radius: float
+
 
 class WheelWidthsRangeData(BaseModel):
     wheel_min_width: float
@@ -61,22 +63,31 @@ class AnnouncementStatistics(BaseModel):
     favorites_amount: Optional[int] = None
 
 
-class ExternalServiceIDData(BaseModel):
+class BaseExternalServiceData(BaseModel):
     service_name: ServiceName
     external_id: str
 
 
+class ExternalBrandIDData(BaseExternalServiceData):
+    car_brand: CarBrand
+
+
+class ExternalModelIDData(BaseExternalServiceData):
+    car_model: CarModel
+
+
 class CarBrandData(BaseModel):
     car_brand_name: str
+
 
 class CarModelData(BaseModel):
     car_brand: CarBrand
     car_model_name: str
     # slug: str
 
+
 class ActualCarActivityData(BaseModel):
     announcement: Announcement
     views_amount: int
     favorites_amount: int | None
     price: int
-

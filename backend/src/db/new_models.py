@@ -144,6 +144,21 @@ class ExternalBrandID(BaseModel, table=True):
     service_name: ServiceName = Field(sa_column=Column(Enum(ServiceName)))
     external_id: str
 
+    @classmethod
+    def get_or_create(cls, session, *args):
+        model = args[0]
+        statement = select(cls).where(cls.car_brand == model.car_brand, cls.service_name == model.service_name)
+        entity = session.exec(statement).first()
+        if entity:
+            for key, value in model:
+                setattr(entity, key, value)
+        else:
+            entity = cls.model_validate(model)
+            session.add(entity)
+        session.commit()
+        session.refresh(entity)
+        return entity
+
 
 class ExternalModelID(BaseModel, table=True):
     __tablename__ = "external_model_id"
@@ -153,6 +168,21 @@ class ExternalModelID(BaseModel, table=True):
     car_model: CarModel | None = Relationship(back_populates="external_model_id")
     service_name: ServiceName = Field(sa_column=Column(Enum(ServiceName)))
     external_id: str
+
+    @classmethod
+    def get_or_create(cls, session, *args):
+        model = args[0]
+        statement = select(cls).where(cls.car_model == model.car_model, cls.service_name == model.service_name)
+        entity = session.exec(statement).first()
+        if entity:
+            for key, value in model:
+                setattr(entity, key, value)
+        else:
+            entity = cls.model_validate(model)
+            session.add(entity)
+        session.commit()
+        session.refresh(entity)
+        return entity
 
 
 engine = create_engine(
@@ -185,7 +215,8 @@ class CarModelAUTORIAPublic(CarModelPublic):
     @computed_field
     @property
     def auto_ria_id(self) -> str | None:
-        external_model_id_list = list(filter(lambda obj: obj.service_name == ServiceName.AUTO_RIA, self.external_model_id))
+        external_model_id_list = list(
+            filter(lambda obj: obj.service_name == ServiceName.AUTO_RIA, self.external_model_id))
         if external_model_id_list:
             return external_model_id_list[0].external_id
         return None

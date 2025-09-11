@@ -1,54 +1,12 @@
 import datetime
 
 import pytest
-from sqlmodel import select
-from sqlalchemy.exc import IntegrityError
-from backend.src.db.new_models import ExternalBrandID, ServiceName, ExternalModelID, CarBrand, WheelRadiiRange, \
-    WheelWidthsRange, Car, CarModel, WheelETsRange, Announcement
-from backend.src.db.utils import (
-    get_or_create_car_brand, get_or_create_car_model, get_or_create_wheel_radii_range
-)
-from backend.src.type.api_data import CarBrandData, ExternalServiceIDData, CarModelData, WheelsData, \
+from backend.src.db.new_models import ExternalBrandID, ServiceName, CarBrand, WheelRadiiRange, \
+    WheelWidthsRange, Car, CarModel, WheelETsRange, Announcement, ExternalModelID
+from backend.src.type.api_data import CarBrandData, CarModelData, \
     WheelRadiiRangeData, \
-    WheelWidthsRangeData, CarData, WheelETsRangeData, AnnouncementData
+    WheelWidthsRangeData, CarData, WheelETsRangeData, AnnouncementData, ExternalBrandIDData, ExternalModelIDData
 
-
-################################################# OLD TESTS #################################################
-def test_get_or_create_car_brand(fake_db):
-    brand = get_or_create_car_brand(fake_db, CarBrandData(car_brand_name="BMW"),
-                                    ExternalServiceIDData(service_name=ServiceName.WHEEL_SIZE, external_id="bmw"))
-    assert brand.car_brand_name == "BMW"
-    wheel_size_brand_id = fake_db.exec(select(ExternalBrandID).where(ExternalBrandID.external_id == "bmw")).first()
-    assert wheel_size_brand_id.service_name == ServiceName.WHEEL_SIZE
-    same_brand = get_or_create_car_brand(fake_db, CarBrandData(car_brand_name="BMW"),
-                                         ExternalServiceIDData(service_name=ServiceName.AUTO_RIA, external_id="12"))
-    assert same_brand.id == brand.id
-
-
-def test_get_or_create_car_model(fake_db):
-    brand = get_or_create_car_brand(fake_db, CarBrandData(car_brand_name="BMW"),
-                                    ExternalServiceIDData(service_name=ServiceName.WHEEL_SIZE, external_id="bmw"))
-    model = get_or_create_car_model(fake_db, CarModelData(car_brand=brand, car_model_name="Prius"),
-                                    ExternalServiceIDData(service_name=ServiceName.WHEEL_SIZE, external_id="prius"))
-    assert model.car_model_name == "Prius"
-    wheel_size_model_id = fake_db.exec(select(ExternalModelID).where(ExternalModelID.external_id == "prius")).first()
-    assert wheel_size_model_id.service_name == ServiceName.WHEEL_SIZE
-    same_model = get_or_create_car_model(fake_db, CarModelData(car_brand=brand, car_model_name="Prius"),
-                                         ExternalServiceIDData(service_name=ServiceName.AUTO_RIA, external_id="12"))
-    assert same_model.id == model.id
-
-
-def test_get_or_create_wheel_radii_range(fake_db):
-    wheel_radii_range = get_or_create_wheel_radii_range(fake_db,
-                                                        WheelRadiiRangeData(wheel_min_radius=14, wheel_max_radius=20))
-    assert wheel_radii_range.wheel_min_radius == 14
-    assert wheel_radii_range.wheel_max_radius == 20
-    same_wheel_radii_range = get_or_create_wheel_radii_range(fake_db, WheelRadiiRangeData(wheel_min_radius=14,
-                                                                                          wheel_max_radius=20))
-    assert wheel_radii_range.id == same_wheel_radii_range.id
-
-
-################################################# NEW TESTS #################################################
 
 class TestGetOrCreateInSQLModel:
 
@@ -110,7 +68,7 @@ class TestGetOrCreateInSQLModel:
                                                   wheel_ets_range=test_wheel_ets_range,
                                                   wheel_pcd="5x112"))
 
-    def test_get_or_create_wheel_radii_range_NEW(self, fake_db):
+    def test_get_or_create_wheel_radii_range(self, fake_db):
         wheel_radii_range = WheelRadiiRange.get_or_create(fake_db,
                                                           WheelRadiiRangeData(wheel_min_radius=14, wheel_max_radius=20))
         assert wheel_radii_range.wheel_min_radius == 14
@@ -122,7 +80,7 @@ class TestGetOrCreateInSQLModel:
                                                                                                wheel_max_radius=20))
         assert wheel_radii_range.id != another_wheel_radii_range.id
 
-    def test_get_or_create_wheel_widths_range_NEW(self, fake_db):
+    def test_get_or_create_wheel_widths_range(self, fake_db):
         wheel_widths_range = WheelWidthsRange.get_or_create(fake_db,
                                                             WheelWidthsRangeData(wheel_min_width=14,
                                                                                  wheel_max_width=20))
@@ -136,7 +94,7 @@ class TestGetOrCreateInSQLModel:
                                                                                                  wheel_max_width=10))
         assert wheel_widths_range.id != another_wheel_radii_range.id
 
-    def test_get_or_create_car_brand_NEW(self, fake_db):
+    def test_get_or_create_car_brand(self, fake_db):
         car_brand_bmw = CarBrand.get_or_create(fake_db, CarBrandData(car_brand_name="BMW"))
         assert car_brand_bmw.car_brand_name == "BMW"
         same_car_brand_bmw = CarBrand.get_or_create(fake_db, CarBrandData(car_brand_name="BMW"))
@@ -144,7 +102,7 @@ class TestGetOrCreateInSQLModel:
         car_brand_kia = CarBrand.get_or_create(fake_db, CarBrandData(car_brand_name="Kia"))
         assert car_brand_bmw.id != car_brand_kia.id
 
-    def test_get_or_create_car_model_NEW(self, fake_db):
+    def test_get_or_create_car_model(self, fake_db):
         car_brand_bmw = CarBrand.get_or_create(fake_db, CarBrandData(car_brand_name="BMW"))
         car_model_i3 = CarModel.get_or_create(fake_db, CarModelData(car_brand=car_brand_bmw, car_model_name="i3"))
         assert car_model_i3.car_model_name == "i3"
@@ -157,10 +115,10 @@ class TestGetOrCreateInSQLModel:
         assert car_model_i3.id != another_car_model_corolla.id
         assert another_car_model_corolla.car_brand.car_brand_name == "Toyota"
 
-    def test_get_or_create_car_NEW(self, fake_db, test_car_model,
-                                   test_wheel_ets_range,
-                                   test_wheel_radii_range,
-                                   test_wheel_widths_range):
+    def test_get_or_create_car(self, fake_db, test_car_model,
+                               test_wheel_ets_range,
+                               test_wheel_radii_range,
+                               test_wheel_widths_range):
         year_of_issue = 1998
         wheel_pcd = "5x114"
         car = Car.get_or_create(fake_db, CarData(car_model=test_car_model,
@@ -190,7 +148,7 @@ class TestGetOrCreateInSQLModel:
                                                          wheel_pcd=wheel_pcd))
         assert another_car != car
 
-    def test_get_or_create_announcement_NEW(self, fake_db, test_car, test_car_2):
+    def test_get_or_create_announcement(self, fake_db, test_car, test_car_2):
         example_car_race = 5000
         example_creation_date = datetime.datetime.now()
         example_page_url = "https://example.com"
@@ -237,6 +195,50 @@ class TestGetOrCreateInSQLModel:
             external_announcement_id=example_external_id + 1
         ))
         assert another_announcement != announcement
+
+    def test_get_or_create_external_brand_id(self,
+                                             fake_db,
+                                             test_car_brand):
+        wheel_size_brand_id = ExternalBrandID.get_or_create(fake_db, ExternalBrandIDData(car_brand=test_car_brand,
+                                                                                         service_name=ServiceName.WHEEL_SIZE,
+                                                                                         external_id="test_car_brand"))
+        assert wheel_size_brand_id.id is not None
+        assert wheel_size_brand_id.car_brand is not None
+        same_wheel_size_id = ExternalBrandID.get_or_create(fake_db, ExternalBrandIDData(
+            car_brand=test_car_brand, service_name=ServiceName.WHEEL_SIZE, external_id="test_car_brand"))
+        assert wheel_size_brand_id == same_wheel_size_id
+        auto_ria_brand_id = ExternalBrandID.get_or_create(fake_db, ExternalBrandIDData(car_brand=test_car_brand,
+                                                                                       service_name=ServiceName.AUTO_RIA,
+                                                                                       external_id="12"))
+        assert auto_ria_brand_id.service_name == ServiceName.AUTO_RIA
+        assert auto_ria_brand_id.car_brand == test_car_brand
+        another_wheel_size_brand_id = ExternalBrandID.get_or_create(fake_db,
+                                                                    ExternalBrandIDData(car_brand=test_car_brand,
+                                                                                        service_name=ServiceName.WHEEL_SIZE,
+                                                                                        external_id="test_car_brand_2"))
+        assert wheel_size_brand_id == another_wheel_size_brand_id
+
+    def test_get_or_create_external_model_id(self,
+                                             fake_db,
+                                             test_car_model):
+        wheel_size_model_id = ExternalModelID.get_or_create(fake_db, ExternalModelIDData(car_model=test_car_model,
+                                                                                         service_name=ServiceName.WHEEL_SIZE,
+                                                                                         external_id="test_car_brand"))
+        assert wheel_size_model_id.id is not None
+        assert wheel_size_model_id.car_model is not None
+        same_wheel_size_id = ExternalModelID.get_or_create(fake_db, ExternalModelIDData(
+            car_model=test_car_model, service_name=ServiceName.WHEEL_SIZE, external_id="test_car_brand"))
+        assert wheel_size_model_id == same_wheel_size_id
+        auto_ria_brand_id = ExternalModelID.get_or_create(fake_db, ExternalModelIDData(car_model=test_car_model,
+                                                                                       service_name=ServiceName.AUTO_RIA,
+                                                                                       external_id="12"))
+        assert auto_ria_brand_id.service_name == ServiceName.AUTO_RIA
+        assert auto_ria_brand_id.car_model == test_car_model
+        another_wheel_size_brand_id = ExternalModelID.get_or_create(fake_db,
+                                                                    ExternalModelIDData(car_model=test_car_model,
+                                                                                        service_name=ServiceName.WHEEL_SIZE,
+                                                                                        external_id="test_car_brand_2"))
+        assert wheel_size_model_id == another_wheel_size_brand_id
 
     def test_get_or_create_actual_car_activity(self,
                                                fake_db,

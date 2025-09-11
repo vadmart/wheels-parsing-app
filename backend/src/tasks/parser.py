@@ -2,15 +2,16 @@ from datetime import datetime
 
 from typing_extensions import Any, Dict
 
-from backend.src.auto_ria.helpers.api import auto_ria_search_auto, auto_ria_fetch_auto_data, auto_ria_fetch_car_activity, auto_ria_fetch_announcement_data
+from backend.src.auto_ria.helpers.api import auto_ria_search_auto, auto_ria_fetch_auto_data, \
+    auto_ria_fetch_car_activity, auto_ria_fetch_announcement_data
 from sqlmodel import Session
 
 from backend.src.config import AUTO_RIA_BASE_URL
 from backend.src.db.new_models import engine, BaseModel, CarBrand, CarModel, WheelWidthsRange, WheelETsRange, \
-    WheelRadiiRange, Car, Announcement, ActualCarActivity
+    WheelRadiiRange, Car, Announcement, ActualCarActivity, ExternalBrandID, ServiceName, ExternalModelID
 from backend.src import celery_app
 from backend.src.type.api_data import CarData, CarBrandData, CarModelData, WheelWidthsRangeData, WheelETsRangeData, \
-    WheelRadiiRangeData, AnnouncementData, ActualCarActivityData, AnnouncementStatistics
+    WheelRadiiRangeData, AnnouncementData, ActualCarActivityData, ExternalBrandIDData, ExternalModelIDData
 from backend.src.wheel_size.helpers.api import fetch_auto_disks
 
 
@@ -41,29 +42,46 @@ def start_parser(start_page: int = 1,
                         continue
                     is_announcement_new = True if searched_announcement_common_data.type == "NewAuto" else False
                     car_brand = CarBrand.get_or_create(session, CarBrandData(car_brand_name=announcement_info.markName))
-                    car_model = CarModel.get_or_create(session, CarModelData(car_brand=car_brand, car_model_name=announcement_info.modelName))
+                    ExternalBrandID.get_or_create(session,
+                                                  ExternalBrandIDData(car_brand=car_brand, service_name=ServiceName.AUTO_RIA, external_id=str(announcement_info.markId)))
+                    ExternalBrandID.get_or_create(session,
+                                                  ExternalBrandIDData(car_brand=car_brand, service_name=ServiceName.WHEEL_SIZE, external_id=announcement_info.markNameEng))
+                    car_model = CarModel.get_or_create(session, CarModelData(car_brand=car_brand,
+                                                                             car_model_name=announcement_info.modelName))
+                    ExternalModelID.get_or_create(session, ExternalModelIDData(car_model=car_model,
+                                                                               service_name=ServiceName.AUTO_RIA,
+                                                                               external_id=str(announcement_info.modelId)))
+                    ExternalModelID.get_or_create(
+                        session, ExternalModelIDData(car_model=car_model, service_name=ServiceName.WHEEL_SIZE,
+                                                      external_id=announcement_info.modelNameEng)
+                    )
                     wheels_data = fetch_auto_disks(announcement_info.autoData.autoId,
                                                    announcement_info.markNameEng,
                                                    announcement_info.modelNameEng,
                                                    announcement_info.autoData.year)
                     wheel_widths_range, wheel_ets_range, wheel_radii_range = None, None, None
                     if wheels_data:
-                        wheel_widths_range = WheelWidthsRange.get_or_create(session, WheelWidthsRangeData(wheel_min_width=wheels_data.min_width, wheel_max_width=wheels_data.max_width))
-                        wheel_ets_range = WheelETsRange.get_or_create(session, WheelETsRangeData(wheel_min_et=wheels_data.min_et, wheel_max_et=wheels_data.max_et))
-                        wheel_radii_range = WheelRadiiRange.get_or_create(session, WheelRadiiRangeData(wheel_min_radius=wheels_data.min_radius, wheel_max_radius=wheels_data.max_radius))
+                        wheel_widths_range = WheelWidthsRange.get_or_create(session, WheelWidthsRangeData(
+                            wheel_min_width=wheels_data.min_width, wheel_max_width=wheels_data.max_width))
+                        wheel_ets_range = WheelETsRange.get_or_create(session,
+                                                                      WheelETsRangeData(wheel_min_et=wheels_data.min_et,
+                                                                                        wheel_max_et=wheels_data.max_et))
+                        wheel_radii_range = WheelRadiiRange.get_or_create(session, WheelRadiiRangeData(
+                            wheel_min_radius=wheels_data.min_radius, wheel_max_radius=wheels_data.max_radius))
                     car = Car.get_or_create(session, CarData(car_model=car_model,
                                                              year_of_issue=announcement_info.autoData.year,
                                                              wheel_radii_range=wheel_radii_range,
                                                              wheel_widths_range=wheel_widths_range,
                                                              wheel_ets_range=wheel_ets_range,
                                                              wheel_pcd=wheels_data.pcd if wheels_data else None))
-                    announcement = Announcement.get_or_create(session, AnnouncementData(external_announcement_id=int(searched_announcement_common_data.id),
-                                                                                        is_new=is_announcement_new,
-                                                                                        car_race=announcement_info.autoData.raceInt,
-                                                                                        announcement_created_at=datetime.fromisoformat(announcement_info.addDate),
-                                                                                        announcement_page_url=AUTO_RIA_BASE_URL + announcement_info.linkToView,
-                                                                                        car=car,
-                                                                                        ))
+                    announcement = Announcement.get_or_create(session, AnnouncementData(
+                        external_announcement_id=int(searched_announcement_common_data.id),
+                        is_new=is_announcement_new,
+                        car_race=announcement_info.autoData.raceInt,
+                        announcement_created_at=datetime.fromisoformat(announcement_info.addDate),
+                        announcement_page_url=AUTO_RIA_BASE_URL + announcement_info.linkToView,
+                        car=car,
+                        ))
                     announcement_statistics = auto_ria_fetch_car_activity(announcement.external_announcement_id)
                     ActualCarActivity.get_or_create(session, ActualCarActivityData(announcement=announcement,
                                                                                    views_amount=announcement_statistics.views_amount,

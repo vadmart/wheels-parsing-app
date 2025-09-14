@@ -15,14 +15,12 @@ from sqlalchemy import func
 
 from backend.src.config import async_redis_client
 from backend.src.db.database import SessionDep
-from backend.src.db.new_models import CarBrand, CarModel, Car, Announcement, ActualCarActivity, WheelWidthsRange, WheelRadiiRange, WheelETsRange
-# from backend.src.helpers.utils import serialize_car, serialize_actual_car_activity
+from backend.src.db.new_models import Car, Announcement, ActualCarActivity, WheelRadiiRange, WheelETsRange
 from backend.src.auto_ria.services.remaining_requests_counter import \
     logger
 from backend.src.type.parser_data import ParserData
 from backend.src.db import new_models
 from sqlmodel import select
-from sqlalchemy.orm import selectinload
 
 app = FastAPI()
 
@@ -93,8 +91,8 @@ async def start_parsing(parser_data: list[ParserData],
     logger.info(f"Start parsing with data : {parser_data}")
     tasks = []
     for i, parser_data_piece in enumerate(parser_data):
-        task = parser.start_parser.apply_async(kwargs=dict(car_brand_id=parser_data_piece.brand_id,
-                                                           car_model_id=parser_data_piece.model_id,
+        task = parser.start_parser.apply_async(kwargs=dict(selected_car_brand_id=parser_data_piece.brand_id,
+                                                           selected_car_model_id=parser_data_piece.model_id,
                                                            start_page=parser_data_piece.start_page,
                                                            end_page=parser_data_piece.end_page))
         tasks.append({"task_id": task.id, "task_status": task.status, **dict(parser_data_piece)})

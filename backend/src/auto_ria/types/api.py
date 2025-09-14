@@ -20,7 +20,7 @@ class SearchResultCommonData(BaseModel):
     type: Literal["UsedAuto", "NewAuto", "OfferOfTheDay"]
 
 
-class SearchResultCommonDict(BaseModel):
+class SearchResultCommon(BaseModel):
     count: Optional[int]
     last_id: Optional[int]
     data: List[SearchResultCommonData]  # Generic type since the content is variable
@@ -156,7 +156,7 @@ class AdditionalDict(TypedDict):
 
 
 class Result(BaseModel):
-    search_result_common: SearchResultCommonDict
+    search_result_common: SearchResultCommon
     isCommonSearch: bool
     # additional: AdditionalDict
 
@@ -293,7 +293,7 @@ class CheckedVin(BaseModel):
     vin: str
 
 
-class AnnouncementInfo(BaseModel):
+class UsedAutoAnnouncementInfo(BaseModel):
     markId: int
     prices: List[Optional[Price]]
     dontComment: int
@@ -312,3 +312,21 @@ class AnnouncementInfo(BaseModel):
     autoData: Optional[AutoData]
     modelNameEng: str
     addDate: str
+
+
+class NewAutoAnnouncementInfo(BaseModel):
+    actualPrice: bool
+    base: str
+    categoryId: int
+    linkAuto: str
+    updatedDate: str
+    viewCount: int
+    autoId: int
+    autosalonId: int
+    marka: str
+    markaId: int
+    model: str
+    modelId: int
+    priceUah: int
+    priceUsd: int
+    year: int

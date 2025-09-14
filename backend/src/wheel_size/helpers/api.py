@@ -6,7 +6,7 @@ from backend.src.type.api_data import WheelsData
 logger = logging.getLogger(__name__)
 
 
-def fetch_auto_disks(auto_id: int, make: str, model: str, year: int) -> WheelsData | None:
+def fetch_auto_disks(make: str, model: str, year: int) -> WheelsData | None:
     modifications_response = fetch_json_response_data(
         f"{config.WHEEL_SIZE_BASE_API_URL}/modifications/?make={make}&model={model}&year={year}&user_key={config.WHEEL_SIZE_USER_KEY}")
     modifications = modifications_response["data"]
@@ -54,9 +54,9 @@ def fetch_auto_disks(auto_id: int, make: str, model: str, year: int) -> WheelsDa
                     })
         else:
             logger.warning(
-                f"Wheel-Size: There are no disks for: id: {auto_id} vendor: {make}, model: {model}, year: {year}")
+                f"Wheel-Size: There are no disks for: vendor: {make}, model: {model}, year: {year}")
             return None
     else:
         logger.warning(
-            f"Wheel-Size: There are no modifications for: id: {auto_id} vendor: {make}, model: {model}, year: {year}")
+            f"Wheel-Size: There are no modifications for: vendor: {make}, model: {model}, year: {year}")
         return None

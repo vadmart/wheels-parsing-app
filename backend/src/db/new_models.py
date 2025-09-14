@@ -68,7 +68,7 @@ class CarModel(BaseModel, table=True):
 
     car_brand_id: int | None = Field(default=None, foreign_key="car_brand.id")
     car_brand: CarBrand | None = Relationship(back_populates="cars_models")
-    car_model_name: str
+    car_model_name: str | None = Field(default=None)
     cars: list["Car"] = Relationship(back_populates="car_model")
     external_model_id: list["ExternalModelID"] = Relationship(back_populates="car_model")
 

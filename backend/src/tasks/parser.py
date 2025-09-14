@@ -58,7 +58,7 @@ def start_parser(start_page: int = 1,
                                                   ExternalBrandIDData(car_brand=car_brand,
                                                                       service_name=ServiceName.AUTO_RIA,
                                                                       external_id=str(car_brand_id)))
-                    ExternalBrandID.get_or_create(session,
+                    wheel_size_car_brand_id = ExternalBrandID.get_or_create(session,
                                                   ExternalBrandIDData(car_brand=car_brand,
                                                                       service_name=ServiceName.WHEEL_SIZE,
                                                                       external_id=car_brand_slug))
@@ -68,12 +68,12 @@ def start_parser(start_page: int = 1,
                                                                                service_name=ServiceName.AUTO_RIA,
                                                                                external_id=str(
                                                                                    car_model_id)))
-                    ExternalModelID.get_or_create(
+                    wheel_size_car_model_id = ExternalModelID.get_or_create(
                         session, ExternalModelIDData(car_model=car_model, service_name=ServiceName.WHEEL_SIZE,
                                                      external_id=car_model_slug)
                     )
-                    wheels_data = fetch_auto_disks(car_brand_slug,
-                                                   car_model_slug,
+                    wheels_data = fetch_auto_disks(wheel_size_car_brand_id.external_id,
+                                                   wheel_size_car_model_id.external_id,
                                                    year_of_issue)
                     wheel_widths_range, wheel_ets_range, wheel_radii_range = None, None, None
                     if wheels_data:

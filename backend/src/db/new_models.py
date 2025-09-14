@@ -149,14 +149,11 @@ class ExternalBrandID(BaseModel, table=True):
         model = args[0]
         statement = select(cls).where(cls.car_brand == model.car_brand, cls.service_name == model.service_name)
         entity = session.exec(statement).first()
-        if entity:
-            for key, value in model:
-                setattr(entity, key, value)
-        else:
+        if not entity:
             entity = cls.model_validate(model)
             session.add(entity)
-        session.commit()
-        session.refresh(entity)
+            session.commit()
+            session.refresh(entity)
         return entity
 
 
@@ -174,14 +171,11 @@ class ExternalModelID(BaseModel, table=True):
         model = args[0]
         statement = select(cls).where(cls.car_model == model.car_model, cls.service_name == model.service_name)
         entity = session.exec(statement).first()
-        if entity:
-            for key, value in model:
-                setattr(entity, key, value)
-        else:
+        if not entity:
             entity = cls.model_validate(model)
             session.add(entity)
-        session.commit()
-        session.refresh(entity)
+            session.commit()
+            session.refresh(entity)
         return entity
 
 

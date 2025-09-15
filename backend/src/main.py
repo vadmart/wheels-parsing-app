@@ -5,6 +5,7 @@ from redis.asyncio import Redis
 from fastapi.params import Depends
 
 from backend.src import config as c
+from backend.src.statistics import get_average_views
 from backend.src.tasks import parser
 from fastapi.responses import JSONResponse, StreamingResponse
 
@@ -57,6 +58,10 @@ async def get_cars(session: new_models.SessionDep):
     cars = session.exec(select(new_models.ActualCarActivity).join(new_models.Announcement).join(new_models.Car)).all()
     return cars
 
+@app.get("/v2/create-supply-plan")
+async def create_supply_plan(session: new_models.SessionDep):
+    cars = get_average_views(session=session)
+    return cars
 
 # @app.get("/v1/actual-car-activities")
 # async def get_actual_car_activity(session: SessionDep):

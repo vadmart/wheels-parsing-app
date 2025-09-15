@@ -2,10 +2,11 @@ import datetime
 
 import pytest
 from backend.src.db.new_models import ExternalBrandID, ServiceName, CarBrand, WheelRadiiRange, \
-    WheelWidthsRange, Car, CarModel, WheelETsRange, Announcement, ExternalModelID
+    WheelWidthsRange, Car, CarModel, WheelETsRange, Announcement, ExternalModelID, AverageViews
 from backend.src.type.api_data import CarBrandData, CarModelData, \
     WheelRadiiRangeData, \
     WheelWidthsRangeData, CarData, WheelETsRangeData, AnnouncementData, ExternalBrandIDData, ExternalModelIDData
+from sqlmodel import select
 
 
 class TestGetOrCreateInSQLModel:

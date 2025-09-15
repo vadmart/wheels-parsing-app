@@ -1,11 +1,12 @@
 import enum
 from datetime import datetime
-from typing import Annotated
+from decimal import Decimal
+from typing import Annotated, Self
 
 from fastapi import Depends
 
 from backend.src import config as c
-from sqlmodel import SQLModel, Field, Relationship, create_engine, Session, Enum, Column, UniqueConstraint, select
+from sqlmodel import SQLModel, Field, Relationship, create_engine, Session, Enum, Column, UniqueConstraint, select, func
 from pydantic import computed_field
 
 
@@ -277,6 +278,14 @@ class ActualCarActivityPublic(SQLModel):
     favorites_amount: int | None
     views_amount: int
     price: int
+
+
+class AverageViews(SQLModel):
+    wheel_min_radius: int
+    wheel_max_radius: int
+    wheel_min_et: float
+    wheel_max_et: float
+    average_views: float
 
 
 def get_session():

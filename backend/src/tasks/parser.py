@@ -7,7 +7,7 @@ from backend.src.auto_ria.helpers.api import auto_ria_search_auto, \
 from sqlmodel import Session
 
 from backend.src.config import AUTO_RIA_BASE_URL
-from backend.src.db.new_models import engine, BaseModel, CarBrand, CarModel, WheelWidthsRange, WheelETsRange, \
+from backend.src.db.new_models import engine, CarBrand, CarModel, WheelWidthsRange, WheelETsRange, \
     WheelRadiiRange, Car, Announcement, ActualCarActivity, ExternalBrandID, ServiceName, ExternalModelID
 from backend.src import celery_app
 from backend.src.type.api_data import CarData, CarBrandData, CarModelData, WheelWidthsRangeData, WheelETsRangeData, \

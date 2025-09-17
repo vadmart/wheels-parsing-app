@@ -5,7 +5,7 @@ from redis.asyncio import Redis
 from fastapi.params import Depends
 
 from backend.src import config as c
-from backend.src.db.methods import get_average_views, get_statistics
+from backend.src.db.methods import get_average_views, get_actual_car_activities
 from backend.src.tasks import parser
 from fastapi.responses import JSONResponse, StreamingResponse
 
@@ -63,29 +63,15 @@ async def create_supply_plan(session: new_models.SessionDep):
     cars = get_average_views(session=session)
     return cars
 
-# @app.get("/v1/actual-car-activities")
-# async def get_actual_car_activity(session: SessionDep):
-#     activities_list = []
-#     activities = session.scalars(select(ActualCarActivity)).all()
-#     for activity in activities:
-#         activity_dict = serialize_actual_car_activity(session, activity)
-#         activities_list.append(activity_dict)
-#     return activities_list
-
 
 @app.get("/v2/actual-car-activities", response_model=list[new_models.ActualCarActivityPublic])
 async def get_actual_car_activity(session: new_models.SessionDep):
-    return get_statistics(session=session)
+    return get_actual_car_activities(session=session)
 
 
 @app.get("/v2/cars/brands-and-models", response_model=list[new_models.CarBrandAUTORIAPublic])
 async def cars_brands_and_models(session: new_models.SessionDep):
     return session.exec(select(new_models.CarBrand)).all()
-
-
-# @app.get("/cars/brands-and-models")
-# async def cars_brands_and_models(session: SessionDep):
-#     return session.scalars(select(CarsModels)).first().data
 
 
 @app.post("/start-parsing")

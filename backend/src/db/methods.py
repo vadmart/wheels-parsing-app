@@ -3,7 +3,7 @@ from sqlmodel import select, func, Session
 from backend.src.db.new_models import WheelRadiiRange, WheelETsRange, Announcement, Car, AverageViews, ActualCarActivity
 
 
-def get_statistics(session: Session):
+def get_actual_car_activities(session: Session):
     statement = select(ActualCarActivity)
     return session.scalars(statement).all()
 

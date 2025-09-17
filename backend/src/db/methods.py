@@ -1,6 +1,11 @@
 from sqlmodel import select, func, Session
 
-from backend.src.db.new_models import WheelRadiiRange, WheelETsRange, ActualCarActivity, Announcement, Car, AverageViews
+from backend.src.db.new_models import WheelRadiiRange, WheelETsRange, ActualCarActivity, Announcement, Car, AverageViews, ActualCarActivity
+
+
+def get_statistics(session: Session):
+    statement = select(ActualCarActivity)
+    return session.scalars(statement).all()
 
 
 def get_average_views(session: Session) -> list[AverageViews]:

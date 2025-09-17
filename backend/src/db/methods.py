@@ -1,6 +1,6 @@
 from sqlmodel import select, func, Session
 
-from backend.src.db.new_models import WheelRadiiRange, WheelETsRange, ActualCarActivity, Announcement, Car, AverageViews, ActualCarActivity
+from backend.src.db.new_models import WheelRadiiRange, WheelETsRange, Announcement, Car, AverageViews, ActualCarActivity
 
 
 def get_statistics(session: Session):

@@ -1,6 +1,6 @@
 import pytest
 
-from backend.src.statistics import get_average_views
+from backend.src.db.methods import get_average_views
 
 
 class TestStatistics:
@@ -13,5 +13,5 @@ class TestStatistics:
         fake_db.commit()
 
     def test_get_average_public_views(self, fake_db):
-        car = get_average_views(fake_db)
-        raise Exception(car)
+        average_views = get_average_views(fake_db)
+        print(average_views)

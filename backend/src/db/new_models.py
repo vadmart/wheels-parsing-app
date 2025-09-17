@@ -86,7 +86,7 @@ class Car(BaseModel, table=True):
     wheel_ets_range_id: int | None = Field(default=None, foreign_key="wheel_ets_range.id")
     wheel_ets_range: WheelETsRange | None = Relationship(back_populates="cars")
     wheel_widths_range_id: int | None = Field(default=None, foreign_key="wheel_widths_range.id")
-    wheel_widths_range: WheelWidthsRange = Relationship(back_populates="cars")
+    wheel_widths_range: WheelWidthsRange | None = Relationship(back_populates="cars")
     wheel_pcd: str | None = Field(default=None)
     announcements: list["Announcement"] = Relationship(back_populates="car")
     # actual_car_activities: Mapped[List["ActualCarActivity"]]

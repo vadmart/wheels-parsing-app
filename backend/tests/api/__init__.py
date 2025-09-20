@@ -12,7 +12,6 @@ async def read_main():
 client = TestClient(app)
 
 
-def test_get_car_statistics():
-    response = client.get("/")
-    assert response.status_code == 200
-    assert response.json() == {"msg": "Hello World"}
+def test_create_supply_plan():
+    response = client.post("/v2/create-supply-plan")
+

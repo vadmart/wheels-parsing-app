@@ -1,18 +1,19 @@
 import json
+from io import BytesIO
 
 from celery.result import AsyncResult
 from redis.asyncio import Redis
 from fastapi.params import Depends
 
+import backend.src.db.public_models
 from backend.src import config as c
 from backend.src.db.methods import get_average_views, get_actual_car_activities
 from backend.src.tasks import parser
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
 
 import uvicorn
 from fastapi import FastAPI, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import func
 
 from backend.src.config import async_redis_client
 from backend.src.db.database import SessionDep
@@ -21,7 +22,7 @@ from backend.src.auto_ria.services.remaining_requests_counter import \
     logger
 from backend.src.type.parser_data import ParserData
 from backend.src.db import new_models
-from sqlmodel import select
+from sqlmodel import select, func
 
 app = FastAPI()
 
@@ -61,15 +62,25 @@ async def get_cars(session: new_models.SessionDep):
 @app.get("/v2/create-supply-plan")
 async def create_supply_plan(session: new_models.SessionDep):
     cars = get_average_views(session=session)
-    return cars
+    file_content = b"This is some content generated in memory."
+    buffer = BytesIO(file_content)
+    buffer.seek(0)  # Rewind the buffer to the beginning
+
+    # Set appropriate headers for file download
+    headers = {
+        "Content-Disposition": "attachment; filename=supply_plan.txt",
+        "Content-Type": "text/plain"
+    }
+
+    return StreamingResponse(buffer, headers=headers)
 
 
-@app.get("/v2/actual-car-activities", response_model=list[new_models.ActualCarActivityPublic])
+@app.get("/v2/actual-car-activities", response_model=list[backend.src.db.public_models.ActualCarActivityPublic])
 async def get_actual_car_activity(session: new_models.SessionDep):
     return get_actual_car_activities(session=session)
 
 
-@app.get("/v2/cars/brands-and-models", response_model=list[new_models.CarBrandAUTORIAPublic])
+@app.get("/v2/cars/brands-and-models", response_model=list[backend.src.db.public_models.CarBrandAUTORIAPublic])
 async def cars_brands_and_models(session: new_models.SessionDep):
     return session.exec(select(new_models.CarBrand)).all()
 

@@ -6,10 +6,9 @@ import * as XLSX from 'xlsx/xlsx.mjs';
 import {Box, Button} from "@mui/material";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import RefreshIcon from '@mui/icons-material/Refresh';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import type {MRT_Row, MRT_TableInstance} from "material-react-table";
-import {MRT_ActualCarActivity} from "@/types/mrt";
 import ParserModal from "@/app/ui/cars/actual-car-activities/ParserModal";
-import RemainingRequestsCounter from "@/app/ui/cars/actual-car-activities/RemainingRequestsCounter";
 import {fetchActualCarActivities} from "@/helpers/api";
 import {useContext} from "react";
 import {ACADispatchContext} from "@/contexts/ACADispatchContext";
@@ -81,6 +80,27 @@ export default function TableTopBar({table}: {table: MRT_TableInstance<ActualCar
             <ParsersDataProvider>
                 <ParserModal />
             </ParsersDataProvider>
+            <Button
+                //only export selected rows
+                onClick={async () => {
+                    try {
+                        const response = await fetch(process.env.NEXT_PUBLIC_API_ORIGIN + "/v2/create-supply-plan");
+                        const blob = await response.blob();
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement("a");
+                        link.href = url;
+                        link.download = "supply-plan.txt";
+                        link.click();
+                        URL.revokeObjectURL(url);
+                    } catch (e) {
+                        console.error(e);
+                    }
+
+                }}
+                startIcon={<AutoAwesomeIcon/>}
+            >
+                СТВОРИТИ ПЛАН ПОСТАЧАННЯ ІЗ ШІ
+            </Button>
         </Box>
     )
 }

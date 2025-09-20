@@ -1,5 +1,4 @@
-import datetime
-from decimal import Decimal
+import sys
 
 from ollama import AsyncClient
 import asyncio
@@ -48,14 +47,20 @@ ACTUAL_CAR_ACTIVITIES = [
 
 
 async def chat():
-    response = await client.chat(model="qwen3:8b",
-                                 messages=[{"role": "user",
-                                            "content": f"""Ты получишь JSON-данные, содержащие параметры дисков и среднее
-                                            кол-во просмотров объявлений с автомобилями, имеющими такие параметры, причем записи
-                                            отгрупированы по диапазонам радиусов дисков. Твоя задача – составить план закупок
-                                            по параметрам дисков на основе кол-ва просмотров. {ACTUAL_CAR_ACTIVITIES}"""}])
-    with open("../../report.md", "w") as file:
-        file.write(response.message.content)
+    messages = [{"role": "system", "content": "You are a helpful assistant."}]
+    while True:
+
+        user_input = input("User: ")
+        response = await client.chat(model="qwen3:8b",
+                                     messages=[*messages, {"role": "user", "content": user_input}], stream=True, tools=[stop_chat], think=False)
+        print("AI:", end=" ")
+        buf = ""
+        async for chunk in response:
+            buf += chunk.message.content
+            print(chunk.message.content, end="", flush=True)
+        print()
+        messages += [{"role": "user", "content": user_input}, {"role": "assistant", "content": buf}]
 
 
 asyncio.run(chat())
+

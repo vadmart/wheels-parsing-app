@@ -1,6 +1,6 @@
 import sys
 
-from ollama import AsyncClient
+from ollama import AsyncClient, Message
 import asyncio
 
 client = AsyncClient(
@@ -44,23 +44,56 @@ ACTUAL_CAR_ACTIVITIES = [
     {'wheel_pcd': '5x115', 'wheel_min_radius': 16.0, 'wheel_max_radius': 19.0, 'wheel_min_et': 45.0,
      'wheel_max_et': 46.0, 'average_views': 715, 'max_views': 2164.0}]
 
+messages: list[dict | Message] = [{"role": "system", "content": "You are a helpful assistant."}]
+
+
+def get_data() -> list[dict[str, str | float | int]]:
+    """
+    Функция для получения данных по среднему и максимальному кол-вам просмотров на автомобильные диски
+    """
+    return ACTUAL_CAR_ACTIVITIES
+
+def write_to_file(data: str) -> None:
+    """
+    Функция для записи информации, переданной в нее, в файл
+    """
+    with open('output.txt', 'w') as f:
+        f.write(data)
+
+
+available_functions = {"get_data": get_data, "write_to_file": write_to_file}
 
 
 async def chat():
-    messages = [{"role": "system", "content": "You are a helpful assistant."}]
+    global messages
     while True:
-
         user_input = input("User: ")
         response = await client.chat(model="qwen3:8b",
-                                     messages=[*messages, {"role": "user", "content": user_input}], stream=True, tools=[stop_chat], think=False)
+                                     messages=[*messages, {"role": "user", "content": user_input}], stream=True,
+                                     tools=[get_data, write_to_file], think=False)
         print("AI:", end=" ")
         buf = ""
         async for chunk in response:
             buf += chunk.message.content
             print(chunk.message.content, end="", flush=True)
+            if chunk.message.tool_calls:
+                for tool in chunk.message.tool_calls:
+                    # Ensure the function is available, and then call it
+                    if function_to_call := available_functions.get(tool.function.name):
+                        output = function_to_call(**tool.function.arguments)
+                        messages.append(chunk.message)
+                        if output:
+                            messages.append({"role": "tool", "content": str(output), "tool_name": tool.function.name})
+                        final_response = await client.chat(model="qwen3:8b", messages=messages, stream=True, think=False)
+                        async for final_chunk in final_response:
+                            buf += final_chunk.message.content
+                            print(final_chunk.message.content, end="", flush=True)
+                    else:
+                        print('Функция', tool.function.name, 'не найдена')
         print()
-        messages += [{"role": "user", "content": user_input}, {"role": "assistant", "content": buf}]
+        messages.extend([{"role": "user", "content": user_input}, {"role": "assistant", "content": buf}])
 
 
 asyncio.run(chat())
 
+# print(get_data())

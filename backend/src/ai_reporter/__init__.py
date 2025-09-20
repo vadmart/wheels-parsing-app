@@ -1,15 +1,8 @@
 import sys
+from typing import Optional
 
 from ollama import AsyncClient, Message
 import asyncio
-
-client = AsyncClient(
-    host="http://host.docker.internal:11434"
-)
-
-
-def add(a: int, b: int):
-    return a + b
 
 
 ACTUAL_CAR_ACTIVITIES = [
@@ -43,6 +36,17 @@ ACTUAL_CAR_ACTIVITIES = [
      'wheel_max_et': 50.0, 'average_views': 298, 'max_views': 577.0},
     {'wheel_pcd': '5x115', 'wheel_min_radius': 16.0, 'wheel_max_radius': 19.0, 'wheel_min_et': 45.0,
      'wheel_max_et': 46.0, 'average_views': 715, 'max_views': 2164.0}]
+
+
+
+class LLMParserAsyncClient(AsyncClient):
+    def __init__(self, host: Optional[str] = None, **kwargs):
+        super().__init__("http://host.docker.internal:11434", **kwargs)
+        self.__messages: list[dict | Message] = [{"role": "system", "content": "You are a helpful assistant."}]
+
+
+
+client = LLMParserAsyncClient()
 
 messages: list[dict | Message] = [{"role": "system", "content": "You are a helpful assistant."}]
 

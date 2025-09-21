@@ -8,3 +8,7 @@ class ParserData(BaseModel):
     model_name: str
     start_page: int
     end_page: int
+
+
+class Content(BaseModel):
+    message: str

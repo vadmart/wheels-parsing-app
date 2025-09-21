@@ -1,9 +1,10 @@
 import sys
-from typing import Optional
+from typing import Optional, AsyncIterator
 
-from ollama import AsyncClient, Message
+from ollama import AsyncClient, Message, ChatResponse
 import asyncio
 
+from backend.src.helpers.singleton import SingletonMeta
 
 ACTUAL_CAR_ACTIVITIES = [
     {'wheel_pcd': '5x114.3', 'wheel_min_radius': 15.0, 'wheel_max_radius': 17.0, 'wheel_min_et': 43.0,
@@ -38,66 +39,115 @@ ACTUAL_CAR_ACTIVITIES = [
      'wheel_max_et': 46.0, 'average_views': 715, 'max_views': 2164.0}]
 
 
+class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
+    def __init__(self, host: Optional[str] = "http://host.docker.internal:11434", **kwargs):
+        super().__init__(host, **kwargs)
+        self._messages: list[dict | Message] = [{"role": "system", "content": "You are a helpful assistant."}]
+        self._model = "qwen3:8b"
+        self._buffer = ""
+        self._available_functions = {"get_data": self.get_data, "write_to_file": self.write_to_file}
 
-class LLMParserAsyncClient(AsyncClient):
-    def __init__(self, host: Optional[str] = None, **kwargs):
-        super().__init__("http://host.docker.internal:11434", **kwargs)
-        self.__messages: list[dict | Message] = [{"role": "system", "content": "You are a helpful assistant."}]
+    @staticmethod
+    def get_data() -> list[dict[str, str | float | int]]:
+        """
+        Функция для получения данных по среднему и максимальному кол-вам просмотров на автомобильные диски
+        """
+        return ACTUAL_CAR_ACTIVITIES
 
+    @staticmethod
+    def write_to_file(data: str) -> None:
+        """
+        Функция для записи информации, переданной в нее, в файл
+        """
+        with open('output.txt', 'w') as f:
+            f.write(data)
 
-
-client = LLMParserAsyncClient()
-
-messages: list[dict | Message] = [{"role": "system", "content": "You are a helpful assistant."}]
-
-
-def get_data() -> list[dict[str, str | float | int]]:
-    """
-    Функция для получения данных по среднему и максимальному кол-вам просмотров на автомобильные диски
-    """
-    return ACTUAL_CAR_ACTIVITIES
-
-def write_to_file(data: str) -> None:
-    """
-    Функция для записи информации, переданной в нее, в файл
-    """
-    with open('output.txt', 'w') as f:
-        f.write(data)
-
-
-available_functions = {"get_data": get_data, "write_to_file": write_to_file}
+    def __format_chunk(self, content: str) -> str:
+        return f"data: {content}\n\n"
 
 
-async def chat():
-    global messages
-    while True:
-        user_input = input("User: ")
-        response = await client.chat(model="qwen3:8b",
-                                     messages=[*messages, {"role": "user", "content": user_input}], stream=True,
-                                     tools=[get_data, write_to_file], think=False)
-        print("AI:", end=" ")
-        buf = ""
+    async def chat(self, *args, **kwargs) -> AsyncIterator[str]:
+        try:
+            message = kwargs["message"]
+        except KeyError:
+            raise ValueError("Message is required")
+        self._messages.append({"role": "user", "content": message})
+        response = await super().chat(model=self._model,
+                                     messages=self._messages, stream=True,
+                                     tools=[self.get_data, self.write_to_file], think=False)
         async for chunk in response:
-            buf += chunk.message.content
-            print(chunk.message.content, end="", flush=True)
+            self._buffer += chunk.message.content
+            yield self.__format_chunk(chunk.message.content)
             if chunk.message.tool_calls:
                 for tool in chunk.message.tool_calls:
                     # Ensure the function is available, and then call it
-                    if function_to_call := available_functions.get(tool.function.name):
+                    if function_to_call := self._available_functions.get(tool.function.name):
                         output = function_to_call(**tool.function.arguments)
-                        messages.append(chunk.message)
+                        self._messages.append(chunk.message)
                         if output:
-                            messages.append({"role": "tool", "content": str(output), "tool_name": tool.function.name})
-                        final_response = await client.chat(model="qwen3:8b", messages=messages, stream=True, think=False)
+                            self._messages.append(
+                                {"role": "tool", "content": str(output), "tool_name": tool.function.name})
+                        final_response = await super().chat(model="qwen3:8b", messages=self._messages, stream=True,
+                                                           think=False)
                         async for final_chunk in final_response:
-                            buf += final_chunk.message.content
-                            print(final_chunk.message.content, end="", flush=True)
+                            self._buffer += final_chunk.message.content
+                            yield self.__format_chunk(final_chunk.message.content)
                     else:
                         print('Функция', tool.function.name, 'не найдена')
-        print()
-        messages.extend([{"role": "user", "content": user_input}, {"role": "assistant", "content": buf}])
+        self._messages.append({"role": "assistant", "content": self._buffer})
 
 
-asyncio.run(chat())
+# messages: list[dict | Message] = [{"role": "system", "content": "You are a helpful assistant."}]
+#
+#
+# def get_data() -> list[dict[str, str | float | int]]:
+#     """
+#     Функция для получения данных по среднему и максимальному кол-вам просмотров на автомобильные диски
+#     """
+#     return ACTUAL_CAR_ACTIVITIES
+#
+#
+# def write_to_file(data: str) -> None:
+#     """
+#     Функция для записи информации, переданной в нее, в файл
+#     """
+#     with open('output.txt', 'w') as f:
+#         f.write(data)
+#
+#
+# available_functions = {"get_data": get_data, "write_to_file": write_to_file}
+#
+#
+# async def chat():
+#     global messages
+#     while True:
+#         user_input = input("User: ")
+#         response = await client.chat(model="qwen3:8b",
+#                                      messages=[*messages, {"role": "user", "content": user_input}], stream=True,
+#                                      tools=[get_data, write_to_file], think=False)
+#         print("AI:", end=" ")
+#         buf = ""
+#         async for chunk in response:
+#             buf += chunk.message.content
+#             print(chunk.message.content, end="", flush=True)
+#             if chunk.message.tool_calls:
+#                 for tool in chunk.message.tool_calls:
+#                     # Ensure the function is available, and then call it
+#                     if function_to_call := available_functions.get(tool.function.name):
+#                         output = function_to_call(**tool.function.arguments)
+#                         messages.append(chunk.message)
+#                         if output:
+#                             messages.append({"role": "tool", "content": str(output), "tool_name": tool.function.name})
+#                         final_response = await client.chat(model="qwen3:8b", messages=messages, stream=True,
+#                                                            think=False)
+#                         async for final_chunk in final_response:
+#                             buf += final_chunk.message.content
+#                             print(final_chunk.message.content, end="", flush=True)
+#                     else:
+#                         print('Функция', tool.function.name, 'не найдена')
+#         print()
+#         messages.extend([{"role": "user", "content": user_input}, {"role": "assistant", "content": buf}])
+#
+
 
 # print(get_data())

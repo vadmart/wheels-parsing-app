@@ -1,15 +1,17 @@
 import json
-from io import BytesIO
 
+from ollama import AsyncClient
+
+from backend.src import ai_reporter
 from celery.result import AsyncResult
 from redis.asyncio import Redis
 from fastapi.params import Depends
 
 import backend.src.db.public_models
 from backend.src import config as c
-from backend.src.db.methods import get_average_views, get_actual_car_activities
+from backend.src.db.methods import get_actual_car_activities
 from backend.src.tasks import parser
-from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 import uvicorn
 from fastapi import FastAPI, BackgroundTasks
@@ -20,7 +22,7 @@ from backend.src.db.database import SessionDep
 from backend.src.db.new_models import Car, Announcement, ActualCarActivity, WheelRadiiRange, WheelETsRange
 from backend.src.auto_ria.services.remaining_requests_counter import \
     logger
-from backend.src.type.parser_data import ParserData
+from backend.src.type.parser_data import ParserData, Content
 from backend.src.db import new_models
 from sqlmodel import select, func
 
@@ -48,7 +50,6 @@ async def listen_to_channel(redis: Redis):
                 message = json.loads(message["data"])
                 yield f"event: createActivity\ndata: {json.dumps(message)}\n\n"
 
-
 @app.get("/check-remaining-requests")
 async def check_remaining_requests(redis: Redis = Depends(async_redis_client)):
     return StreamingResponse(listen_to_channel(redis), media_type="text/event-stream")
@@ -59,20 +60,10 @@ async def get_cars(session: new_models.SessionDep):
     cars = session.exec(select(new_models.ActualCarActivity).join(new_models.Announcement).join(new_models.Car)).all()
     return cars
 
-@app.get("/v2/create-supply-plan")
-async def create_supply_plan(session: new_models.SessionDep):
-    cars = get_average_views(session=session)
-    file_content = b"This is some content generated in memory."
-    buffer = BytesIO(file_content)
-    buffer.seek(0)  # Rewind the buffer to the beginning
-
-    # Set appropriate headers for file download
-    headers = {
-        "Content-Disposition": "attachment; filename=supply_plan.txt",
-        "Content-Type": "text/plain"
-    }
-
-    return StreamingResponse(buffer, headers=headers)
+@app.post("/v2/ai-reporter/chat")
+async def ai_reporter_chat(session: new_models.SessionDep, content: Content):
+    client = ai_reporter.LLMParserAsyncClient()
+    return StreamingResponse(client.chat(message=content.message), media_type="text/event-stream")
 
 
 @app.get("/v2/actual-car-activities", response_model=list[backend.src.db.public_models.ActualCarActivityPublic])

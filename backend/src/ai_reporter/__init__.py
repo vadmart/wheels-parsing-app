@@ -77,7 +77,7 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                                      tools=[self.get_data, self.write_to_file], think=False)
         async for chunk in response:
             self._buffer += chunk.message.content
-            yield self.__format_chunk(chunk.message.content)
+            yield chunk.message.content
             if chunk.message.tool_calls:
                 for tool in chunk.message.tool_calls:
                     # Ensure the function is available, and then call it
@@ -91,7 +91,7 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                                                            think=False)
                         async for final_chunk in final_response:
                             self._buffer += final_chunk.message.content
-                            yield self.__format_chunk(final_chunk.message.content)
+                            yield final_chunk.message.content
                     else:
                         print('Функция', tool.function.name, 'не найдена')
         self._messages.append({"role": "assistant", "content": self._buffer})

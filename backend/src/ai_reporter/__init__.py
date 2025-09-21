@@ -95,6 +95,7 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                     else:
                         print('Функция', tool.function.name, 'не найдена')
         self._messages.append({"role": "assistant", "content": self._buffer})
+        self._buffer = ""
 
 
 # messages: list[dict | Message] = [{"role": "system", "content": "You are a helpful assistant."}]

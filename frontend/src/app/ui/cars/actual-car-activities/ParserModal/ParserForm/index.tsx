@@ -3,8 +3,8 @@ import Select, { SelectChangeEvent } from "@mui/material/Select";
 import { useContext, useEffect, useState, useRef } from "react";
 import CarsModelsContext from "@/contexts/CarsModelsContext";
 import { FormControl, InputLabel, MenuItem } from "@mui/material";
-import ParserNumberField from "../../ParserNumberField";
-import { FormColumn, FormRow } from "../Form";
+import ParserNumberField from "@/app/ui/cars/actual-car-activities/ParserNumberField";
+import { FormColumn, FormRow } from "@/app/ui/cars/actual-car-activities/FormLayout";
 import { ParsersDataContext } from "@/contexts/ParserDataContext";
 
 export default function ParserForm() {

@@ -1,5 +1,5 @@
 import React, {createContext, useRef} from 'react';
-import { ParserData } from '@/types/parser';
+import { ParserData } from '../types/parser';
 
 export const ParsersDataContext = createContext<React.RefObject<ParserData[]> | null>(null);
 

@@ -18,7 +18,7 @@ import styles from './style.module.css';
 import Incrementor from "./Incrementor";
 import CarsModelsContext from "@/contexts/CarsModelsContext";
 import ParserForm from "./ParserForm";
-import { FormGrid, FormRow, FormColumn } from "./Form";
+import { FormGrid, FormRow, FormColumn } from "../FormLayout";
 import { ParsersDataContext } from "@/contexts/ParserDataContext";
 import { ParserTask, ParserTaskInfo } from "@/types/parser";
 import ParserTableButton from "../ParserTableButton";

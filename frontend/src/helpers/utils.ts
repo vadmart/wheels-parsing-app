@@ -1,5 +1,5 @@
-import {ActualCarActivity} from "@/types/api";
-import {MRT_ActualCarActivity} from "@/types/mrt";
+import {ActualCarActivity} from "../types/api";
+import {MRT_ActualCarActivity} from "../types/mrt";
 
 // #TODO: refactor this code
 function createFlatObject(o: Record<string, unknown>): MRT_ActualCarActivity {

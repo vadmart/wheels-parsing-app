@@ -7,6 +7,7 @@ import styles from './sidenav.module.css';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import PollIcon from '@mui/icons-material/Poll';
 import {SearchContext} from '@/contexts/searchContext';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import Car from '../../../../public/car.png';
 
 const SideNav = () => {
@@ -25,6 +26,12 @@ const SideNav = () => {
       icon: <PollIcon/>,
       text: 'Статистичні дані',
       path: '/cars/statistics'
+    },
+    {
+      id: 3,
+      icon: <AutoAwesomeIcon/>,
+      text: 'ШІ-агент',
+      path: '/cars/ai-agent-chat'
     }
   ];
 

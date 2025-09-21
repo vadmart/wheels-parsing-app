@@ -2,8 +2,8 @@ import type {Metadata} from "next";
 import {Geist, Geist_Mono} from "next/font/google";
 import "./globals.css";
 import styles from "./page.module.css";
-import SideNav from "@/app/ui/cars/sidenav";
-import {SearchProvider} from "@/contexts/searchContext";
+import SideNav from "./ui/cars/sidenav";
+import {SearchProvider} from "../contexts/searchContext";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",

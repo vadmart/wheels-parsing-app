@@ -1,5 +1,4 @@
 import React from 'react';
-import {MRT_ActualCarActivity} from "@/types/mrt";
 import { ActualCarActivity } from '@/types/api';
 
 export const ACADispatchContext = React.createContext<React.Dispatch<React.SetStateAction<ActualCarActivity[]>> | null>(null);

@@ -1,14 +1,12 @@
 'use client'
 
 import {useMemo, useEffect, useState, useContext} from 'react';
-import {useSearchParams} from "next/navigation";
 import {
     MaterialReactTable,
     useMaterialReactTable,
     type MRT_ColumnDef, MRT_ToggleDensePaddingButton
 } from 'material-react-table';
 import {fetchActualCarActivities} from '@/helpers/api';
-import {type MRT_ActualCarActivity} from '@/types/mrt';
 import {formatDate, transformActivitiesToMRTRow} from '@/helpers/utils';
 import TableTopBar from '@/app/ui/cars/actual-car-activities/TableTopBar';
 import {Link} from '@mui/material';

@@ -83,9 +83,9 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                     # Ensure the function is available, and then call it
                     if function_to_call := self._available_functions.get(tool.function.name):
                         output = function_to_call(**tool.function.arguments)
-                        messages.append(chunk.message)
                         if output:
-                            yield json.dumps({"id": message_id, "role": "tool", "content": str(output), "tool_name": tool.function.name})
+                            messages.append(Message(role="tool", content=json.dumps(output), tool_name=tool.function.name))
+                            # yield json.dumps({"id": message_id, "role": "tool", "content": str(output), "tool_name": tool.function.name}) + "\n"
                             # self._messages.append(
                             #     {"role": "tool", "content": str(output), "tool_name": tool.function.name})
                         final_response = await super().chat(model="qwen3:8b", messages=messages, stream=True,

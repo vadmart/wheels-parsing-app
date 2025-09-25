@@ -63,7 +63,7 @@ async def get_cars(session: new_models.SessionDep):
 @app.post("/v2/ai-reporter/chat")
 async def ai_reporter_chat(messages: list[Message]):
     client = ai_reporter.LLMParserAsyncClient()
-    return StreamingResponse(client.chat(messages=messages), media_type="application/json")
+    return StreamingResponse(client.chat(messages=messages), media_type="text/event-stream")
 
 
 @app.get("/v2/actual-car-activities", response_model=list[backend.src.db.public_models.ActualCarActivityPublic])

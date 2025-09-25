@@ -1,8 +1,8 @@
-import sys
+import json
+import uuid
 from typing import Optional, AsyncIterator
-
-from ollama import AsyncClient, Message, ChatResponse
-import asyncio
+from fastapi.encoders import jsonable_encoder
+from ollama import AsyncClient, Message
 
 from backend.src.helpers.singleton import SingletonMeta
 
@@ -68,34 +68,35 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
 
     async def chat(self, *args, **kwargs) -> AsyncIterator[str]:
         try:
-            message = kwargs["message"]
+            messages: list[Message] = kwargs["messages"]
         except KeyError:
             raise ValueError("Message is required")
-        self._messages.append({"role": "user", "content": message})
         response = await super().chat(model=self._model,
-                                     messages=self._messages, stream=True,
+                                     messages=messages, stream=True,
                                      tools=[self.get_data, self.write_to_file], think=False)
+        message_id = uuid.uuid4().hex
         async for chunk in response:
-            self._buffer += chunk.message.content
-            yield chunk.message.content
+            # self._buffer += chunk.message.content
+            yield json.dumps({"id": message_id, "role": "assistant", "content": chunk.message.content})
             if chunk.message.tool_calls:
                 for tool in chunk.message.tool_calls:
                     # Ensure the function is available, and then call it
                     if function_to_call := self._available_functions.get(tool.function.name):
                         output = function_to_call(**tool.function.arguments)
-                        self._messages.append(chunk.message)
+                        messages.append(chunk.message)
                         if output:
-                            self._messages.append(
-                                {"role": "tool", "content": str(output), "tool_name": tool.function.name})
-                        final_response = await super().chat(model="qwen3:8b", messages=self._messages, stream=True,
+                            yield json.dumps({"id": message_id, "role": "tool", "content": str(output), "tool_name": tool.function.name})
+                            # self._messages.append(
+                            #     {"role": "tool", "content": str(output), "tool_name": tool.function.name})
+                        final_response = await super().chat(model="qwen3:8b", messages=messages, stream=True,
                                                            think=False)
                         async for final_chunk in final_response:
-                            self._buffer += final_chunk.message.content
-                            yield final_chunk.message.content
+                            # self._buffer += final_chunk.message.content
+                            yield json.dumps({"id": message_id, "role": "assistant", "content": final_chunk.message.content})
                     else:
                         print('Функция', tool.function.name, 'не найдена')
-        self._messages.append({"role": "assistant", "content": self._buffer})
-        self._buffer = ""
+        # self._messages.append({"role": "assistant", "content": self._buffer})
+        # self._buffer = ""
 
 
 # messages: list[dict | Message] = [{"role": "system", "content": "You are a helpful assistant."}]

@@ -1,6 +1,6 @@
 import json
 
-from ollama import AsyncClient
+from ollama import AsyncClient, Message
 
 from backend.src import ai_reporter
 from celery.result import AsyncResult
@@ -61,9 +61,9 @@ async def get_cars(session: new_models.SessionDep):
     return cars
 
 @app.post("/v2/ai-reporter/chat")
-async def ai_reporter_chat(session: new_models.SessionDep, content: Content):
+async def ai_reporter_chat(messages: list[Message]):
     client = ai_reporter.LLMParserAsyncClient()
-    return StreamingResponse(client.chat(message=content.message), media_type="text/event-stream")
+    return StreamingResponse(client.chat(messages=messages), media_type="application/json")
 
 
 @app.get("/v2/actual-car-activities", response_model=list[backend.src.db.public_models.ActualCarActivityPublic])

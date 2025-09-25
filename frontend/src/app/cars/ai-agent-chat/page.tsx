@@ -16,14 +16,16 @@ export default function AiAgentChatPage() {
     }
 
     async function handleSendMessage() {
-        setContents(prevContents => [...prevContents, {id: crypto.randomUUID(), role: 'user', content: message}]);
+        const content: Content = {id: crypto.randomUUID(), role: 'user', content: message};
+        const updatedContents = [...contents, content];
+        setContents(updatedContents);
         setMessage("");
-        const generator = sendMessageToAIBot(message);
-        const assistantContent: Content = {id: crypto.randomUUID(), role: 'assistant', content: ""};
-        setContents(prevContents => [...prevContents, assistantContent]);
+        const generator = sendMessageToAIBot(updatedContents);
+        const firstChunk = (await generator.next()).value as Content;
+        setContents([...updatedContents, firstChunk]);
         for await (const chunk of generator) {
             setContents(prevContents => 
-                prevContents.map(item => item.id === assistantContent.id ? {...item, content: item.content + chunk} : item)
+                prevContents.map(item => item.id === chunk.id ? {...item, content: item.content + chunk.content} : item)
             );
             console.log(chunk);
         };

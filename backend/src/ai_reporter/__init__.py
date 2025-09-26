@@ -1,11 +1,10 @@
 import json
 import uuid
+import io
 from typing import Optional, AsyncIterator
-from fastapi.encoders import jsonable_encoder
 from ollama import AsyncClient, Message
 
 from backend.src.helpers.singleton import SingletonMeta
-
 ACTUAL_CAR_ACTIVITIES = [
     {'wheel_pcd': '5x114.3', 'wheel_min_radius': 15.0, 'wheel_max_radius': 17.0, 'wheel_min_et': 43.0,
      'wheel_max_et': 49.0, 'average_views': 163, 'max_views': 1594.0},
@@ -55,18 +54,19 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
         return ACTUAL_CAR_ACTIVITIES
 
     @staticmethod
-    def write_to_file(data: str) -> None:
+    def write_to_file(data: str) -> io.StringIO:
         """
         Функция для записи информации, переданной в нее, в файл
         """
-        with open('output.txt', 'w') as f:
-            f.write(data)
+        stream = io.StringIO()
+        stream.write(data)
+        return stream
 
     def __format_chunk(self, content: str) -> str:
         return f"data: {content}\n\n"
 
 
-    async def chat(self, *args, **kwargs) -> AsyncIterator[str]:
+    async def chat(self, *args, **kwargs) -> AsyncIterator[str | io.StringIO]:
         try:
             messages: list[Message] = kwargs["messages"]
         except KeyError:
@@ -77,13 +77,17 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
         message_id = uuid.uuid4().hex
         async for chunk in response:
             # self._buffer += chunk.message.content
-            yield json.dumps({"id": message_id, "role": "assistant", "content": chunk.message.content})
+            yield json.dumps({"id": message_id, "role": "assistant", "content": chunk.message.content}) + "\n\n"
             if chunk.message.tool_calls:
                 for tool in chunk.message.tool_calls:
                     # Ensure the function is available, and then call it
                     if function_to_call := self._available_functions.get(tool.function.name):
                         output = function_to_call(**tool.function.arguments)
                         if output:
+                            if isinstance(output, io.IOBase):
+                                yield output
+                            # else:
+                            #     yield json.dumps({"id": message_id, "role": "assistant", "content": output}) + "\n\n"
                             messages.append(Message(role="tool", content=json.dumps(output), tool_name=tool.function.name))
                             # yield json.dumps({"id": message_id, "role": "tool", "content": str(output), "tool_name": tool.function.name}) + "\n"
                             # self._messages.append(
@@ -92,7 +96,7 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                                                            think=False)
                         async for final_chunk in final_response:
                             # self._buffer += final_chunk.message.content
-                            yield json.dumps({"id": message_id, "role": "assistant", "content": final_chunk.message.content})
+                            yield json.dumps({"id": message_id, "role": "assistant", "content": final_chunk.message.content}) + "\n\n"
                     else:
                         print('Функция', tool.function.name, 'не найдена')
         # self._messages.append({"role": "assistant", "content": self._buffer})

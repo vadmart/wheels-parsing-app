@@ -35,7 +35,14 @@ export default function AiAgentChatPage() {
         <Box className="ai-agent-chat messages"> 
             <ul>
                 {contents.map(content => {
-                    return <li key={content.id}>{content.content}</li>
+                    return <li key={content.id}>
+                        <h3>
+                            <i>
+                                {(content.role === "user") ? "Користувач: " : "Бот: "}
+                            </i> 
+                        {content.content}
+                        </h3>
+                    </li>
                 })}    
             </ul>
         </Box>

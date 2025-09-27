@@ -1,17 +1,16 @@
-from fastapi import FastAPI
+import pytest
+from backend.src.main import app
 from fastapi.testclient import TestClient
-
-app = FastAPI()
-
-
-@app.get("/")
-async def read_main():
-    return {"msg": "Hello World"}
-
 
 client = TestClient(app)
 
-
-def test_create_supply_plan():
-    response = client.post("/v2/create-supply-plan")
+@pytest.mark.asyncio
+async def test_get_file_from_ai():
+    response = client.post("/v2/ai-reporter/chat",
+                           json=[{"role": "user", "content": "Сформируй файл с текстом: 'Привет, мир'"}])
+    print(response)
+    assert response.status_code == 200
+    raw_iterator = response.aiter_bytes()
+    async for val in raw_iterator:
+        print(val)
 

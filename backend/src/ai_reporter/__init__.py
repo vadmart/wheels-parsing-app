@@ -54,19 +54,20 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
         return ACTUAL_CAR_ACTIVITIES
 
     @staticmethod
-    def write_to_file(data: str) -> io.StringIO:
+    def write_to_file(data: str) -> io.BytesIO:
         """
         Функция для записи информации, переданной в нее, в файл
         """
-        stream = io.StringIO()
-        stream.write(data)
+        stream = io.BytesIO()
+        stream.write(data.encode())
+        stream.seek(0)
         return stream
 
     def __format_chunk(self, content: str) -> str:
         return f"data: {content}\n\n"
 
 
-    async def chat(self, *args, **kwargs) -> AsyncIterator[str | io.StringIO]:
+    async def chat(self, *args, **kwargs) -> AsyncIterator[str | bytes]:
         try:
             messages: list[Message] = kwargs["messages"]
         except KeyError:
@@ -85,13 +86,12 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                         output = function_to_call(**tool.function.arguments)
                         if output:
                             if isinstance(output, io.IOBase):
-                                yield output
-                            # else:
-                            #     yield json.dumps({"id": message_id, "role": "assistant", "content": output}) + "\n\n"
-                            messages.append(Message(role="tool", content=json.dumps(output), tool_name=tool.function.name))
-                            # yield json.dumps({"id": message_id, "role": "tool", "content": str(output), "tool_name": tool.function.name}) + "\n"
-                            # self._messages.append(
-                            #     {"role": "tool", "content": str(output), "tool_name": tool.function.name})
+                                for ch in output:
+                                    yield ch
+                                    return
+                            else:
+                                messages.append(
+                                    Message(role="tool", content=json.dumps(output), tool_name=tool.function.name))
                         final_response = await super().chat(model="qwen3:8b", messages=messages, stream=True,
                                                            think=False)
                         async for final_chunk in final_response:

@@ -32,10 +32,10 @@ export default function AiAgentChatPage() {
     }
 
     return <Box style={{display: "flex", flexDirection: "column"}}>
-        <Box className="ai-agent-chat messages"> 
-            <ul>
+        <Box className="message-container"> 
+            <ul className="menu">
                 {contents.map(content => {
-                    return <li key={content.id}>
+                    return <li key={content.id} className="menu-item m-1">
                         <h3>
                             <i>
                                 {(content.role === "user") ? "Користувач: " : "Бот: "}
@@ -46,7 +46,7 @@ export default function AiAgentChatPage() {
                 })}    
             </ul>
         </Box>
-        <FormControl fullWidth={true}>
+        <FormControl fullWidth={true} className="message-control">
             <FormRow style={{width: "100%", justifyContent: "normal"}}>
                 <Input id="message" aria-describedby="message-input" fullWidth={true} onChange={handleMessageInput} value={message} />
                 <Button onClick={handleSendMessage}>Відправити</Button>

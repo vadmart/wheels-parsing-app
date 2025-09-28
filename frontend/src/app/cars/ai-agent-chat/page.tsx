@@ -38,7 +38,8 @@ export default function AiAgentChatPage() {
                     return <li key={content.id} className="menu-item m-1">
                         <h3>
                             <i>
-                                {(content.role === "user") ? "Користувач: " : "Бот: "}
+                                {(content.role === 'user') ? "Користувач: " 
+                                : (content.role === 'assistant') && "Асистент"}   
                             </i> 
                         {content.content}
                         </h3>

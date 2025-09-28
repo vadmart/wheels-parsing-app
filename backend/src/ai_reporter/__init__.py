@@ -1,6 +1,7 @@
 import json
 import uuid
 import io
+import base64
 from typing import Optional, AsyncIterator
 from ollama import AsyncClient, Message
 
@@ -78,17 +79,16 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
         message_id = uuid.uuid4().hex
         async for chunk in response:
             # self._buffer += chunk.message.content
-            yield json.dumps({"id": message_id, "role": "assistant", "content": chunk.message.content}) + "\n\n"
+            yield json.dumps({"id": message_id, "role": "assistant", "content": chunk.message.content})
             if chunk.message.tool_calls:
                 for tool in chunk.message.tool_calls:
                     # Ensure the function is available, and then call it
                     if function_to_call := self._available_functions.get(tool.function.name):
                         output = function_to_call(**tool.function.arguments)
                         if output:
-                            if isinstance(output, io.IOBase):
+                            if isinstance(output, io.BytesIO):
                                 for ch in output:
-                                    yield ch
-                                    return
+                                    yield json.dumps({"id": message_id, "role": "file", "content": base64.b64encode(ch), "filetype": "text/plain"})
                             else:
                                 messages.append(
                                     Message(role="tool", content=json.dumps(output), tool_name=tool.function.name))
@@ -96,7 +96,7 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                                                            think=False)
                         async for final_chunk in final_response:
                             # self._buffer += final_chunk.message.content
-                            yield json.dumps({"id": message_id, "role": "assistant", "content": final_chunk.message.content}) + "\n\n"
+                            yield json.dumps({"id": message_id, "role": "assistant", "content": final_chunk.message.content})
                     else:
                         print('Функция', tool.function.name, 'не найдена')
         # self._messages.append({"role": "assistant", "content": self._buffer})

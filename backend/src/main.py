@@ -1,3 +1,4 @@
+import io
 import json
 
 from ollama import AsyncClient, Message
@@ -11,7 +12,7 @@ import backend.src.db.public_models
 from backend.src import config as c
 from backend.src.db.methods import get_actual_car_activities
 from backend.src.tasks import parser
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
 
 import uvicorn
 from fastapi import FastAPI, BackgroundTasks
@@ -22,7 +23,7 @@ from backend.src.db.database import SessionDep
 from backend.src.db.new_models import Car, Announcement, ActualCarActivity, WheelRadiiRange, WheelETsRange
 from backend.src.auto_ria.services.remaining_requests_counter import \
     logger
-from backend.src.type.parser_data import ParserData, Content
+from backend.src.type.parser_data import ParserData
 from backend.src.db import new_models
 from sqlmodel import select, func
 
@@ -63,7 +64,7 @@ async def get_cars(session: new_models.SessionDep):
 @app.post("/v2/ai-reporter/chat")
 async def ai_reporter_chat(messages: list[Message]):
     client = ai_reporter.LLMParserAsyncClient()
-    return StreamingResponse(client.chat(messages=messages), media_type="text/event-stream")
+    return StreamingResponse(client.chat(messages=messages))
 
 
 @app.get("/v2/actual-car-activities", response_model=list[backend.src.db.public_models.ActualCarActivityPublic])

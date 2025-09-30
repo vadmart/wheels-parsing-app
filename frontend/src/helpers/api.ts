@@ -1,4 +1,4 @@
-import { Content, Message } from "@/types/ai-agent";
+import { Content } from "@/types/ai-agent";
 import {ActualCarActivity, AnnouncementsAmountForBrand, StatisticsInfo} from "../types/api";
 import { CarBrand } from "../types/api";
 import { ParserData, ParserTask } from "../types/parser";
@@ -60,7 +60,7 @@ export async function fetchAnnouncementsAmount(): Promise<AnnouncementsAmountFor
     return await response.json() as AnnouncementsAmountForBrand[]
 }
 
-export async function* sendMessageToAIBot(content: Message[]): AsyncGenerator<Content> {
+export async function* sendMessageToAIBot(content: Content[]): AsyncGenerator<Content> {
     const url = process.env.NEXT_PUBLIC_API_ORIGIN + '/v2/ai-reporter/chat';
     const response = await fetch(url, {
         headers: {
@@ -75,7 +75,7 @@ export async function* sendMessageToAIBot(content: Message[]): AsyncGenerator<Co
     while (true) {
         const {done, value} = await reader?.read();
         if (done) break;
-        const decoded = decoder.decode(value);
+        const decoded = decoder.decode(value, {stream: true});
         console.log(decoded);
         yield JSON.parse(decoded)
     }

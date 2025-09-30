@@ -1,3 +1,4 @@
+import asyncio
 import json
 import uuid
 import logging
@@ -83,6 +84,7 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
         async for chunk in response:
             # self._buffer += chunk.message.content
             yield json.dumps({"id": message_id, "role": "assistant", "content": chunk.message.content})
+            await asyncio.sleep(0)
             if chunk.message.tool_calls:
                 for tool in chunk.message.tool_calls:
                     # Ensure the function is available, and then call it
@@ -92,8 +94,10 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                             if isinstance(output, io.BytesIO):
                                 logger.info("AI: sending file chunks")
                                 for ch in output:
-                                    yield json.dumps({"id": message_id, "role": "file", "content": base64.b64encode(ch),
+                                    yield json.dumps({"id": message_id, "role": "file", "content": base64.b64encode(ch).decode('utf-8'),
                                                       "filetype": "text/plain", "filename": "data.txt"})
+                                    await asyncio.sleep(0)
+                                    return
                             else:
                                 messages.append(
                                     Message(role="tool", content=json.dumps(output), tool_name=tool.function.name))
@@ -103,6 +107,7 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                             # self._buffer += final_chunk.message.content
                             yield json.dumps(
                                 {"id": message_id, "role": "assistant", "content": final_chunk.message.content})
+                            await asyncio.sleep(0)
                     else:
                         print('Функция', tool.function.name, 'не найдена')
         # self._messages.append({"role": "assistant", "content": self._buffer})

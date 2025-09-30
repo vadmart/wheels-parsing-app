@@ -1,11 +1,15 @@
 import json
 import uuid
+import logging
 import io
 import base64
 from typing import Optional, AsyncIterator
 from ollama import AsyncClient, Message
 
+logger = logging.getLogger(__name__)
+
 from backend.src.helpers.singleton import SingletonMeta
+
 ACTUAL_CAR_ACTIVITIES = [
     {'wheel_pcd': '5x114.3', 'wheel_min_radius': 15.0, 'wheel_max_radius': 17.0, 'wheel_min_et': 43.0,
      'wheel_max_et': 49.0, 'average_views': 163, 'max_views': 1594.0},
@@ -67,15 +71,14 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
     def __format_chunk(self, content: str) -> str:
         return f"data: {content}\n\n"
 
-
     async def chat(self, *args, **kwargs) -> AsyncIterator[str | bytes]:
         try:
             messages: list[Message] = kwargs["messages"]
         except KeyError:
             raise ValueError("Message is required")
         response = await super().chat(model=self._model,
-                                     messages=messages, stream=True,
-                                     tools=[self.get_data, self.write_to_file], think=False)
+                                      messages=messages, stream=True,
+                                      tools=[self.get_data, self.write_to_file], think=False)
         message_id = uuid.uuid4().hex
         async for chunk in response:
             # self._buffer += chunk.message.content
@@ -87,21 +90,23 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                         output = function_to_call(**tool.function.arguments)
                         if output:
                             if isinstance(output, io.BytesIO):
+                                logger.info("AI: sending file chunks")
                                 for ch in output:
-                                    yield json.dumps({"id": message_id, "role": "file", "content": base64.b64encode(ch), "filetype": "text/plain"})
+                                    yield json.dumps({"id": message_id, "role": "file", "content": base64.b64encode(ch),
+                                                      "filetype": "text/plain", "filename": "data.txt"})
                             else:
                                 messages.append(
                                     Message(role="tool", content=json.dumps(output), tool_name=tool.function.name))
                         final_response = await super().chat(model="qwen3:8b", messages=messages, stream=True,
-                                                           think=False)
+                                                            think=False)
                         async for final_chunk in final_response:
                             # self._buffer += final_chunk.message.content
-                            yield json.dumps({"id": message_id, "role": "assistant", "content": final_chunk.message.content})
+                            yield json.dumps(
+                                {"id": message_id, "role": "assistant", "content": final_chunk.message.content})
                     else:
                         print('Функция', tool.function.name, 'не найдена')
         # self._messages.append({"role": "assistant", "content": self._buffer})
         # self._buffer = ""
-
 
 # messages: list[dict | Message] = [{"role": "system", "content": "You are a helpful assistant."}]
 #

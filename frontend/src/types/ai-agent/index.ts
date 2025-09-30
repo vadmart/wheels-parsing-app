@@ -4,17 +4,18 @@ export type ContentBase = {
     id: string,
     role: 'assistant' | 'user' | 'tool' | 'system',
     content: string
-}
+};
 
-export type File = ContentBase & {
-    role: 'file',
+export type File = Omit<ContentBase, 'role'> & {
+    role: 'file'
     filetype: 'application/pdf' | 'text/plain',
-}
+    filename: string
+};
 
-export type Content = File | ContentBase & {
-    id: string,
-    role: 'assistant' | 'user' | 'tool' | 'system',
-    tool_name?: string
-}
+export type Tool = ContentBase & {
+    tool_name: string
+};
 
-export type Message = Omit<Content, "id">
+export type Content = ContentBase | File | Tool;
+
+const content: File = {id: '', content: '', role: 'file', filetype: 'application/pdf', filename: 'asdsa'}

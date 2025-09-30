@@ -22,6 +22,9 @@ export default function AiAgentChatPage() {
         setMessage("");
         const generator = sendMessageToAIBot(updatedContents);
         const firstChunk = (await generator.next()).value as Content;
+        if (firstChunk.role === 'file') {
+            firstChunk
+        }
         setContents([...updatedContents, firstChunk]);
         for await (const chunk of generator) {
             setContents(prevContents => 
@@ -39,7 +42,7 @@ export default function AiAgentChatPage() {
                         <h3>
                             <i>
                                 {(content.role === 'user') ? "Користувач: " 
-                                : (content.role === 'assistant') && "Асистент"}   
+                                : (content.role === 'assistant') && "Асистент: "}   
                             </i> 
                         {content.content}
                         </h3>

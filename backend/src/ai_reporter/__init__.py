@@ -84,7 +84,7 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
         async for chunk in response:
             # self._buffer += chunk.message.content
             yield json.dumps({"id": message_id, "role": "assistant", "content": chunk.message.content})
-            await asyncio.sleep(0)
+            await asyncio.sleep(0.1)
             if chunk.message.tool_calls:
                 for tool in chunk.message.tool_calls:
                     # Ensure the function is available, and then call it
@@ -93,10 +93,12 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                         if output:
                             if isinstance(output, io.BytesIO):
                                 logger.info("AI: sending file chunks")
+                                file_id = uuid.uuid4().hex
                                 for ch in output:
-                                    yield json.dumps({"id": message_id, "role": "file", "content": base64.b64encode(ch).decode('utf-8'),
+                                    yield json.dumps({"id": file_id, "role": "file", "content": base64.b64encode(ch).decode('utf-8'),
                                                       "filetype": "text/plain", "filename": "data.txt"})
-                                    await asyncio.sleep(0)
+                                    await asyncio.sleep(0.1)
+                                else:
                                     return
                             else:
                                 messages.append(
@@ -107,7 +109,7 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                             # self._buffer += final_chunk.message.content
                             yield json.dumps(
                                 {"id": message_id, "role": "assistant", "content": final_chunk.message.content})
-                            await asyncio.sleep(0)
+                            await asyncio.sleep(0.1)
                     else:
                         print('Функция', tool.function.name, 'не найдена')
         # self._messages.append({"role": "assistant", "content": self._buffer})

@@ -6,7 +6,7 @@ export type ContentBase = {
     content: string
 };
 
-export type File = Omit<ContentBase, 'role'> & {
+export type FileContent = Omit<ContentBase, 'role'> & {
     role: 'file'
     filetype: 'application/pdf' | 'text/plain',
     filename: string
@@ -16,6 +16,6 @@ export type Tool = ContentBase & {
     tool_name: string
 };
 
-export type Content = ContentBase | File | Tool;
+export type Content = ContentBase | FileContent | Tool;
 
-const content: File = {id: '', content: '', role: 'file', filetype: 'application/pdf', filename: 'asdsa'}
+const content: FileContent = {id: '', content: '', role: 'file', filetype: 'application/pdf', filename: 'asdsa'}

@@ -2,13 +2,15 @@
 
 import { ChangeEvent, useState } from "react";
 import { Box, Button, FormControl, Input } from "@mui/material";
-import { Content } from "@/types/ai-agent";
+import { Content, FileContent } from "@/types/ai-agent";
 import { FormRow } from "@/app/ui/cars/actual-car-activities/FormLayout";
 import { sendMessageToAIBot } from "@/helpers/api";
+import FileHelperText from "@/app/ui/cars/actual-car-activities/FileHelperText";
 
+const TEST_FILE: FileContent = {id: crypto.randomUUID(), role: 'file', content: '0JLQsNC00Y7RiNC60LA=', filename: 'data.txt', filetype: 'text/plain'}
 
 export default function AiAgentChatPage() {
-    const [contents, setContents] = useState<Content[]>([]);
+    const [contents, setContents] = useState<Content[]>([TEST_FILE]);
     const [message, setMessage] = useState<string>("");
 
     async function handleMessageInput(ev: ChangeEvent<HTMLInputElement>) {
@@ -22,13 +24,33 @@ export default function AiAgentChatPage() {
         setMessage("");
         const generator = sendMessageToAIBot(updatedContents);
         const firstChunk = (await generator.next()).value as Content;
-        setContents([...updatedContents, firstChunk]);
+        updatedContents.push(firstChunk);
+        setContents([...updatedContents]);
         for await (const chunk of generator) {
-            setContents(prevContents => 
-                prevContents.map(item => item.id === chunk.id ? {...item, content: item.content + chunk.content} : item)
+            updatedContents.map((item, index, arr) => {
+                if (item.id === chunk.id) {
+                    updatedContents[index] = {...item, content: item.content + chunk.content};
+                    return
+                } else if (index === arr.length - 1) {
+                    updatedContents.push(chunk);
+                    return;
+                }
+            }
             );
+            setContents([...updatedContents]);
             console.log(chunk);
         };
+        const lastContent = updatedContents[updatedContents.length - 1];
+        if (lastContent.role === 'file') {
+            const buffer = Buffer.from(lastContent.content, 'base64');
+            const blob = new Blob([buffer]);
+            const link = URL.createObjectURL(blob);
+            const linkButton = document.createElement('a');
+            linkButton.href = link;
+            linkButton.download = lastContent.filename;
+            linkButton.click();
+            URL.revokeObjectURL(link);
+        }
     }
 
     return <Box style={{display: "flex", flexDirection: "column"}}>
@@ -40,8 +62,10 @@ export default function AiAgentChatPage() {
                             <i>
                                 {(content.role === 'user') ? "Користувач: " 
                                 : (content.role === 'assistant') && "Асистент: "}   
-                            </i> 
-                        {content.content}
+                            </i>
+                            {
+                                (content.role === 'file') ? <FileHelperText /> : content.content
+                            } 
                         </h3>
                     </li>
                 })}    

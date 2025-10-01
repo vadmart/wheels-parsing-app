@@ -8,7 +8,7 @@ export type ContentBase = {
 
 export type FileContent = Omit<ContentBase, 'role'> & {
     role: 'file'
-    filetype: 'application/pdf' | 'text/plain',
+    filetype: 'application/pdf' | 'text/plain' | 'text/markdown',
     filename: string
 };
 

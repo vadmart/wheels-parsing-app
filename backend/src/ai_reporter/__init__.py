@@ -62,7 +62,7 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
     @staticmethod
     def write_to_file(data: str) -> io.BytesIO:
         """
-        Функция для записи информации, переданной в нее, в файл
+        Функция для записи информации, переданной в нее, в файл с расширением Markdown
         """
         stream = io.BytesIO()
         stream.write(data.encode())
@@ -83,8 +83,9 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
         message_id = uuid.uuid4().hex
         async for chunk in response:
             # self._buffer += chunk.message.content
-            yield json.dumps({"id": message_id, "role": "assistant", "content": chunk.message.content})
-            await asyncio.sleep(0.1)
+            if chunk.message.content is not None and chunk.message.content != "":
+                yield json.dumps({"id": message_id, "role": "assistant", "content": chunk.message.content})
+                await asyncio.sleep(0.1)
             if chunk.message.tool_calls:
                 for tool in chunk.message.tool_calls:
                     # Ensure the function is available, and then call it
@@ -94,12 +95,9 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                             if isinstance(output, io.BytesIO):
                                 logger.info("AI: sending file chunks")
                                 file_id = uuid.uuid4().hex
-                                for ch in output:
-                                    yield json.dumps({"id": file_id, "role": "file", "content": base64.b64encode(ch).decode('utf-8'),
-                                                      "filetype": "text/plain", "filename": "data.txt"})
-                                    await asyncio.sleep(0.1)
-                                else:
-                                    return
+                                yield json.dumps({"id": file_id, "role": "file", "content": base64.b64encode(output.read()).decode('utf-8'),
+                                                  "filetype": "text/markdown", "filename": "data.md"})
+                                await asyncio.sleep(0.1)
                             else:
                                 messages.append(
                                     Message(role="tool", content=json.dumps(output), tool_name=tool.function.name))

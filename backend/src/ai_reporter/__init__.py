@@ -5,7 +5,14 @@ import logging
 import io
 import base64
 from typing import Optional, AsyncIterator
+
+from fastapi.encoders import jsonable_encoder
 from ollama import AsyncClient, Message
+from sqlmodel import Session
+from sqlmodel.ext.asyncio.session import AsyncSession
+from backend.src.db.new_models import engine
+from backend.src.db.methods import get_actual_car_activities, aget_actual_car_activities
+from backend.src.db.public_models import ActualCarActivityForLLM
 
 logger = logging.getLogger(__name__)
 
@@ -53,11 +60,16 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
         self._available_functions = {"get_data": self.get_data, "write_to_file": self.write_to_file}
 
     @staticmethod
-    def get_data() -> list[dict[str, str | float | int]]:
+    def get_data() -> list[ActualCarActivityForLLM]:
         """
-        Функция для получения данных по среднему и максимальному кол-вам просмотров на автомобильные диски
+        Функция для получения данных по объвлениям с автомобилями, статистической информацией по просмотрам и
+        добавлениям в 'Избранное', параметрам дисков, которые подходят для автомобилей
         """
-        return ACTUAL_CAR_ACTIVITIES
+        with Session(engine) as session:
+            acas = get_actual_car_activities(session)
+            aca_models = [ActualCarActivityForLLM.model_validate(aca) for aca in acas]
+            return jsonable_encoder(aca_models)
+
 
     @staticmethod
     def write_to_file(data: str) -> io.BytesIO:

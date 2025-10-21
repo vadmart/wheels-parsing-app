@@ -3,6 +3,7 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import Depends
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from backend.src import config as c
 from sqlmodel import SQLModel, Field, Relationship, create_engine, Session, Enum, Column, UniqueConstraint, select
@@ -178,10 +179,6 @@ class ExternalModelID(BaseModel, table=True):
         return entity
 
 
-engine = create_engine(
-    f"postgresql+psycopg://{c.POSTGRES_USER}:{c.POSTGRES_PASSWORD}@{c.POSTGRES_HOST}:{c.POSTGRES_PORT}/new_wheels")
-
-
 class AverageViews(SQLModel):
     wheel_min_radius: int
     wheel_max_radius: int
@@ -189,6 +186,12 @@ class AverageViews(SQLModel):
     wheel_max_et: float
     average_views: float
 
+
+POSTGRES_ADDR = f"{c.POSTGRES_USER}:{c.POSTGRES_PASSWORD}@{c.POSTGRES_HOST}:{c.POSTGRES_PORT}/new_wheels"
+
+engine = create_engine("postgresql+psycopg://" + POSTGRES_ADDR)
+
+async_engine = create_async_engine("postgresql+psycopg://" + POSTGRES_ADDR)
 
 def get_session():
     with Session(engine) as session:

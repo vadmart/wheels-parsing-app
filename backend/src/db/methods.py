@@ -1,3 +1,4 @@
+from sqlalchemy.ext.asyncio.session import AsyncSession
 from sqlmodel import select, func, Session
 
 from backend.src.db.new_models import WheelRadiiRange, WheelETsRange, Announcement, Car, AverageViews, ActualCarActivity
@@ -6,6 +7,10 @@ from backend.src.db.new_models import WheelRadiiRange, WheelETsRange, Announceme
 def get_actual_car_activities(session: Session):
     statement = select(ActualCarActivity)
     return session.scalars(statement).all()
+
+async def aget_actual_car_activities(session: AsyncSession):
+    statement = select(ActualCarActivity)
+    return (await session.scalars(statement)).all()
 
 
 def get_average_views(session: Session) -> list[AverageViews]:

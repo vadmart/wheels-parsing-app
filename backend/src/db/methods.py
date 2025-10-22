@@ -1,12 +1,34 @@
+from typing import Sequence
+
 from sqlalchemy.ext.asyncio.session import AsyncSession
-from sqlmodel import select, func, Session
+from sqlmodel import select, func, Session, and_
 
 from backend.src.db.new_models import WheelRadiiRange, WheelETsRange, Announcement, Car, AverageViews, ActualCarActivity
+from backend.src.type.models import CarActivityFilters
 
 
-def get_actual_car_activities(session: Session):
-    statement = select(ActualCarActivity)
-    return session.scalars(statement).all()
+def get_actual_car_activities(session: Session, filters: CarActivityFilters | None = None) -> Sequence[ActualCarActivity]:
+    stmt = select(ActualCarActivity)
+    sqla_clauses = []
+
+    # if filters.car_brand_name is not None:
+    #     sqla_clauses.append(ActualCarActivity.brand == filters.brand)
+    if filters:
+        if filters.min_price is not None:
+            sqla_clauses.append(ActualCarActivity.price >= filters.min_price)
+
+        if filters.max_price is not None:
+            sqla_clauses.append(ActualCarActivity.price <= filters.max_price)
+
+        # if filters.model_year is not None:
+        #     sqla_clauses.append(Car.year_of_issue == filters.model_year)
+
+            # Применение всех условий, если они есть
+        if sqla_clauses:
+            stmt = stmt.where(and_(*sqla_clauses)).limit(10) # TODO: make limit applicable by agent
+
+        # Выполнение запроса
+    return session.exec(stmt).all()
 
 async def aget_actual_car_activities(session: AsyncSession):
     statement = select(ActualCarActivity)

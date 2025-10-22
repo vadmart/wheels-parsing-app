@@ -13,6 +13,8 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from backend.src.db.new_models import engine
 from backend.src.db.methods import get_actual_car_activities, aget_actual_car_activities
 from backend.src.db.public_models import ActualCarActivityForLLM
+from backend.src.type.models import CarActivityFilters
+import xlsxwriter as xlsx
 
 logger = logging.getLogger(__name__)
 
@@ -57,29 +59,57 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
         self._messages: list[dict | Message] = [{"role": "system", "content": "You are a helpful assistant."}]
         self._model = "qwen3:8b"
         self._buffer = ""
-        self._available_functions = {"get_data": self.get_data, "write_to_file": self.write_to_file}
+        self._available_functions = {"create_file_with_actual_car_activities": self.create_file_with_actual_car_activities,
+                                     "write_to_file": self.write_to_xlsx_file}
 
-    @staticmethod
-    def get_data() -> list[ActualCarActivityForLLM]:
+    def create_file_with_actual_car_activities(self, filters: CarActivityFilters) -> io.BytesIO:
         """
-        Функция для получения данных по объвлениям с автомобилями, статистической информацией по просмотрам и
-        добавлениям в 'Избранное', параметрам дисков, которые подходят для автомобилей
+        A function for creating file with actual car activities. Filters can be applied to form a limited set of records.
         """
+        filters_data = json.loads(filters)
+        validated_filters = CarActivityFilters.model_validate(filters_data)
         with Session(engine) as session:
-            acas = get_actual_car_activities(session)
+            acas = get_actual_car_activities(session, filters=validated_filters)
             aca_models = [ActualCarActivityForLLM.model_validate(aca) for aca in acas]
-            return jsonable_encoder(aca_models)
+            stream = self.write_to_xlsx_file(aca_models)
+            return stream
 
 
     @staticmethod
-    def write_to_file(data: str) -> io.BytesIO:
+    def write_to_xlsx_file(data: list[ActualCarActivityForLLM]) -> io.BytesIO:
         """
-        Функция для записи информации, переданной в нее, в файл с расширением Markdown
+        A function for writing the information passed to it to a file with the XLSX extension
         """
-        stream = io.BytesIO()
-        stream.write(data.encode())
-        stream.seek(0)
-        return stream
+        output_stream = io.BytesIO()
+        workbook = xlsx.Workbook(output_stream, {"in_memory": True})
+        bold = workbook.add_format({'bold': True})
+        worksheet = workbook.add_worksheet("Actual Car Activities")
+        headers = ["Ідентифікатор оголошення",
+                   "Бренд автомобіля",
+                   "Модель автомобіля",
+                   "Рік випуску автомобіля",
+                   "Статус",
+                   "Діапазон радіусів дисків",
+                   "Діапазон вильотів дисків",
+                   "Діапазон ширин дисків",
+                   "Кількість переглядів оголошення",
+                   "Кількість додавань до 'Обраного' оголошення",
+                   "Ціна"]
+        worksheet.write_row(0, 0, headers, bold)
+        for i, item in enumerate(data, start=1):
+            worksheet.write(i, 0, item.announcement.external_announcement_id)
+            worksheet.write(i, 1, item.announcement.car.car_brand_name)
+            worksheet.write(i, 2, item.announcement.car.car_model_name)
+            worksheet.write(i, 3, item.announcement.car.year_of_issue)
+            worksheet.write(i, 4, item.announcement.is_new)
+            worksheet.write(i, 5, f"{item.announcement.car.wheel_radii_range.wheel_min_radius} – {item.announcement.car.wheel_radii_range.wheel_max_radius}" if item.announcement.car.wheel_radii_range else "")
+            worksheet.write(i, 6, f"{item.announcement.car.wheel_ets_range.wheel_min_et} – {item.announcement.car.wheel_ets_range.wheel_max_et}" if item.announcement.car.wheel_ets_range else "")
+            worksheet.write(i, 7, f"{item.announcement.car.wheel_widths_range.wheel_min_width} – {item.announcement.car.wheel_widths_range.wheel_max_width}" if item.announcement.car.wheel_widths_range else "")
+            worksheet.write(i, 8, item.views_amount)
+            worksheet.write(i, 9, item.favorites_amount)
+            worksheet.write(i, 10, item.price)
+        workbook.close()
+        return output_stream
 
     def __format_chunk(self, content: str) -> str:
         return f"data: {content}\n\n"
@@ -91,7 +121,7 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
             raise ValueError("Message is required")
         response = await super().chat(model=self._model,
                                       messages=messages, stream=True,
-                                      tools=[self.get_data, self.write_to_file], think=False)
+                                      tools=[self.create_file_with_actual_car_activities], think=False)
         message_id = uuid.uuid4().hex
         async for chunk in response:
             # self._buffer += chunk.message.content
@@ -107,8 +137,8 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
                             if isinstance(output, io.BytesIO):
                                 logger.info("AI: sending file chunks")
                                 file_id = uuid.uuid4().hex
-                                yield json.dumps({"id": file_id, "role": "file", "content": base64.b64encode(output.read()).decode('utf-8'),
-                                                  "filetype": "text/markdown", "filename": "data.md"})
+                                yield json.dumps({"id": file_id, "role": "file", "content": base64.b64encode(output.getvalue()).decode('utf-8'),
+                                                  "filetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "filename": "data.xlsx"})
                                 await asyncio.sleep(0.1)
                             else:
                                 messages.append(

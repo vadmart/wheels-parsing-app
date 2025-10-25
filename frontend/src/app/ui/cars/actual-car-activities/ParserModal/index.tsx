@@ -118,29 +118,29 @@ export default function ParserModal() {
         })
     }, [])
 
-    useEffect(() => {
-        const eventSource = new EventSource(process.env.NEXT_PUBLIC_API_ORIGIN + '/check-remaining-requests');
-        eventSource.addEventListener('onChangeTaskState', event => {
-            const data: ParserTaskInfo = JSON.parse(event.data);
-            setRunningTasks(tasks => {
-                tasks.map((val) => {
-                    if (val.task_id === data.task_id)
-                        val.task_status = data.task_status;
-                        return   
-                    })
-                return Array.from(tasks);
-            })
-            // const task = runningTasks.find(tsk => tsk.task_id);
-            // if (task) {
-            //     task.task_status = data.task_status;
-            //     setRunningTasks(tasks => [task, ...tasks.filter(tsk => tsk.task_id !== task.task_id)]);
-            // }
-        })
+    // useEffect(() => {
+    //     const eventSource = new EventSource(process.env.NEXT_PUBLIC_API_ORIGIN + '/sse');
+    //     eventSource.addEventListener('onChangeTaskState', event => {
+    //         const data: ParserTaskInfo = JSON.parse(event.data);
+    //         setRunningTasks(tasks => {
+    //             tasks.map((val) => {
+    //                 if (val.task_id === data.task_id)
+    //                     val.task_status = data.task_status;
+    //                     return   
+    //                 })
+    //             return Array.from(tasks);
+    //         })
+    //         // const task = runningTasks.find(tsk => tsk.task_id);
+    //         // if (task) {
+    //         //     task.task_status = data.task_status;
+    //         //     setRunningTasks(tasks => [task, ...tasks.filter(tsk => tsk.task_id !== task.task_id)]);
+    //         // }
+    //     })
 
-        return () => {
-            eventSource.close();
-        }
-    }, [])
+    //     return () => {
+    //         eventSource.close();
+    //     }
+    // }, [])
 
     return (
         <CarsModelsContext.Provider value={carsModels}>

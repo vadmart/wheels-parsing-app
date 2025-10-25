@@ -51,8 +51,8 @@ async def listen_to_channel(redis: Redis):
                 message = json.loads(message["data"])
                 yield f"event: createActivity\ndata: {json.dumps(message)}\n\n"
 
-@app.get("/check-remaining-requests")
-async def check_remaining_requests(redis: Redis = Depends(async_redis_client)):
+@app.get("/sse")
+async def sse(redis: Redis = Depends(async_redis_client)):
     return StreamingResponse(listen_to_channel(redis), media_type="text/event-stream")
 
 

@@ -14,9 +14,13 @@ function createFlatObject(o: Record<string, unknown>): MRT_ActualCarActivity {
     return output as unknown as MRT_ActualCarActivity
 }
 
-export function transformActivitiesToMRTRow(data: ActualCarActivity[]) {
+export function transormActivityToMRTRow(activity: ActualCarActivity) {
+    return createFlatObject(activity);
+}
+
+export function transformActivitiesToMRTRows(data: ActualCarActivity[]) {
     return data.map((activity) => {
-            return createFlatObject(activity);
+            return transormActivityToMRTRow(activity)
         })
 }
 

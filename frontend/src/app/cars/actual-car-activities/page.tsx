@@ -154,7 +154,8 @@ export default function ActualCarActivityPage() {
         ),
         initialState: {
             isFullScreen: true
-        }
+        },
+        autoResetPageIndex: false
     })
 
     useEffect(() => {

@@ -3,6 +3,7 @@ export type ParserData = {
     model_id: string,
     brand_name: string,
     model_name: string,
+    duration?: number,
     start_page?: number,
     end_page?: number
 };

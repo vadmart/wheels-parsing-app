@@ -3,7 +3,7 @@ import {Box, Button, FormControl, InputLabel, MenuItem, Modal, Select, Typograph
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import styles from "@/app/ui/cars/actual-car-activities/ParserModal/style.module.css";
 import {Grid} from "@mui/system";
-import ParserNumberField from "@/app/ui/cars/actual-car-activities/ParserNumberField";
+import CustomNumberField from "@/app/ui/cars/actual-car-activities/NumberField";
 
 function ParserSelectorModal() {
     const [open, setOpen] = useState<boolean>(false);
@@ -52,8 +52,8 @@ function ParserSelectorModal() {
                                     </Select>
                                 </FormControl>
                                 <FormRow>
-                                    <ParserNumberField label={'Від'} onChange={handleSetStartPage} value={startPage} />
-                                    <ParserNumberField label={'До'} onChange={handleSetEndPage} value={endPage} />
+                                    <CustomNumberField label={'Від'} onChange={handleSetStartPage} value={startPage} />
+                                    <CustomNumberField label={'До'} onChange={handleSetEndPage} value={endPage} />
                                 </FormRow>
                                 <FormRow sx={{justifyContent: 'center'}}>
                                     <Button onClick={handleParserStart(selectedBrandId,

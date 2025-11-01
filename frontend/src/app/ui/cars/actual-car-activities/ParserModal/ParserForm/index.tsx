@@ -3,9 +3,12 @@ import Select, { SelectChangeEvent } from "@mui/material/Select";
 import { useContext, useEffect, useState, useRef } from "react";
 import CarsModelsContext from "@/contexts/CarsModelsContext";
 import { FormControl, InputLabel, MenuItem } from "@mui/material";
-import ParserNumberField from "@/app/ui/cars/actual-car-activities/ParserNumberField";
+import CustomNumberField from "@/app/ui/cars/actual-car-activities/NumberField";
 import { FormColumn, FormRow } from "@/app/ui/cars/actual-car-activities/FormLayout";
 import { ParsersDataContext } from "@/contexts/ParserDataContext";
+import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
+import ParsingDurationInput from "@/app/ui/cars/actual-car-activities/ParserModal/ParsingDurationComponent";
+
 
 export default function ParserForm() {
     const carsModels = useContext(CarsModelsContext);
@@ -14,6 +17,7 @@ export default function ParserForm() {
     const dataIndRef = useRef<number>(-1);
     const [selectedBrand, setSelectedBrand] = useState<Omit<CarBrand, 'models'>>();
     const [selectedModel, setSelectedModel] = useState<CarModel>();
+    const [duration, setDuration] = useState<number | undefined>();
     const [startPage, setStartPage] = useState<number>(1);
     const [endPage, setEndPage] = useState<number>(1);
     
@@ -116,8 +120,11 @@ export default function ParserForm() {
                 </Select>
             </FormControl>
             <FormRow>
-                <ParserNumberField label={'Початкова сторінка'} onChange={handleSetStartPage} value={startPage} />
-                <ParserNumberField label={'Кінцева сторінка'}
+                <ParsingDurationInput onDurationChange={setDuration}/>
+            </FormRow>
+            <FormRow>
+                <CustomNumberField label={'Початкова сторінка'} onChange={handleSetStartPage} value={startPage} />
+                <CustomNumberField label={'Кінцева сторінка'}
                                 onChange={handleSetEndPage}
                                 value={endPage}
                                 labelStyle={{textAlign: 'right'}}

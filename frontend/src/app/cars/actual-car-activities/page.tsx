@@ -7,7 +7,7 @@ import {
     type MRT_ColumnDef, MRT_ToggleDensePaddingButton
 } from 'material-react-table';
 import {fetchActualCarActivities} from '@/helpers/api';
-import {formatDate, transformActivitiesToMRTRows, transormActivityToMRTRow} from '@/helpers/utils';
+import {formatDate, transormActivityToMRTRow} from '@/helpers/utils';
 import TableTopBar from '@/app/ui/cars/actual-car-activities/TableTopBar';
 import {Link} from '@mui/material';
 import {SearchContext} from '@/contexts/searchContext';

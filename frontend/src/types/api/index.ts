@@ -77,4 +77,4 @@ export type CarBrand = {
     car_brand_name: string,
     cars_models: CarModel[],
     auto_ria_id: string
-}
+}   

@@ -11,9 +11,9 @@ interface ParsingDurationInputProps {
 
 const ParsingDurationInput: FC<ParsingDurationInputProps> = ({ onDurationChange }) => {
   // Explicitly type the state as string (since inputs can be empty)
-  const [hours, setHours] = useState<string>('');
-  const [minutes, setMinutes] = useState<string>('');
-  const [seconds, setSeconds] = useState<string>('');
+  const [hours, setHours] = useState<string>('0');
+  const [minutes, setMinutes] = useState<string>('0');
+  const [seconds, setSeconds] = useState<string>('0');
 
   // This effect monitors changes in the input fields,
   // calculates the total seconds, and passes it up
@@ -25,6 +25,7 @@ const ParsingDurationInput: FC<ParsingDurationInputProps> = ({ onDurationChange 
     const s = parseInt(seconds, 10) || 0;
 
     const totalSeconds = (h * 3600) + (m * 60) + s;
+    console.log("ParsingDurationComponent: useEffect: totalSeconds:", totalSeconds);
     
     // Pass the final value to the parent component
     onDurationChange(totalSeconds);

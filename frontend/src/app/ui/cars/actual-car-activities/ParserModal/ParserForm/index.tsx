@@ -32,6 +32,7 @@ export default function ParserForm() {
                 brand_name: '',
                 model_id: '',
                 model_name: '',
+                duration: undefined,
                 start_page: startPage,
                 end_page: endPage
             }) - 1;
@@ -58,13 +59,14 @@ export default function ParserForm() {
                 brand_id: selectedBrand?.auto_ria_id || currParsersData.brand_id,
                 model_name: selectedModel?.car_model_name || currParsersData.model_name,
                 model_id: selectedModel?.auto_ria_id || currParsersData.model_id,
+                duration,
                 start_page: startPage,
                 end_page: endPage
             };
 
             console.log('Updated parser data:', parsersData.current);
         }
-    }, [selectedBrand?.auto_ria_id, selectedModel?.auto_ria_id, startPage, endPage]);
+    }, [selectedBrand?.auto_ria_id, selectedModel?.auto_ria_id, startPage, endPage, duration]);
     
     const handleSelectBrand = (event: SelectChangeEvent) => {
         setSelectedBrand(JSON.parse(event.target.value));

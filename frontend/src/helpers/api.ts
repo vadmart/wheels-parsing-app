@@ -15,6 +15,7 @@ export async function fetchCarsModels(): Promise<CarBrand[]> {
 }
 
 export async function startParser(parserData: ParserData[]): Promise<ParserTask[]> {
+    console.log("Start parser with data:", parserData);
     const url = process.env.NEXT_PUBLIC_API_ORIGIN + '/start-parsing';
     const response = await fetch(url, {
         method: 'post',

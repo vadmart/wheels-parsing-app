@@ -8,6 +8,7 @@ class ParserData(BaseModel):
     model_name: str
     start_page: int
     end_page: int
+    duration: int
 
 
 class Content(BaseModel):

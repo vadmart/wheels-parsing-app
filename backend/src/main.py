@@ -85,6 +85,7 @@ async def start_parsing(parser_data: list[ParserData],
     for i, parser_data_piece in enumerate(parser_data):
         task = parser.start_parser.apply_async(kwargs=dict(selected_car_brand_id=parser_data_piece.brand_id,
                                                            selected_car_model_id=parser_data_piece.model_id,
+                                                           duration=parser_data_piece.duration,
                                                            start_page=parser_data_piece.start_page,
                                                            end_page=parser_data_piece.end_page))
         tasks.append({"task_id": task.id, "task_status": task.status, **dict(parser_data_piece)})

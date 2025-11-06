@@ -13,6 +13,7 @@ from backend.src.db.public_models import ActualCarActivityPublic
 from backend.src import celery_app
 from backend.src.type.api_data import CarData, CarBrandData, CarModelData, WheelWidthsRangeData, WheelETsRangeData, \
     WheelRadiiRangeData, AnnouncementData, ActualCarActivityData, ExternalBrandIDData, ExternalModelIDData
+from backend.src.type.parser_data import ParserParams
 from backend.src.wheel_size.helpers.api import fetch_auto_disks
 from slugify import slugify
 
@@ -20,7 +21,7 @@ from slugify import slugify
 logger = logging.getLogger(__name__)
 
 
-def parse_data(sql_session: Session, params: dict[str, Any]):
+def parse_data(sql_session: Session, params: ParserParams):
     print("Page num:", params["page"])
     searched_announcements = auto_ria_search_auto(params=params)
     if searched_announcements:
@@ -101,7 +102,7 @@ def start_parser(start_page: int = 1,
                  duration: int = None,
                  selected_car_brand_id: str = None,
                  selected_car_model_id: str = None):
-    params: dict[str, Any] = {
+    params: ParserParams = {
         "marka_id[0]": selected_car_brand_id,
         "model_id[0]": selected_car_model_id
     }
@@ -116,11 +117,13 @@ def start_parser(start_page: int = 1,
                 while datetime.now() < eta:
                     params["page"] = page
                     aca_public = parse_data(session, params)
-                    red.publish("sse:general", aca_public.model_dump_json())
+                    if aca_public:
+                        red.publish("sse:general", aca_public.model_dump_json())
                     page += 1
             else:
                 logger.info("Start parser without duration")
                 for page in range(start_page, end_page + 1):
                     params["page"] = page
                     aca_public = parse_data(session, params)
-                    red.publish("sse:general", aca_public.model_dump_json())
+                    if aca_public:
+                        red.publish("sse:general", aca_public.model_dump_json())

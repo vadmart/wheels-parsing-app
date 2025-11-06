@@ -1,3 +1,5 @@
+from typing import TypedDict, Optional
+
 from pydantic import BaseModel
 
 
@@ -13,3 +15,10 @@ class ParserData(BaseModel):
 
 class Content(BaseModel):
     message: str
+
+
+ParserParams = TypedDict("ParserParams", {
+    "marka_id[0]": Optional[str],
+    "model_id[0]": Optional[str],
+    "page": Optional[int],
+}, total=False)

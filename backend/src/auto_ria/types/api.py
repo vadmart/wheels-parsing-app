@@ -1,6 +1,6 @@
 from typing_extensions import List, Optional, TypedDict, Literal
 
-from backend.src.db.new_models import BaseModel
+from pydantic import BaseModel
 
 
 class AdditionalParamsDict(TypedDict):
@@ -240,7 +240,7 @@ class AutoData(BaseModel):
     # generationName: str
     # categoryNameEng: str
     # categoryId: int
-    # fuelName: str
+    fuelName: str
     year: int
     # custom: int
     # gearboxName: str
@@ -251,7 +251,7 @@ class AutoData(BaseModel):
     raceInt: int
     # statusId: int
     # vat: bool
-    # modificationName: str
+    # modificationName: Optional[str] = None
     race: str
     # equipmentId: int
     # generationId: int
@@ -309,7 +309,7 @@ class UsedAutoAnnouncementInfo(BaseModel):
     markNameEng: str
     modelId: int
     markName: str
-    autoData: Optional[AutoData]
+    autoData: AutoData
     modelNameEng: str
     addDate: str
 

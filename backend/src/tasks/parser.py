@@ -1,6 +1,5 @@
 import logging
 from datetime import datetime, timedelta
-from typing_extensions import Any
 
 from backend.src.auto_ria.helpers.api import auto_ria_search_auto, \
     auto_ria_fetch_car_activity, auto_ria_fetch_announcement_data
@@ -14,7 +13,7 @@ from backend.src import celery_app
 from backend.src.type.api_data import CarData, CarBrandData, CarModelData, WheelWidthsRangeData, WheelETsRangeData, \
     WheelRadiiRangeData, AnnouncementData, ActualCarActivityData, ExternalBrandIDData, ExternalModelIDData
 from backend.src.type.parser_data import ParserParams
-from backend.src.wheel_size.helpers.api import fetch_auto_disks
+from backend.src.wheel_size.api.helpers import fetch_auto_disks
 from slugify import slugify
 
 

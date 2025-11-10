@@ -1,7 +1,7 @@
 'use client'
 
 import { ChangeEvent, useEffect, useRef, useState } from "react";
-import { Box, Button, FormControl, Input } from "@mui/material";
+import { Box, Button, FormControl, Input, Typography } from "@mui/material";
 import { Content, FileContent } from "@/types/ai-agent";
 import "./Chat.css";
 import { sendMessageToAIBot } from "@/helpers/api";
@@ -106,8 +106,8 @@ export default function AiAgentChatPage() {
         setMessage("");
         setIsLoading(true);
         const generator = sendMessageToAIBot(updatedContents);
-        setIsLoading(false);
         for await (const chunk of generator) {
+            setIsLoading(false);
             if (chunk.role === 'file') {
                 const buffer = Buffer.from(chunk.content, 'base64');
                 const blob = new Blob([buffer]);
@@ -143,9 +143,9 @@ export default function AiAgentChatPage() {
 
     return <Box className="chat-container"> 
             <Box className="messages-area">
-                {(!contents) ? 
-                 <Box>
-                    <p>Немає повідомлень</p>
+                {(contents.length === 0) ? 
+                 <Box className={`empty-message`}>
+                    <Typography>Почніть діалог із ШІ!</Typography>
                  </Box>
                 : contents.map(content => (
                     <Box key={content.id} className={`message ${content.role}`}>
@@ -164,17 +164,18 @@ export default function AiAgentChatPage() {
                 <Box ref={messagesEndRef} />
             </Box>
             <Box className="input-area">
-            <Input
-                id="message"
-                aria-describedby="message-input"
-                fullWidth={true}
-                onChange={handleMessageInput}
-                value={message}
-                onKeyDown={handleKeyDown}
-                rows={1}
-                />
-            <Button onClick={handleSendMessage}
-                disabled={isLoading || !message.trim()}>Відправити</Button>
+                <Input
+                    id="message"
+                    aria-describedby="message-input"
+                    fullWidth={true}
+                    onChange={handleMessageInput}
+                    value={message}
+                    onKeyDown={handleKeyDown}
+                    rows={1}
+                    />
+                <Button onClick={handleSendMessage}
+                    disabled={isLoading || !message.trim()}>Відправити
+                </Button>
             </Box>
         </Box>
         

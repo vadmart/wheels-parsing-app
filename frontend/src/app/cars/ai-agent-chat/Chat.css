@@ -1,11 +1,7 @@
 /* ---- Загальний контейнер ---- */
 .chat-container {
     width: 100%;
-    max-width: 700px;
-    height: 90vh; /* Задаємо висоту, щоб чат не розтягувався нескінченно */
-    margin: 20px auto;
-    border: 1px solid #ccc;
-    border-radius: 8px;
+    height: 100vh; /* Задаємо висоту, щоб чат не розтягувався нескінченно */
     display: flex;
     flex-direction: column;
     overflow: hidden; /* Приховуємо все, що виходить за рамки */

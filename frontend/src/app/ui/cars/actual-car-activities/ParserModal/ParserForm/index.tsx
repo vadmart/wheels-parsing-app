@@ -41,7 +41,7 @@ export default function ParserForm() {
             // Cleanup - remove this specific form's data
             return () => {
                 if (parsersData?.current && dataIndRef.current !== -1) {
-                    parsersData.current.splice(dataIndRef.current, 1);
+                    parsersData.current.splice(dataIndRef.current, parsersData.current.length);
                     console.log('Parser data after removal:', parsersData.current);
                 }
             };

@@ -7,7 +7,7 @@ import {
     type MRT_ColumnDef, MRT_ToggleDensePaddingButton
 } from 'material-react-table';
 import {fetchActualCarActivities} from '@/helpers/api';
-import {formatDate, transormActivityToMRTRow} from '@/helpers/utils';
+import {formatDate, transormActivityToMRTRow as transformActivityToMRTRow} from '@/helpers/utils';
 import TableTopBar from '@/app/ui/cars/actual-car-activities/TableTopBar';
 import {Link} from '@mui/material';
 import {SearchContext} from '@/contexts/searchContext';
@@ -22,13 +22,15 @@ export default function ActualCarActivityPage() {
     useEffect(() => {
         fetchActualCarActivities()
             .then((data) => setActivities(data))
-
+            .catch(() => console.warn("Дані не було отримано!"));
         const eventSource = new EventSource(process.env.NEXT_PUBLIC_API_ORIGIN + '/sse');
         eventSource.addEventListener('createActivity', function (event) {
             const data = JSON.parse(event.data) as ActualCarActivity;
-            const trData = transormActivityToMRTRow(data);
             setActivities(prevVals => [...prevVals, data]);   
         })
+        return () => {
+            eventSource.close()
+        }
     }, []);
 
     const columns = useMemo<MRT_ColumnDef<ActualCarActivity>[]>(

@@ -1,0 +1,120 @@
+/* ---- Загальний контейнер ---- */
+.chat-container {
+    width: 100%;
+    max-width: 700px;
+    height: 90vh; /* Задаємо висоту, щоб чат не розтягувався нескінченно */
+    margin: 20px auto;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Приховуємо все, що виходить за рамки */
+    font-family: Arial, sans-serif;
+    background: #f9f9f9;
+}
+
+/* ---- 1. Область повідомлень ---- */
+.messages-area {
+    flex-grow: 1; /* Займає весь доступний простір */
+    overflow-y: auto; /* Вмикає вертикальну прокрутку */
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px; /* Відступ між повідомленнями */
+}
+
+/* ---- Стилі для "бульбашок" повідомлень ---- */
+.message {
+    padding: 10px 15px;
+    border-radius: 18px;
+    max-width: 75%;
+    word-wrap: break-word; /* Перенесення довгих слів */
+}
+
+.message p {
+    margin: 0;
+    white-space: pre-wrap; /* Зберігає переноси рядків з textarea */
+}
+
+/* Повідомлення асистента (зліва) */
+.message.assistant {
+    background-color: #e5e5ea;
+    color: #000;
+    align-self: flex-start; /* Притискаємо до лівого краю */
+    border-bottom-left-radius: 4px;
+}
+
+/* Повідомлення користувача (справа) */
+.message.user {
+    background-color: #007aff;
+    color: #fff;
+    align-self: flex-end; /* Притискаємо до правого краю */
+    border-bottom-right-radius: 4px;
+}
+
+/* ---- 2. Область введення ---- */
+.input-area {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #ccc;
+    background: #fff;
+}
+
+.input-area textarea {
+    flex-grow: 1;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    padding: 10px 15px;
+    font-size: 16px;
+    resize: none; /* Забороняємо ручну зміну розміру */
+    max-height: 100px; /* Обмежуємо висоту, щоб не ламати верстку */
+    overflow-y: auto; /* Прокрутка, якщо тексту багато */
+    font-family: Arial, sans-serif;
+    line-height: 1.4;
+}
+
+.input-area textarea:focus {
+    outline: none;
+    border-color: #007aff;
+}
+
+.input-area button {
+    border: none;
+    background-color: #007aff;
+    color: white;
+    padding: 0 20px;
+    margin-left: 10px;
+    border-radius: 20px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.input-area button:hover {
+    background-color: #0056b3;
+}
+
+.input-area button:disabled {
+    background-color: #c0c0c0;
+    cursor: not-allowed;
+}
+
+
+/* ---- 3. Анімація завантаження (три крапки) ---- */
+.loading-dots span {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #8e8e93;
+    margin: 0 2px;
+    animation: bounce 1.4s infinite both;
+}
+
+.loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+.loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes bounce {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1.0); }
+}

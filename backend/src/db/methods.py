@@ -24,8 +24,8 @@ def get_actual_car_activities(session: Session, filters: CarActivityFilters | No
         #     sqla_clauses.append(Car.year_of_issue == filters.model_year)
 
             # Применение всех условий, если они есть
-        if sqla_clauses:
-            stmt = stmt.where(and_(*sqla_clauses)).limit(10) # TODO: make limit applicable by agent
+    if sqla_clauses:
+        stmt = stmt.where(and_(*sqla_clauses)) # TODO: make limit applicable by agent
 
         # Выполнение запроса
     return session.exec(stmt).all()

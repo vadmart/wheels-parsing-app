@@ -17,7 +17,7 @@ services:
       - db_password
 
   postgres:
-    image: postgres:17.2
+    image: postgres:17.7
     restart: unless-stopped
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -27,7 +27,7 @@ services:
       - db_password
 
   postgres_client:
-    image: dpage/pgadmin4:8.14.0
+    image: dpage/pgadmin4:9.11.0
     depends_on:
       - postgres
     env_file:
@@ -50,7 +50,7 @@ services:
       - ../frontend/public:/app/public
 
   redis:
-    image: redis/redis-stack:7.4.0-v2
+    image: redis/redis-stack:7.4.0-v8
     volumes:
       - redis-data:/data
 

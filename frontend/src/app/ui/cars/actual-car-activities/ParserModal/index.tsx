@@ -20,22 +20,35 @@ import CarsModelsContext from "@/contexts/CarsModelsContext";
 import ParserForm from "./ParserForm";
 import { FormGrid, FormRow, FormColumn } from "../FormLayout";
 import { ParsersDataContext } from "@/contexts/ParserDataContext";
-import { ParserTask, ParserTaskInfo } from "@/types/parser";
+import { ParserData, ParserTask, ParserTaskInfo } from "@/types/parser";
 import ParserTableButton from "../ParserTableButton";
 
 
 export default function ParserModal() {
-    const parsersData = useContext(ParsersDataContext);
+    // const parsersData = useContext(ParsersDataContext);
+    const [parserDataList, setParserDataList] = useState<ParserData[]>([{brand_id: '',
+            brand_name: '',
+            model_id: '',
+            model_name: '',
+            start_page: 0,
+            end_page: 0
+        }]);
     const [open, setOpen] = useState<boolean>(false);
     const [carsModels, setCarsModels] = useState<CarBrand[]>([]);
     const [runningTasks, setRunningTasks] = useState<ParserTask[]>([]);
-    const [componentsAmount, setComponentsAmount] = useState(1);
     const [error, setError] = useState('');
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
 
     const handleAddComponent = (event: React.MouseEvent<HTMLButtonElement>) => {
-        setComponentsAmount(componentsAmount + 1);
+        setParserDataList(p => [...p, {brand_id: '',
+            brand_name: '',
+            model_id: '',
+            model_name: '',
+            start_page: 0,
+            end_page: 0
+        }]);
+        // setComponentsAmount(componentsAmount + 1);
     }
 
     const handleStopTask = (task_id: string) => {
@@ -43,7 +56,7 @@ export default function ParserModal() {
     }
 
     const handleRemoveComponent = (event: React.MouseEvent<HTMLButtonElement>) => {
-        setComponentsAmount(componentsAmount - 1);
+        setParserDataList(p => p.splice(0, p.length - 1))
     }
 
     const handleRemoveTask = (taskId: string) => {
@@ -52,10 +65,26 @@ export default function ParserModal() {
         })
     }
 
+    const handleParserFormChange = (index: number, fields: {[key: string]: ParserData[keyof ParserData]}) => {
+        for (let [fieldName, value] of Object.entries(fields)) {
+            setParserDataList(currentList =>
+            currentList.map((p, currInd) => {
+                if (currInd === index) {
+                    return {
+                        ...p,
+                        [fieldName]: value
+                    }
+                }
+                return p
+            })
+        )
+        }
+    }
+
     const handleParserStart = async () => {
-        console.log('Handle parser start :>> ', JSON.stringify(parsersData?.current));
+        console.log('Handle parser start :>> ', JSON.stringify(parserDataList));
         try {
-            const data = await startParser(parsersData?.current!);
+            const data = await startParser(parserDataList);
             setRunningTasks(data);
         } catch (e) {
            setError(e as string);
@@ -161,15 +190,15 @@ export default function ParserModal() {
                         </Typography>
                         <FormGrid>
                             <FormRow style={{justifyContent: 'center'}}>
-                                {Array.from({length: componentsAmount}).map((_, index) => {
+                                {parserDataList.map((data, index) => {
                                     return (
                                         <FormColumn key={index} style={{padding: 10}}>
-                                            <ParserForm />
+                                            <ParserForm data={data} index={index} onFormChange={handleParserFormChange} />
                                         </FormColumn>
                                     )
                                 })}
                                 <FormColumn>
-                                    <Incrementor componentsAmount={componentsAmount} 
+                                    <Incrementor componentsAmount={parserDataList.length} 
                                                 handlerAddComponent={handleAddComponent}
                                                 handlerRemoveComponent={handleRemoveComponent}
                                                 />

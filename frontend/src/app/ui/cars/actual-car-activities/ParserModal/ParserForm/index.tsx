@@ -2,92 +2,51 @@ import { CarBrand, CarModel } from "@/types/api";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
 import { useContext, useEffect, useState, useRef } from "react";
 import CarsModelsContext from "@/contexts/CarsModelsContext";
-import { FormControl, InputLabel, MenuItem } from "@mui/material";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
 import CustomNumberField from "@/app/ui/cars/actual-car-activities/NumberField";
-import { FormColumn, FormRow } from "@/app/ui/cars/actual-car-activities/FormLayout";
-import { ParsersDataContext } from "@/contexts/ParserDataContext";
-import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
+import { FormRow } from "@/app/ui/cars/actual-car-activities/FormLayout";
 import ParsingDurationInput from "@/app/ui/cars/actual-car-activities/ParserModal/ParsingDurationComponent";
+import { ParserData } from "@/types/parser";
+import MenuItem from "@mui/material/MenuItem/MenuItem";
 
+export default function ParserForm({data,
+                                    index,
+                                    onFormChange
+                                }: {data: ParserData,
+                                    index: number,
+                                    onFormChange: (index: number, fields: {[key: string]: ParserData[keyof ParserData]}) => void}) {
+    console.log("ParserForm: component has mounted!");
+    // const [carsBrands, setCarsBrands] = useState<CarBrand[]>([]);
+    const carsBrands = useContext(CarsModelsContext);
+    const carsModels = carsBrands.find(brand => brand.auto_ria_id === data.brand_id)?.cars_models || [];
 
-export default function ParserForm() {
-    const carsModels = useContext(CarsModelsContext);
-    const parsersData = useContext(ParsersDataContext);
-    // Keep track of this component's index in the array
-    const dataIndRef = useRef<number>(-1);
-    const [selectedBrand, setSelectedBrand] = useState<Omit<CarBrand, 'models'>>();
-    const [selectedModel, setSelectedModel] = useState<CarModel>();
-    const [duration, setDuration] = useState<number | undefined>();
-    const [startPage, setStartPage] = useState<number>(1);
-    const [endPage, setEndPage] = useState<number>(1);
-    
-    const modelsByBrand = carsModels.find(brand => brand.auto_ria_id === selectedBrand?.auto_ria_id)?.cars_models;
-    
-    // Initialize the form's data in the ref array
-    useEffect(() => {
-        if (parsersData?.current) {
-            // Add a new entry and store its index
-            dataIndRef.current = parsersData.current.push({
-                brand_id: '',
-                brand_name: '',
-                model_id: '',
-                model_name: '',
-                duration: undefined,
-                start_page: startPage,
-                end_page: endPage
-            }) - 1;
-            
-            
-            // Cleanup - remove this specific form's data
-            return () => {
-                if (parsersData?.current && dataIndRef.current !== -1) {
-                    parsersData.current.splice(dataIndRef.current, parsersData.current.length);
-                    console.log('Parser data after removal:', parsersData.current);
+    const handleFormChange = (fieldName: keyof ParserData, value: ParserData[keyof ParserData]) => {
+        console.log("handleFormChange")
+        const fields: {[key: string]: ParserData[keyof ParserData]} = {[fieldName]: value};
+        switch (fieldName) {
+            case "brand_name": // if brand_name, we also add brand_id to fields
+                const brand_id = carsBrands.find(cm => cm.car_brand_name === value)?.auto_ria_id;
+                if (brand_id) {
+                    fields["brand_id"] = brand_id;
+                    fields["model_name"] = "";
+                    fields["model_id"] = "";
+                } else {
+                    console.warn("ParserForm: handleFormChange: brand_id is absent");
+                    return
                 }
-            };
+                break;
+            case "model_name":
+                const model_id = carsModels?.find(mbb => mbb.car_model_name === value)?.auto_ria_id;
+                if (model_id) {
+                    fields["model_id"] =  model_id;                    
+                } else {
+                    console.warn("ParserForm: handleFormChange: model_id is absent");
+                    return
+                }
+                break;
         }
-    }, []);
-    
-    // Update the ref whenever the selected values change
-    useEffect(() => {
-        if (parsersData?.current 
-            && dataIndRef.current !== -1
-        ) {
-            const currParsersData = parsersData.current[dataIndRef.current];
-            parsersData.current[dataIndRef.current] = {
-                brand_name: selectedBrand?.car_brand_name || currParsersData.brand_name,
-                brand_id: selectedBrand?.auto_ria_id || currParsersData.brand_id,
-                model_name: selectedModel?.car_model_name || currParsersData.model_name,
-                model_id: selectedModel?.auto_ria_id || currParsersData.model_id,
-                duration,
-                start_page: startPage,
-                end_page: endPage
-            };
-
-            console.log('Updated parser data:', parsersData.current);
-        }
-    }, [selectedBrand?.auto_ria_id, selectedModel?.auto_ria_id, startPage, endPage, duration]);
-    
-    const handleSelectBrand = (event: SelectChangeEvent) => {
-        setSelectedBrand(JSON.parse(event.target.value));
-        // Reset model when brand changes
-        setSelectedModel(undefined);
-    }
-
-    const handleSelectModel = (event: SelectChangeEvent) => {
-        setSelectedModel(JSON.parse(event.target.value));
-    }
-
-    const handleSetStartPage = (value: number | null) => {
-        if (!!value && value <= endPage) {
-            setStartPage(value);
-        }
-    }
-
-    const handleSetEndPage = (value: number | null) => {
-        if (!!value && value >= startPage) {
-            setEndPage(value);
-        }
+        onFormChange(index, fields);
     }
 
     return (
@@ -97,12 +56,13 @@ export default function ParserForm() {
                 <Select label={'Бренд'}
                         labelId={'car-brand-select-label'}
                         id={'car-brand-select'}
-                        value={(selectedBrand) ? JSON.stringify(selectedBrand) : ''}
-                        onChange={handleSelectBrand}
+                        value={data.brand_name}
+                        name="brand_name"
+                        onChange={(e) => handleFormChange("brand_name", e.target.value)}
                 >
                     {/* <MenuItem value={0}>Всі бренди</MenuItem> */}
-                    {carsModels.map(brand => (
-                        <MenuItem value={JSON.stringify({...brand, models: undefined})} key={brand.auto_ria_id}>{brand.car_brand_name}</MenuItem>
+                    {carsBrands.map(brand => (
+                        <MenuItem value={brand.car_brand_name} key={brand.auto_ria_id}>{brand.car_brand_name}</MenuItem>
                     ))}
                 </Select>
             </FormControl>
@@ -111,24 +71,27 @@ export default function ParserForm() {
                 <Select label={'Модель авто'}
                         labelId={'car-model-select-label'}
                         id={'car-model-select'}
-                        value={(!!selectedModel) ? JSON.stringify(selectedModel) : ''}
-                        onChange={handleSelectModel}
-                        disabled={!selectedBrand}
+                        value={data.model_name}
+                        onChange={(e) => handleFormChange("model_name", e.target.value)}
+                        name="model_name"
+                        // disabled={!data.model_name}
                 >
                     {/* <MenuItem value={0}>Всі моделі</MenuItem> */}
-                    {modelsByBrand && modelsByBrand.map(model => (
-                        <MenuItem value={JSON.stringify(model)} key={model.auto_ria_id}>{model.car_model_name}</MenuItem>
+                    {carsModels.map(model => (
+                        <MenuItem value={model.car_model_name} key={model.auto_ria_id}>{model.car_model_name}</MenuItem>
                     ))}
                 </Select>
             </FormControl>
             <FormRow>
-                <ParsingDurationInput onDurationChange={setDuration}/>
+                {/* <ParsingDurationInput onDurationChange={(duration) => handleFormChange("duration", duration)} /> */}
             </FormRow>
             <FormRow>
-                <CustomNumberField label={'Початкова сторінка'} onChange={handleSetStartPage} value={startPage} />
+                <CustomNumberField label={'Початкова сторінка'}
+                                   onChange={(value) => handleFormChange("start_page", value)}
+                                   value={data.start_page} />
                 <CustomNumberField label={'Кінцева сторінка'}
-                                onChange={handleSetEndPage}
-                                value={endPage}
+                                onChange={(value) => handleFormChange("end_page", value)}
+                                value={data.end_page}
                                 labelStyle={{textAlign: 'right'}}
                 />
             </FormRow>

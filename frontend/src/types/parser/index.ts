@@ -4,8 +4,8 @@ export type ParserData = {
     brand_name: string,
     model_name: string,
     duration?: number,
-    start_page?: number,
-    end_page?: number
+    start_page?: number | null,
+    end_page?: number | null
 };
 
 export type ParserTaskInfo = {

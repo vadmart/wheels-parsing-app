@@ -21,12 +21,12 @@ const SideNav = () => {
       text: 'Оголошення та підбір параметрів дисків до автомобілів',
       path: '/cars/actual-car-activities'
     },
-    {
-      id: 2,
-      icon: <PollIcon/>,
-      text: 'Статистичні дані',
-      path: '/cars/statistics'
-    },
+    // {
+    //   id: 2,
+    //   icon: <PollIcon/>,
+    //   text: 'Статистичні дані',
+    //   path: '/cars/statistics'
+    // },
     {
       id: 3,
       icon: <AutoAwesomeIcon/>,

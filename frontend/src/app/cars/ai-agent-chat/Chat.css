@@ -9,6 +9,13 @@
     background: #f9f9f9;
 }
 
+.ollama-selector {
+    width: "100%";
+    display: flex;
+    flex-direction: column;
+    /*align-items: center;*/
+}
+
 /* ---- 1. Область повідомлень ---- */
 .messages-area {
     flex-grow: 1; /* Займає весь доступний простір */

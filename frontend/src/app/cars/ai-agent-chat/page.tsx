@@ -1,12 +1,14 @@
 'use client'
 
-import { ChangeEvent, useEffect, useRef, useState } from "react";
-import { Box, Button, FormControl, Input, Typography } from "@mui/material";
+import React, { ChangeEvent, useEffect, useRef, useState } from "react";
+import { Box, Button, FormControl, Input, InputLabel, Typography } from "@mui/material";
 import { Content, FileContent } from "@/types/ai-agent";
 import "./Chat.css";
 import { sendMessageToAIBot } from "@/helpers/api";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import OllamaHostSelector from "@/app/ui/cars/actual-car-activities/OllamaHostSelector";
+import Select from "@mui/material/Select";
 
 
 const TEST_DATA: Content[] = [
@@ -118,7 +120,20 @@ export default function AiAgentChatPage() {
         }
     };
 
-    return <Box className="chat-container"> 
+    return <Box className="chat-container">
+            <Box className="ollama-selector">
+                <Box style={{display: "flex", width: "100%", justifyContent: 'center'}}>
+                    <FormControl>
+                        <InputLabel htmlFor="ollama-host-address">Ollama Host Address</InputLabel>
+                        <Input id="ollama-host-address" aria-describedby="ollama-host" />
+                        <Button>Встановити зʼєднання</Button>
+                    </FormControl>
+                    <FormControl>
+                        <InputLabel htmlFor="ollama-model-name">Choose model</InputLabel>
+                        <Select id="ollama-model-name" aria-describedby="ollama-host" name={"Ollama Model"}/>
+                    </FormControl>
+                </Box>
+            </Box>
             <Box className="messages-area">
                 {(contents.length === 0) ? 
                  <Box className={`empty-message`}>

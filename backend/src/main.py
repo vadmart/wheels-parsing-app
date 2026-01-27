@@ -51,6 +51,7 @@ async def listen_to_channel(redis: Redis):
                 message = json.loads(message["data"])
                 yield f"event: createActivity\ndata: {json.dumps(message)}\n\n"
 
+
 @app.get("/sse")
 async def sse(redis: Redis = Depends(async_redis_client)):
     return StreamingResponse(listen_to_channel(redis), media_type="text/event-stream")
@@ -60,6 +61,7 @@ async def sse(redis: Redis = Depends(async_redis_client)):
 async def get_cars(session: new_models.SessionDep):
     cars = session.exec(select(new_models.ActualCarActivity).join(new_models.Announcement).join(new_models.Car)).all()
     return cars
+
 
 @app.post("/v2/ai-reporter/chat")
 async def ai_reporter_chat(messages: list[Message]):
@@ -98,28 +100,39 @@ def stop_task(task_id: str):
     result.revoke(terminate=True, signal="SIGTERM")
 
 
+@app.post("/v2/connect-to-ollama")
+def connect_to_ollama(ollama_address: str) -> list[str]:
+    """
+    Establishes connect to Ollama and returns a list of available models
+    Params: ollama_address: str – Address to connect to an Ollama server
+    Returns:
+        List of available models
+    """
+    pass
+
+
 @app.get("/statistics/average-views")
 def statistics(session: SessionDep):
     response_data = []
     auto_data_with_average_views = \
         (session.query(Car.wheel_pcd,
-                      WheelRadiiRange.wheel_min_radius,
-                      WheelRadiiRange.wheel_max_radius,
-                      WheelETsRange.wheel_min_et,
-                      WheelETsRange.wheel_max_et,
-                      func.round(func.avg(ActualCarActivity.views_amount)).label("average_views"),
-                      func.round(func.max(ActualCarActivity.views_amount)).label("max_views"))
-        .join(ActualCarActivity.announcement)
-        .join(Announcement.car)
-        .join(Car.wheel_radii_range)
-        .join(Car.wheel_ets_range)
-        .group_by(ActualCarActivity.announcement,
-                  Announcement.car,
-                  Car.wheel_pcd,
-                  WheelRadiiRange.wheel_min_radius,
-                  WheelRadiiRange.wheel_max_radius,
-                  WheelETsRange.wheel_min_et,
-                  WheelETsRange.wheel_max_et))
+                       WheelRadiiRange.wheel_min_radius,
+                       WheelRadiiRange.wheel_max_radius,
+                       WheelETsRange.wheel_min_et,
+                       WheelETsRange.wheel_max_et,
+                       func.round(func.avg(ActualCarActivity.views_amount)).label("average_views"),
+                       func.round(func.max(ActualCarActivity.views_amount)).label("max_views"))
+         .join(ActualCarActivity.announcement)
+         .join(Announcement.car)
+         .join(Car.wheel_radii_range)
+         .join(Car.wheel_ets_range)
+         .group_by(ActualCarActivity.announcement,
+                   Announcement.car,
+                   Car.wheel_pcd,
+                   WheelRadiiRange.wheel_min_radius,
+                   WheelRadiiRange.wheel_max_radius,
+                   WheelETsRange.wheel_min_et,
+                   WheelETsRange.wheel_max_et))
     for row in auto_data_with_average_views:
         response_data.append(row._asdict())
     response_data.sort(key=lambda x: x["average_views"], reverse=True)

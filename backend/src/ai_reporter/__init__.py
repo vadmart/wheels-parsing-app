@@ -101,7 +101,7 @@ class LLMParserAsyncClient(AsyncClient, metaclass=SingletonMeta):
             worksheet.write(i, 1, item.announcement.car.car_brand_name)
             worksheet.write(i, 2, item.announcement.car.car_model_name)
             worksheet.write(i, 3, item.announcement.car.year_of_issue)
-            worksheet.write(i, 4, "Новий" if item.announcement.is_new else "Б/В")
+            worksheet.write(i, 4, "Новий" if item.announcement.is_new else "Вживаний")
             worksheet.write(i, 5, f"{item.announcement.car.wheel_radii_range.wheel_min_radius} – {item.announcement.car.wheel_radii_range.wheel_max_radius}" if item.announcement.car.wheel_radii_range else "")
             worksheet.write(i, 6, f"{item.announcement.car.wheel_ets_range.wheel_min_et} – {item.announcement.car.wheel_ets_range.wheel_max_et}" if item.announcement.car.wheel_ets_range else "")
             worksheet.write(i, 7, f"{item.announcement.car.wheel_widths_range.wheel_min_width} – {item.announcement.car.wheel_widths_range.wheel_max_width}" if item.announcement.car.wheel_widths_range else "")

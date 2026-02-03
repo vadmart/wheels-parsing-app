@@ -1,10 +1,18 @@
 import json
+import httpx
 
 import pytest
 from backend.src.main import app
 from fastapi.testclient import TestClient
 
 client = TestClient(app)
+
+
+@pytest.fixture(scope="module")
+async def async_client():
+    async with httpx.AsyncClient() as client:
+        yield client
+
 
 @pytest.mark.asyncio
 async def test_get_text_from_ai():
@@ -28,3 +36,12 @@ async def test_get_file_from_ai():
     async for val in raw_iterator:
         print(val)
 
+
+@pytest.mark.asyncio
+async def test_connect_to_ollama():
+    body = {"ollama_address": "55.55.55.98:62000"} # incorrect host
+    response = client.post(
+        "/v2/connect-to-ollama", json=body)
+    assert response.status_code != 200
+    models = json.loads(response.text)
+    print(models)

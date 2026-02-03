@@ -1,6 +1,6 @@
 'use client'
 
-import React, { ChangeEvent, useEffect, useRef, useState } from "react";
+import React, {ChangeEvent, FormEventHandler, MouseEventHandler, useEffect, useRef, useState} from "react";
 import { Box, Button, FormControl, Input, InputLabel, Typography } from "@mui/material";
 import { Content, FileContent } from "@/types/ai-agent";
 import "./Chat.css";
@@ -9,6 +9,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import OllamaHostSelector from "@/app/ui/cars/actual-car-activities/OllamaHostSelector";
 import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem/MenuItem";
 
 
 const TEST_DATA: Content[] = [
@@ -58,6 +59,8 @@ export default function AiAgentChatPage() {
     const [contents, setContents] = useState<Content[]>([]);
     const [message, setMessage] = useState<string>("");
     const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [host, setHost] = useState<string>("");
+    const [models, setModels] = useState<Array<string>>([]);
 
     // Ref для контейнеру повідомлень
     const messagesEndRef = useRef<HTMLElement>(null);
@@ -110,7 +113,7 @@ export default function AiAgentChatPage() {
                 setContents([...updatedContents]);
                 console.log(chunk);
             }
-        };
+        }
     }
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -120,17 +123,34 @@ export default function AiAgentChatPage() {
         }
     };
 
+    const handleInputHost = (e: any) => {
+        setHost(e.target.value)
+    }
+
+    const handleSetConnection = () => {
+
+    }
+
     return <Box className="chat-container">
             <Box className="ollama-selector">
                 <Box style={{display: "flex", width: "100%", justifyContent: 'center'}}>
                     <FormControl>
                         <InputLabel htmlFor="ollama-host-address">Ollama Host Address</InputLabel>
-                        <Input id="ollama-host-address" aria-describedby="ollama-host" />
-                        <Button>Встановити зʼєднання</Button>
+                        <Input id="ollama-host-address"
+                               aria-describedby="ollama-host"
+                               onInput={handleInputHost}
+                               value={host}
+                                rows={1}
+                        />
+                        <Button onClick={handleSetConnection}>Встановити зʼєднання</Button>
                     </FormControl>
                     <FormControl>
                         <InputLabel htmlFor="ollama-model-name">Choose model</InputLabel>
-                        <Select id="ollama-model-name" aria-describedby="ollama-host" name={"Ollama Model"}/>
+                        <Select variant={'filled'} id="ollama-model-name" aria-describedby="ollama-host" name={"Ollama Model"}>
+                            {models.map((value) => {
+                                return <MenuItem value={value}>value</MenuItem>
+                            })}
+                        </Select>
                     </FormControl>
                 </Box>
             </Box>

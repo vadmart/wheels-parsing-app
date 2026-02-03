@@ -83,3 +83,13 @@ export async function* sendMessageToAIBot(content: Content[]): AsyncGenerator<Co
     
     // return await response.json() as Content[]
 }
+
+export async function getModelsList(host_address: string): Promise<Array<string>> {
+    const url = process.env.NEXT_PUBLIC_API_ORIGIN + '/v2/connect-to-ollama';
+    const body = {ollama_address: host_address}
+    const response = await fetch(url, {
+        method: 'POST',
+        body: body,
+        headers: {}
+    })
+}

@@ -41,7 +41,15 @@ class OllamaGateway:
         models = resp.get("models", [])
         return [model.model for model in models]
 
-    
+    async def close(self):
+        if hasattr(self.client, "_client"):
+            await self.client._client.aclose()
+
+    async def __aenter__(self) -> "OllamaGateway":
+        return self
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
+        await self.close()
 
     async def select_model(self):
         pass

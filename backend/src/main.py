@@ -11,7 +11,7 @@ from fastapi.params import Depends
 
 import backend.src.db.public_models
 from backend.src import config as c
-from backend.src.ai_reporter import LLMParserAsyncClient
+from backend.src.ai_reporter.gateway import OllamaGateway
 from backend.src.db.methods import get_actual_car_activities
 from backend.src.tasks import parser
 from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
@@ -108,25 +108,19 @@ async def connect_to_ollama(ollama_address: str = Body(..., embed=True)) -> list
     Returns:
         List of available models
     """
-    try:
-        # Create a temporary async client (do NOT use the singleton client here,
-        # because the singleton caches the instance per class and would ignore a new host)
-        client = LLMParserAsyncClient(host=ollama_address, timeout=5)
+        try:
+            models_response = await client.list()
+            models = models_response.get("models", [])
+            model_names = [model.model for model in models]
 
-        # The Ollama Python SDK provides `list()` to retrieve local models.
-        # It returns a dict like {"models": [{"name": "model1", ...}, ...]}
-        models_response = await client.list()
-        models = models_response.get("models", [])
-        model_names = [model.model for model in models]
-
-        return model_names
-    except Exception as exc:
-        # Log the error (if a logger is configured) and return a 502 Bad Gateway
-        # indicating that the Ollama server could not be reached or responded incorrectly.
-        raise HTTPException(
-            status_code=502,
-            detail=f"Failed to connect to Ollama at {ollama_address}: {str(exc)}"
-        )
+            return model_names
+        except Exception as exc:
+            # Log the error (if a logger is configured) and return a 502 Bad Gateway
+            # indicating that the Ollama server could not be reached or responded incorrectly.
+            raise HTTPException(
+                status_code=502,
+                detail=f"Failed to connect to Ollama at {ollama_address}: {str(exc)}"
+            )
 
 
 @app.get("/statistics/average-views")

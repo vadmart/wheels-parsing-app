@@ -37,16 +37,18 @@ async def test_get_file_from_ai():
         print(val)
 
 
-@pytest.mark.asyncio
-async def test_connect_to_ollama_with_correct_host():
-    body = {"ollama_address": "192.168.1.165:11434"}
-    response = client.post(
-        "/v2/connect-to-ollama", json=body)
-    assert response.status_code == 200
+class TestConnectToOllama:
+    # test if we can connect to Ollama firstly with incorrect host, then with correct
 
+    @pytest.mark.asyncio
+    async def test_connect_to_ollama_with_incorrect_host(self):
+        body = {"ollama_address": "55.55.55.55:1500"}
+        response = client.post("/v2/connect-to-ollama", json=body)
+        assert response.status_code == 502
 
-@pytest.mark.asyncio
-async def test_connect_to_ollama_with_incorrect_host():
-    body = {"ollama_address": "55.55.55.55:1500"}
-    response = client.post("/v2/connect-to-ollama", json=body)
-    assert response.status_code != 200
+    @pytest.mark.asyncio
+    async def test_connect_to_ollama_with_correct_host(self):
+        body = {"ollama_address": "192.168.1.165:11434"}
+        response = client.post(
+            "/v2/connect-to-ollama", json=body)
+        assert response.status_code == 200

@@ -111,7 +111,7 @@ async def connect_to_ollama(ollama_address: str = Body(..., embed=True)) -> list
     try:
         # Create a temporary async client (do NOT use the singleton client here,
         # because the singleton caches the instance per class and would ignore a new host)
-        client = LLMParserAsyncClient(host=ollama_address)
+        client = LLMParserAsyncClient(host=ollama_address, timeout=5)
 
         # The Ollama Python SDK provides `list()` to retrieve local models.
         # It returns a dict like {"models": [{"name": "model1", ...}, ...]}

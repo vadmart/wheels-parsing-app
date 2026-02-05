@@ -113,11 +113,11 @@ async def connect_to_ollama(ollama_address: str = Body(..., embed=True)) -> list
             models = await temp_gateway.get_models()
             return models
         except Exception as exc:
-            print(f"Failed to connect to {ollama_address}: {exc}")
+            logger.error(exc)
 
             raise HTTPException(
                 status_code=502,
-                detail=f"Failed to connect to Ollama at {ollama_address}. Error: {str(exc)}"
+                detail=str(exc)
             )
 
 

@@ -14,7 +14,7 @@ from backend.src import config as c
 from backend.src.ai_reporter.gateway import OllamaGateway
 from backend.src.db.methods import get_actual_car_activities
 from backend.src.tasks import parser
-from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 import uvicorn
 from fastapi import FastAPI, BackgroundTasks, Body, HTTPException

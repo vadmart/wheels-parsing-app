@@ -2,7 +2,6 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from backend.src.ai_reporter.gateway import OllamaGateway
 
-# Хадкод для примера, лучше тянуть из config.py
 OLLAMA_HOST = "http://host.docker.internal:11434"
 
 

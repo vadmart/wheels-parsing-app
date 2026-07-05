@@ -3,7 +3,8 @@ import {Geist, Geist_Mono} from "next/font/google";
 import "./globals.css";
 import styles from "./page.module.css";
 import SideNav from "./ui/cars/sidenav";
-import {SearchProvider} from "../contexts/searchContext";
+import {SearchProvider} from "@/contexts/searchContext";
+import {AnnouncementsProvider} from "@/contexts/AnnouncementsContext";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -28,14 +29,16 @@ export default function RootLayout({
     return (
         <html lang="en">
         <body className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
-        <SearchProvider>
-            <div className={styles.layout}>
-                <SideNav/>
-                <main className={styles.main}>
-                    {children}
-                </main>
-            </div>
-        </SearchProvider>
+        <AnnouncementsProvider>
+            <SearchProvider>
+                <div className={styles.layout}>
+                    <SideNav/>
+                    <main className={styles.main}>
+                        {children}
+                    </main>
+                </div>
+            </SearchProvider>
+        </AnnouncementsProvider>
         </body>
         </html>
     );

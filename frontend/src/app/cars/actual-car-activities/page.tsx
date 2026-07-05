@@ -1,37 +1,22 @@
 'use client'
 
-import {useMemo, useEffect, useState, useContext} from 'react';
+import {useMemo, useEffect, useContext} from 'react';
 import {
     MaterialReactTable,
     useMaterialReactTable,
     type MRT_ColumnDef, MRT_ToggleDensePaddingButton
 } from 'material-react-table';
-import {fetchActualCarActivities} from '@/helpers/api';
 import {formatDate, transormActivityToMRTRow as transformActivityToMRTRow} from '@/helpers/utils';
 import TableTopBar from '@/app/ui/cars/actual-car-activities/TableTopBar';
 import {Link} from '@mui/material';
 import {SearchContext} from '@/contexts/searchContext';
 import ACADispatchProvider from '@/contexts/ACADispatchContext';
+import { AnnouncementsContext } from '@/contexts/AnnouncementsContext';
 import { ActualCarActivity } from '@/types/api';
 
 export default function ActualCarActivityPage() {
-    const [activities, setActivities] = useState([] as ActualCarActivity[]);
+    const { activities, setActivities } = useContext(AnnouncementsContext);
     const {searchTerm} = useContext(SearchContext);
-
-
-    useEffect(() => {
-        fetchActualCarActivities()
-            .then((data) => setActivities(data))
-            .catch(() => console.warn("Дані не було отримано!"));
-        const eventSource = new EventSource(process.env.NEXT_PUBLIC_API_ORIGIN + '/sse');
-        eventSource.addEventListener('createActivity', function (event) {
-            const data = JSON.parse(event.data) as ActualCarActivity;
-            setActivities(prevVals => [...prevVals, data]);   
-        })
-        return () => {
-            eventSource.close()
-        }
-    }, []);
 
     const columns = useMemo<MRT_ColumnDef<ActualCarActivity>[]>(
         () => [

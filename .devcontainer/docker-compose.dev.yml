@@ -6,7 +6,7 @@ services:
       context: ../backend
       dockerfile: Dockerfile.dev
     volumes:
-      - ../backend:/workspaces:cached
+      - ../:/workspaces:cached
     ports:
       - "8000:8000"
     env_file:

@@ -3,7 +3,7 @@
 ###########
 
 # pull official base image
-FROM python:3.12 as builder
+FROM python:3.13 as builder
 
 WORKDIR /backend
 # set environment variables

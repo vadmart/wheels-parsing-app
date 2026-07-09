@@ -1,7 +1,7 @@
 import { Content } from "@/types/ai-agent";
-import {ActualCarActivity, AnnouncementsAmountForBrand, StatisticsInfo} from "../types/api";
-import { CarBrand } from "../types/api";
-import { ParserData, ParserTask } from "../types/parser";
+import {ActualCarActivity, AnnouncementsAmountForBrand, StatisticsInfo} from "@/types/api";
+import { CarBrand } from "@/types/api";
+import { ParserData, ParserTask } from "@/types/parser";
 
 export async function fetchActualCarActivities(): Promise<ActualCarActivity[]> {
     const response = await fetch(process.env.NEXT_PUBLIC_API_ORIGIN + "/v2/actual-car-activities");

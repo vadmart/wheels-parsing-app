@@ -146,7 +146,7 @@ export default function AiAgentChatPage() {
                     </FormControl>
                     <FormControl>
                         <InputLabel htmlFor="ollama-model-name">Choose model</InputLabel>
-                        <Select variant={'filled'} id="oll'filledama-model-name" aria-describedby="ollama-host" name={"Ollama Model"}>
+                        <Select variant={'filled'} id="ollama-model-name" aria-describedby="ollama-host" name={"Ollama Model"}>
                             {models.map((value) => {
                                 return <MenuItem value={value}>value</MenuItem>
                             })}
